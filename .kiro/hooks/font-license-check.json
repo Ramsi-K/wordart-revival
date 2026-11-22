@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "font-license-check",
+      "description": "Every bundled starter font needs its license text and credit next to it (SIL OFL requirement).",
+      "trigger": "PostFileCreate",
+      "matcher": "public[\\\\/]fonts[\\\\/].*\\.(ttf|otf|woff2?)$",
+      "action": {
+        "type": "agent",
+        "prompt": "A font file was added under public/fonts/. Check that its license text (for example OFL.txt) and a short credit with the designer, source URL and license name sit in the same folder. Confirm the license permits modification and redistribution, and note any Reserved Font Name that exported fonts must avoid. If anything is missing, add it or tell the user what is needed. Do not bundle a font whose license you cannot confirm."
+      }
+    }
+  ]
+}

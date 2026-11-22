@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "test-engine-on-save",
+      "description": "Run the engine tests whenever a file in src/engine changes, so geometry bugs show up immediately.",
+      "trigger": "PostFileSave",
+      "matcher": "src[\\\\/]engine[\\\\/].*\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "npx vitest run --passWithNoTests"
+      },
+      "timeout": 120
+    }
+  ]
+}
