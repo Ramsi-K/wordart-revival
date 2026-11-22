@@ -31,7 +31,7 @@ properties to the table in `design.md`.
   - Tests with the real files: all six load with 26 letters plus space; `unitsPerEm` kept (1000 and 1024); Zilla Slab loads by Unicode; Source Sans 3 (CFF) loads; corrupt buffer and missing-letter cases give the right errors with the right details.
   - _Requirements: R1.1-R1.6, R2.1_
 
-- [ ] 6. Export names
+- [x] 6. Export names
   - `resolveFamilyName(typed, starter)` in `src/engine/naming.ts`, with `NameError`.
   - Tests: generated fallbacks for a font with and without reserved names; rejection message names the reserved word; PostScript name rules; P5 with targeted reserved-name strings.
   - _Requirements: R3.3, R3.4, R3.6_

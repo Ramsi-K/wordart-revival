@@ -1,5 +1,28 @@
 # DevLog
 
+## Day 2: Spec 1 task 6, export names
+**Done**
+- Added `src/engine/naming.ts` and `src/engine/naming.test.ts`. The module
+  builds the exported font's names and rejects bad family names with a
+  `NameError` (carries `reservedName: string|null`).
+- `npm test -- --run` (6 files, 70 tests) and `npm run build` pass.
+**Kiro features used**
+- Spec-driven development: task 6 in `tasks.md` and `design.md` gave the
+  behavior; review approved.
+**Surprises**
+- Spec question: design.md says `Result<Names, NameError>`, tasks.md says
+  "with NameError". Choice: a discriminated result
+  `{ok:true,names}|{ok:false,error:NameError}`, no throw.
+- Spec question: how to "cut to 63" for the PostScript name. Choice: cut the
+  base to 55 chars so `-Regular` always survives; total is at most 63.
+- When several reserved names match, the first in catalog order is reported
+  (e.g. "Abril Fatface" reports "Abril").
+- "Equals starter family name" compares against the catalog displayName,
+  case-insensitive.
+- Control characters are U+0000-001F and U+007F-009F. The 31-char limit is
+  checked on the trimmed name in UTF-16 units.
+**Next**
+- Task 7.
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 ## Day 2: Spec 1 task 5, load a starter font
 **Done**
