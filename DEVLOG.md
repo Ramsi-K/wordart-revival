@@ -1,6 +1,29 @@
 # DevLog
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 2: Spec 1 task 5, load a starter font
+**Done**
+- Added `loadFont` to `src/engine/load.ts`, with `FontLoadError` (`.file`) and
+  `MissingGlyphsError` (`.file`, `.missing`). Outlines come from
+  `glyph.path.commands` (font units, Y up), not `getPath`, which flips Y.
+- Added `src/engine/opentype.d.ts` with minimal typings, because opentype.js
+  2.0.0 ships none.
+- New `loadFont (real starter fonts)` test block in `load.test.ts`: all six
+  fonts load with A-Z and space, the set of `unitsPerEm` is {1000, 1024},
+  Zilla Slab is read by Unicode, Source Sans 3 (CFF) ends up with outer
+  contours clockwise, a corrupt buffer fails, and missing C/Q/Z in a generated
+  font are reported.
+- `npm test -- --run` (5 files, 59 tests) and `npm run build` pass.
+**Kiro features used**
+- Spec-driven development: task 5 in `tasks.md` and the design gave the
+  function names and error shape. Kiro followed them; review approved.
+**Surprises**
+- Spec question: the design says errors name "the file", but `loadFont` only
+  receives `starterId`. Choice: `starterId` is used as the file name in errors.
+- Space glyph falls back to `round(unitsPerEm/4)` advance when the cmap has no
+  space (glyph index 0), as the design says.
+**Next**
+- Task 6: export names.
 ## Day 2: Spec 1 task 4, starter font catalog
 **Done**
 - Added `src/fonts/catalog.ts` with the `StarterFont` type and `STARTER_FONTS`,

@@ -26,7 +26,7 @@ properties to the table in `design.md`.
   - Test: every entry's font file and license file exist on disk; ids are unique; reserved names match the `CREDITS.md` files.
   - _Requirements: R5.1, R5.2_
 
-- [ ] 5. Load a starter font
+- [x] 5. Load a starter font
   - `loadFont(buffer, starterId)`: parse, look up A-Z by Unicode, convert, normalize, add space, keep metrics. `FontLoadError` and `MissingGlyphsError`.
   - Tests with the real files: all six load with 26 letters plus space; `unitsPerEm` kept (1000 and 1024); Zilla Slab loads by Unicode; Source Sans 3 (CFF) loads; corrupt buffer and missing-letter cases give the right errors with the right details.
   - _Requirements: R1.1-R1.6, R2.1_

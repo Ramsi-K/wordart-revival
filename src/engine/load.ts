@@ -1,6 +1,8 @@
+import * as opentype from 'opentype.js';
 import { quadToCubic } from './geometry';
+import { normalizeWinding } from './normalize';
 import type { PathCommand } from './path-commands';
-import type { Contour, Point, Segment } from './types';
+import type { Contour, FontModel, GlyphModel, Point, Segment } from './types';
 
 function same(a: Point, b: Point): boolean {
   return a.x === b.x && a.y === b.y;
@@ -73,4 +75,78 @@ export function commandsToContours(commands: PathCommand[]): Contour[] {
   }
   finish();
   return contours;
+}
+
+/** The file could not be parsed (R1.3). `file` names the starter font. */
+export class FontLoadError extends Error {
+  readonly file: string;
+  constructor(file: string, reason: string) {
+    super(`Could not load font "${file}": ${reason}`);
+    this.name = 'FontLoadError';
+    this.file = file;
+  }
+}
+
+/** One or more of A-Z is missing from the font (R1.4). */
+export class MissingGlyphsError extends Error {
+  readonly file: string;
+  readonly missing: string[];
+  constructor(file: string, missing: string[]) {
+    super(`Font "${file}" is missing letters: ${missing.join(', ')}`);
+    this.name = 'MissingGlyphsError';
+    this.file = file;
+    this.missing = missing;
+  }
+}
+
+// `glyph.path` is in font units with Y up; `getPath` would flip Y for screens.
+function glyphFor(font: opentype.Font, index: number, char: string): GlyphModel {
+  const glyph = font.glyphs.get(index);
+  const commands = glyph.path.commands as PathCommand[];
+  return {
+    char,
+    unicode: char.charCodeAt(0),
+    advanceWidth: glyph.advanceWidth ?? 0,
+    contours: normalizeWinding(commandsToContours(commands)),
+  };
+}
+
+/**
+ * Parse a starter font into a FontModel: A-Z found through the character map,
+ * converted, cleaned and winding-normalized, plus a space glyph (design: load.ts).
+ * `starterId` names the file in error messages.
+ */
+export function loadFont(buffer: ArrayBuffer, starterId: string): FontModel {
+  let font: opentype.Font;
+  try {
+    font = opentype.parse(buffer);
+  } catch (e) {
+    throw new FontLoadError(starterId, e instanceof Error ? e.message : String(e));
+  }
+  const letters = Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i));
+  const indexes = letters.map((c) => font.charToGlyphIndex(c));
+  const missing = letters.filter((_, i) => indexes[i] === 0);
+  if (missing.length > 0) throw new MissingGlyphsError(starterId, missing);
+
+  const glyphs = letters.map((c, i) => glyphFor(font, indexes[i], c));
+  const spaceIndex = font.charToGlyphIndex(' ');
+  const space: GlyphModel = {
+    char: ' ',
+    unicode: 32,
+    advanceWidth:
+      spaceIndex > 0
+        ? (font.glyphs.get(spaceIndex).advanceWidth ?? 0)
+        : Math.round(font.unitsPerEm / 4),
+    contours: [],
+  };
+  glyphs.push(space);
+  return {
+    starterId,
+    metrics: {
+      unitsPerEm: font.unitsPerEm,
+      ascender: font.ascender,
+      descender: font.descender,
+    },
+    glyphs,
+  };
 }

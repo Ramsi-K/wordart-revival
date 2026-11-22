@@ -1,7 +1,11 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import fc from 'fast-check';
+import * as opentype from 'opentype.js';
 import { describe, expect, it } from 'vitest';
-import { samplePoints } from './geometry';
-import { commandsToContours } from './load';
+import { STARTER_FONTS } from '../fonts/catalog';
+import { flatten, samplePoints, signedArea } from './geometry';
+import { FontLoadError, MissingGlyphsError, commandsToContours, loadFont } from './load';
 import { contoursToCommands } from './path-commands';
 import type { PathCommand } from './path-commands';
 import { arbGlyph } from './test-generators';
@@ -173,5 +177,99 @@ describe('commandsToContours properties', () => {
         });
       }),
     );
+  });
+});
+
+const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+describe('loadFont (real starter fonts)', () => {
+  const read = (id: string): ArrayBuffer => {
+    const f = STARTER_FONTS.find((s) => s.id === id);
+    if (!f) throw new Error(id);
+    const b = readFileSync(join(process.cwd(), 'public', 'fonts', id, f.file));
+    return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
+  };
+
+  it.each(STARTER_FONTS.map((f) => f.id))('%s loads with A-Z plus space', (id) => {
+    const model = loadFont(read(id), id);
+    expect(model.starterId).toBe(id);
+    expect(model.glyphs.map((g) => g.char).join('')).toBe(`${ALPHABET} `);
+    expect(model.glyphs.slice(0, 26).every((g) => g.contours.length > 0)).toBe(true);
+    expect(model.glyphs[26].contours).toEqual([]);
+    expect(model.glyphs[26].advanceWidth).toBeGreaterThan(0);
+    expect(model.metrics.unitsPerEm).toBeGreaterThan(0);
+  });
+
+  it('keeps unitsPerEm as stored in the file', () => {
+    const units = STARTER_FONTS.map((f) => loadFont(read(f.id), f.id).metrics.unitsPerEm);
+    expect(new Set(units)).toEqual(new Set([1000, 1024]));
+    expect(loadFont(read('poppins'), 'poppins').metrics.unitsPerEm).toBe(
+      opentype.parse(read('poppins')).unitsPerEm,
+    );
+  });
+
+  it('loads Zilla Slab by Unicode (glyph names are uniXXXX)', () => {
+    const model = loadFont(read('zillaslab'), 'zillaslab');
+    expect(model.glyphs[0].char).toBe('A');
+    expect(model.glyphs[0].contours.length).toBeGreaterThan(0);
+  });
+
+  it('loads Source Sans 3 (CFF) with outer contours clockwise', () => {
+    const model = loadFont(read('sourcesans3'), 'sourcesans3');
+    const o = model.glyphs[ALPHABET.indexOf('O')];
+    expect(o.contours).toHaveLength(2);
+    const areas = o.contours.map((c) => signedArea(flatten(c)));
+    expect(Math.min(...areas)).toBeLessThan(0);
+    expect(Math.max(...areas)).toBeGreaterThan(0);
+    const outer = o.contours.reduce((a, b) =>
+      Math.abs(signedArea(flatten(a))) > Math.abs(signedArea(flatten(b))) ? a : b,
+    );
+    expect(signedArea(flatten(outer))).toBeLessThan(0);
+  });
+
+  it('puts Y up: the O in Poppins sits above the baseline', () => {
+    const model = loadFont(read('poppins'), 'poppins');
+    const pts = model.glyphs[ALPHABET.indexOf('O')].contours.flatMap(flatten);
+    expect(Math.max(...pts.map((p) => p.y))).toBeGreaterThan(500);
+  });
+
+  it('wraps a corrupt buffer in FontLoadError naming the file', () => {
+    const bad = new Uint8Array(64).fill(7).buffer;
+    try {
+      loadFont(bad, 'broken');
+      expect.unreachable();
+    } catch (e) {
+      expect(e).toBeInstanceOf(FontLoadError);
+      expect((e as FontLoadError).file).toBe('broken');
+      expect((e as FontLoadError).message).toContain('broken');
+    }
+  });
+
+  it('lists every missing letter in MissingGlyphsError', () => {
+    const glyphs = [new opentype.Glyph({ name: '.notdef', advanceWidth: 500, path: new opentype.Path() })];
+    for (const c of 'ABCDEFGHIJKLMNOPQRSTUVWXY'.replace(/[CQ]/g, '')) {
+      const path = new opentype.Path();
+      path.moveTo(0, 0);
+      path.lineTo(100, 0);
+      path.lineTo(100, 100);
+      path.close();
+      glyphs.push(new opentype.Glyph({ name: c, unicode: c.charCodeAt(0), advanceWidth: 600, path }));
+    }
+    const font = new opentype.Font({
+      familyName: 'Test',
+      styleName: 'Regular',
+      unitsPerEm: 1000,
+      ascender: 800,
+      descender: -200,
+      glyphs,
+    });
+    try {
+      loadFont(font.toArrayBuffer(), 'partial');
+      expect.unreachable();
+    } catch (e) {
+      expect(e).toBeInstanceOf(MissingGlyphsError);
+      expect((e as MissingGlyphsError).missing).toEqual(['C', 'Q', 'Z']);
+      expect((e as MissingGlyphsError).file).toBe('partial');
+    }
   });
 });
