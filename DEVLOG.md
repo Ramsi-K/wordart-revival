@@ -2,6 +2,57 @@
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 
+## Day 2: Spec 2 risk check, and FontForge MCP saved us from a bad design
+
+Spec 2 (edge groups) got its requirements, and then the kind of check that
+makes spec-driven development worth it: before designing anything, Kiro built
+a throwaway prototype of the whole idea and threw 126 test fonts at FontForge.
+
+**What happened**
+
+- Requirements in `.kiro/specs/edge-groups/requirements.md`: seven groups,
+  one thickness slider each, automatic edge classification, safety limits.
+  Ramsi decided: signed values add up on overlapping edges and the sum is
+  clamped once; trial range -40 to +80.
+- The prototype classified every edge of A-Z in all six fonts, applied 21
+  slider settings per font (every group alone at both extremes, plus seven
+  combinations), and exported 126 fonts.
+- FontForge MCP validated all 126 against the starter fonts, then tried
+  merging overlaps on every letter to see whether that would fix things.
+
+**What it found** (full numbers in `.kiro/specs/edge-groups/research.md`)
+
+- 1641 of 3276 letter-settings had new problems. That number would have been
+  a nasty surprise after a full implementation. Here it cost one script.
+- Thickening is fine once overlaps are merged (`ALL+80` on Abril: 22 broken
+  letters to 0). The overlaps are real: R's leg running into its stem.
+- Thinning to -40 is impossible for these fonts. Abril's hairlines are 16
+  units thick, and -40 on both sides of a stroke removes 80. Merging cannot fix
+  a stroke that has turned inside out. The fix is a per-edge limit based on the
+  stroke thickness measured at that edge.
+- Drawing "Bottom edges" on A, O and R in every font showed the midpoint rule
+  selects whole edges, so the same group means different things in different
+  fonts (Bungee A's sides selected to the top, Poppins A's diagonals not at
+  all). Images: `docs/images/spec2-bottom-selection.png` and
+  `docs/images/spec2-bottom-plus80-prototype.png`.
+- Creepster has only 2 horizontal edges in the whole alphabet. Three of the
+  seven groups barely touch it.
+
+**Kiro features used**
+
+- Spec-driven development: open questions became measurements before any
+  design or app code.
+- MCP: FontForge `ff_python` validated 126 fonts and tested overlap removal on
+  3276 letters in two calls. This is the clearest case so far of MCP doing
+  something that would be impractical by hand.
+- Steering: `font-engine.md` rules (ink on the right after normalization) made
+  "away from the ink" a one-line formula in the prototype.
+
+**Next**
+
+- Ramsi reviews the findings. Then the requirements get locked and the design
+  written.
+
 ## Day 2: A Kiro workflow built five tasks overnight, and spec 1 is DONE
 
 This is the entry I most want judges to read. Ramsi went to sleep. Kiro kept
