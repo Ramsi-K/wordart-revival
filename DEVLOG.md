@@ -2,6 +2,68 @@
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 
+## Day 1 (night): Risk checks with FontForge MCP
+
+**Done**
+
+- Ran the two risk checks from spec 1. Full method and numbers:
+  `.kiro/specs/glyph-model/research.md`.
+- Quadratic curves survive: `opentype.js` converts TrueType `Q` curves to CFF
+  `C` curves. Contour counts and advance widths matched exactly on 8 test
+  letters, with at most 0.03% area change from integer rounding.
+- **Bug caught before writing any app code:** FontForge flagged every exported
+  letter as self-intersecting. The same letters in the source font validated
+  clean, which ruled out the font itself. The cause was zero-length line
+  segments that the TrueType parser emits and the CFF writer copies. Removing
+  them fixed every report.
+- Winding settled with two references: FontForge validation and Adobe's Source
+  Sans 3 (a professionally made CFF font). Both say outer contours run
+  counter-clockwise in CFF. The library writes whatever direction it receives,
+  so our exporter has to reverse contours.
+- Updated the spec (two new load rules, two new properties) and `font-engine.md`.
+
+**Kiro features used**
+
+- MCP: FontForge MCP `ff_open_font`, `ff_validate`, `ff_python` and
+  `ff_close_font`. Validation found the zero-length segment bug. Re-parsing
+  with the same library would not have found it, because the library reads its
+  own output consistently.
+- Spec-driven development: the risk checks answered the spec's open questions,
+  and the answers became requirements before any design or code.
+
+**Surprises**
+
+- Node scripts exited with "stdout is not a tty" when output was redirected in
+  this shell. Writing to a log file worked.
+
+**Next**
+
+- Starter font shortlist, then the spec 1 design.
+
+## Day 1 (evening): First spec
+
+**Done**
+
+- Wrote `.kiro/specs/glyph-model/requirements.md`. Order used: requirements
+  first, then short risk checks that answer the spec's open questions, then the
+  design. Research that informs the design is part of spec work, not a
+  departure from it.
+- The engine is split into small specs, with a walking skeleton first: load a
+  font, hold it in a normalized model, export it again. Edge groups, sliders and
+  shape choices come after that works end to end.
+- Five requirements (load, model, export, round trip, font metadata) in EARS
+  style, plus five named properties for property-based tests.
+- The two risk checks (quadratic to CFF, CFF winding direction) are listed as
+  open questions. They run before the design, so the design is not guesswork.
+
+**Kiro features used**
+
+- Spec-driven development (requirements first), steering (`specs.md` conventions).
+
+**Next**
+
+- Run the two risk checks with FontForge MCP and the library, then write the design.
+
 ## Day 1 (later): Hooks and scoped steering
 
 **Done**

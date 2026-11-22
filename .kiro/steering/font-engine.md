@@ -8,9 +8,13 @@
   rely on this. TrueType fonts already use it. CFF/PostScript fonts use the
   opposite direction, so normalize on load.
 - **Export convention:** the exporter writes CFF, which uses the opposite
-  direction (outer counter-clockwise). Convert on export, then verify the written
-  font with FontForge `ff_validate` (it reports contour direction problems) and by
-  re-parsing with `opentype.js`.
+  direction (outer counter-clockwise). `opentype.js` does NOT convert winding, so
+  the exporter must reverse every contour itself. Verified: see
+  `.kiro/specs/glyph-model/research.md`. Check exports with FontForge `ff_validate`.
+- **Load cleanup:** the `opentype.js` TrueType parser emits zero-length line
+  segments. Drop them on load, or FontForge reports self-intersections.
+- CFF stores integer coordinates, so TrueType half-unit points get rounded.
+  Compare outlines with a 1 font unit tolerance; compare advance widths exactly.
 - Keep each starter font's `unitsPerEm`; never rescale silently.
 
 ## What an edge group edits
