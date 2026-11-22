@@ -1,0 +1,28 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Python tooling
+.venv/
+tools/.venv/
+__pycache__/
+*.pyc
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Generated font output and scratch files
+/out/
+/scratch/
+
+# NOTE: .kiro/ must NEVER be ignored. Hackathon rules require it in the repo.

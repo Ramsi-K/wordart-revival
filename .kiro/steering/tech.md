@@ -1,0 +1,29 @@
+# Tech stack and conventions
+
+- **App:** TypeScript (strict), React, Vite. Static site, no backend.
+- **Fonts:** `opentype.js` 2.0 reads both TrueType (`glyf`) and CFF fonts but
+  **writes only CFF** (sfnt version `OTTO`, verified in its source). The export
+  format is therefore `.otf`, not `.ttf`. A true TTF export would need our own
+  `glyf` writer or a conversion step, so it is out of MVP scope. WOFF2 only if a
+  suitable library works in the browser.
+- Starter fonts may be quadratic (TrueType). Verify that quadratic curves survive
+  the round trip into CFF before relying on them.
+- **Geometry:** pure TypeScript functions in `src/engine/`, no React imports,
+  so they can be unit tested and property tested.
+- **Tests:** Vitest. Property-based tests use `fast-check`. Run with `npm test`.
+- **Python:** only for dev tooling in `tools/` (fontTools validation). The app
+  never needs Python at runtime.
+- **Dev MCP:** FontForge MCP (user-level config, not committed), Playwright MCP.
+
+## Commands
+
+- `npm run dev` start the app
+- `npm run build` typecheck and build
+- `npm test` run all tests
+
+## Conventions
+
+- Small modules, explicit types, no `any`.
+- Engine functions are pure: glyph data in, new glyph data out.
+- Never commit generated fonts, secrets or machine-specific paths.
+- `.kiro/` is part of the submission and must never be gitignored.
