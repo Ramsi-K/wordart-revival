@@ -13,6 +13,7 @@ reference for a professionally made CFF font. Scripts were throwaway files in
 validation on each glyph, with Arial's own glyphs as a control.
 
 **Results**
+
 - Curves are converted, not flattened. Source commands `Q` become `C` in the
   export. Contour counts and advance widths match exactly for all 8 glyphs.
 - Enclosed area differs by at most 2.8e-4 relative (letter e). Cause: CFF
@@ -34,12 +35,12 @@ in Arial, Source Sans 3, and both exports.
 
 **Results**
 
-| Font | Format | Outer contour | FontForge validate |
-|---|---|---|---|
-| Arial | TrueType | clockwise | clean |
-| Source Sans 3 (Adobe) | CFF | counter-clockwise | (reference) |
-| Export, winding kept | CFF | clockwise | wrong direction on all 8 |
-| Export, reversed | CFF | counter-clockwise | clean (except g, below) |
+| Font                  | Format   | Outer contour     | FontForge validate       |
+| --------------------- | -------- | ----------------- | ------------------------ |
+| Arial                 | TrueType | clockwise         | clean                    |
+| Source Sans 3 (Adobe) | CFF      | counter-clockwise | (reference)              |
+| Export, winding kept  | CFF      | clockwise         | wrong direction on all 8 |
+| Export, reversed      | CFF      | counter-clockwise | clean (except g, below)  |
 
 - `opentype.js` does **not** convert winding. It writes whatever direction it
   is given, so the exporter must reverse contours itself.
@@ -59,6 +60,48 @@ in Arial, Source Sans 3, and both exports.
    integers. Advance widths are compared exactly.
 5. FontForge validation is the acceptance check for exports (R4.4).
    "Missing extrema" is compared against the starter font, not required to be zero.
+
+## Check 3: starter font shortlist
+
+**Method:** downloaded 9 OFL candidates (Google Fonts repo, plus Adobe's
+Source Sans 3 release). FontForge `ff_python` inspected A-Z in each: missing
+letters, contour and point counts, composite references and validation state.
+A comparison sheet rendered `HOARGMSQ WORDART` in every candidate (Pillow from
+the FontForge MCP venv) to compare construction, proportions, contrast,
+openings, endings and spacing.
+
+**Results**
+
+| Font               | Outlines | A-Z contours / points | Reserved Font Name   | Decision                                                                                  |
+| ------------------ | -------- | --------------------- | -------------------- | ----------------------------------------------------------------------------------------- |
+| Poppins            | TrueType | 34 / 570              | none                 | **keep**: geometric sans, simple outlines                                                 |
+| Source Sans 3      | CFF      | 34 / 523              | Source               | **keep**: humanist sans, only CFF source                                                  |
+| Zilla Slab         | TrueType | 34 / 720              | none                 | **keep**: slab serif                                                                      |
+| Abril Fatface      | TrueType | 34 / 855              | Abril, Abril Fatface | **keep**: extreme stroke contrast                                                         |
+| Bungee             | TrueType | 34 / 1009             | none                 | **keep**: chunky, squared display                                                         |
+| Creepster          | TrueType | 34 / 3988             | Creepster            | **keep**: Halloween theme. Drips will make edge groups harder                             |
+| Varela Round       | TrueType | 34 / 1162             | Varela, Varela Round | drop: too close to Poppins. Rounded ends can be a shape choice instead                    |
+| Monoton            | TrueType | 179 / 2372            | Monoton              | drop: letters are parallel lines (Q has 14 contours), so thickness edits would merge them |
+| UnifrakturMaguntia | TrueType | 36 / 2764             | UnifrakturMaguntia   | drop: too complex for the MVP                                                             |
+
+- All 9 had full A-Z, no composite glyphs, and no direction, open-contour or
+  self-intersection problems in their source outlines.
+- Zilla Slab's glyphs are named `uni0041` and so on. The loader must use the
+  character map (requirement R1.6).
+
+**Winding and cleanup across the six bundled fonts** (read with `opentype.js`):
+
+| Font                | Outer contours       | Zero-length segments in A-Z |
+| ------------------- | -------------------- | --------------------------- |
+| Abril Fatface       | 26 clockwise         | 94                          |
+| Bungee              | 26 clockwise         | 248                         |
+| Creepster           | 26 clockwise         | 729                         |
+| Poppins             | 26 clockwise         | 73                          |
+| Source Sans 3 (CFF) | 26 counter-clockwise | 0                           |
+| Zilla Slab          | 26 clockwise         | 74                          |
+
+This confirms the design decisions above on real starter fonts: CFF sources
+are reversed on load, and zero-length segments come only from TrueType parsing.
 
 ## Side note
 

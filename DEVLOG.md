@@ -2,6 +2,67 @@
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 
+## Day 1 (end): Spec 1 design and tasks
+
+**Done**
+
+- Export name decided with Ramsi: the user types it, with a generated fallback
+  (`<starter> Remix`, or `WordArt Revival Custom` when the starter has a
+  Reserved Font Name). Names containing a reserved name are rejected.
+- Requirements gained three items while designing: exports need a `.notdef`
+  and a space glyph (without a space, typed text would break), PostScript
+  names need their own character rules, and quadratic curves become cubic on
+  load so later geometry handles one curve type.
+- Reading the `opentype.js` source showed it builds the PostScript name by only
+  stripping spaces, so a typed name with `(` or an emoji would produce an
+  invalid name. The design cleans it.
+- Wrote `design.md` (modules, data model, winding by containment depth, error
+  types, 8 properties) and `tasks.md` (9 tasks, each with its tests and
+  requirement numbers).
+
+**Kiro features used**
+
+- Spec-driven development: requirements, then design, then tasks.
+
+**Next**
+
+- Run the spec 1 tasks.
+
+## Day 1 (late night): Starter fonts chosen
+
+**Done**
+
+- Compared 9 open-licensed fonts on how their letters are built, not just how
+  thick they are. FontForge inspected A-Z in each (contours, points, validation),
+  and one comparison sheet rendered `HOARGMSQ WORDART` in all nine.
+- Ramsi approved six: Poppins, Source Sans 3, Zilla Slab, Abril Fatface, Bungee
+  and Creepster. They differ in construction (geometric, humanist, slab,
+  high-contrast, display, horror), contrast and endings.
+- Dropped three: Varela Round (too close to Poppins), Monoton (each letter is
+  several parallel lines, so thickening would merge them) and UnifrakturMaguntia
+  (too complex for the MVP).
+- Bundled the six in `public/fonts/<name>/` with `OFL.txt` and `CREDITS.md`.
+  Four Reserved Font Names must never appear in exports: Source, Abril,
+  Abril Fatface, Creepster.
+- Found a loader requirement: Zilla Slab names its glyphs `uni0041` and so on,
+  so letters must be found by Unicode (new R1.6).
+- Confirmed the earlier risk-check decisions on all six real fonts: the five
+  TrueType fonts read clockwise, the CFF one counter-clockwise, and zero-length
+  segments appear only in TrueType parsing (Creepster has 729 in A-Z).
+
+**Kiro features used**
+
+- MCP: FontForge `ff_python` for per-font structure and validation stats.
+- Spec: the font set resolved an open question and added R1.6.
+- Hooks: the fonts were copied with a shell command, and the
+  `font-license-check` hook did not prompt. It watches agent file creates, so I
+  did its checks by hand: OFL 1.1 confirmed in each license, Reserved Font Names
+  recorded in each `CREDITS.md`.
+
+**Next**
+
+- Decide the export-name question, then write the spec 1 design.
+
 ## Day 1 (night): Risk checks with FontForge MCP
 
 **Done**

@@ -45,6 +45,23 @@ python tools/validate_font.py path/to/font.otf
 - `.kiro/` steering docs, specs and hooks used to build this project
 - `DEVLOG.md` running development log
 
+## Starter fonts
+
+All bundled fonts are under the SIL Open Font License 1.1. Each folder in
+`public/fonts/` holds the font, its `OFL.txt` and a `CREDITS.md`.
+
+| Font          | Designer                                       |
+| ------------- | ---------------------------------------------- |
+| Poppins       | Indian Type Foundry, Jonny Pinhorn, Ninad Kale |
+| Source Sans 3 | Paul D. Hunt, Adobe                            |
+| Zilla Slab    | Typotheque for Mozilla                         |
+| Abril Fatface | TypeTogether                                   |
+| Bungee        | David Jonathan Ross                            |
+| Creepster     | Sideshow (Font Diner)                          |
+
+Fonts you export are modified versions and get a new name. Reserved Font
+Names (Source, Abril, Abril Fatface, Creepster) are never used in exports.
+
 ## License
 
-MIT. Bundled starter fonts keep their own licenses, stored next to each font.
+The code is MIT licensed. Bundled starter fonts keep their own licenses (above).

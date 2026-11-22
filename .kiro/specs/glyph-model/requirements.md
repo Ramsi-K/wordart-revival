@@ -1,6 +1,6 @@
 # Spec 1: Glyph model and export round trip
 
-Status: requirements draft. Risk checks done (`research.md`). Design next.
+Status: requirements complete. Risk checks done (`research.md`). Design: `design.md`.
 
 ## Purpose
 
@@ -40,7 +40,8 @@ Acceptance criteria:
 2. WHEN the file is TrueType (quadratic) or CFF (cubic), the system SHALL load it successfully.
 3. IF the file cannot be parsed, THEN the system SHALL report an error naming the file and SHALL NOT produce a partial font.
 4. IF any of A-Z is missing from the file, THEN the system SHALL report which letters are missing.
-5. The system SHALL keep the font's `unitsPerEm` unchanged.
+5. The system SHALL keep the font's `unitsPerEm` unchanged (bundled fonts use 1000 and 1024).
+6. The system SHALL find letters by Unicode code point through the font's character map, not by glyph name. Zilla Slab names its glyphs `uni0041` and so on.
 
 ### R2. Normalized glyph model
 
@@ -49,9 +50,9 @@ that editing code does not need to care where the font came from.
 
 Acceptance criteria:
 
-1. WHEN a glyph is loaded, the system SHALL normalize winding so outer contours run clockwise and counters counter-clockwise.
+1. WHEN a glyph is loaded, the system SHALL normalize winding so outer contours run clockwise and counters counter-clockwise. (As read by `opentype.js`, the 5 TrueType starter fonts are already clockwise and Source Sans 3, the CFF one, is counter-clockwise, so CFF sources are reversed on load.)
 2. The glyph model SHALL be plain, serializable data with no references to the parsing library.
-3. The glyph model SHALL record each contour as an ordered list of segments, each with its type (line, quadratic or cubic) and points, so a later spec can address segments by index.
+3. The glyph model SHALL record each contour as an ordered list of segments, each either a line or a cubic curve, so a later spec can address segments by index. Quadratic curves SHALL be converted to cubic on load (an exact conversion), so editing code handles one curve type.
 4. WHEN a glyph is loaded and then converted back to an outline, the outline SHALL enclose the same area as the original within a tolerance of 1 font unit at every sampled point.
 5. WHEN a glyph is loaded, the system SHALL drop zero-length segments (start and end at the same point, with all control points at that point too). See `research.md`, check 1.
 6. WHEN a contour's last segment is a line back to its start point, the system SHALL drop it, since closing the contour implies it.
@@ -64,10 +65,12 @@ Acceptance criteria:
 
 1. WHEN the user exports, the system SHALL produce an `.otf` file (CFF outlines) containing A-Z.
 2. The exported file SHALL use the CFF winding convention (outer contours counter-clockwise).
-3. The exported family name SHALL differ from the starter font's name, and SHALL be user-supplied or generated with a recognizable suffix.
-4. IF the starter font declares a Reserved Font Name, THEN the exported name SHALL NOT contain it.
-5. The exported file SHALL embed copyright and license information that credits the starter font.
-6. The exported font SHALL keep the starter font's `unitsPerEm`.
+3. WHEN the user types a family name, the system SHALL use it. WHEN the name is empty, the system SHALL generate one: `<starter name> Remix` if the starter has no Reserved Font Name, otherwise `WordArt Revival Custom`.
+4. IF a name (typed or generated) contains a Reserved Font Name of the starter font, compared case-insensitively, THEN the system SHALL reject it and tell the user which reserved name it contains. The exported name SHALL also never equal the starter font's family name.
+5. The exported font SHALL contain a `.notdef` glyph and a space glyph (U+0020) with the starter font's space width, so that typed text with spaces renders.
+6. The PostScript name SHALL contain only printable ASCII characters 33-126 except `[](){}<>/%`, and SHALL be at most 63 characters, derived from the family name.
+7. The exported file SHALL embed copyright and license information that credits the starter font.
+8. The exported font SHALL keep the starter font's `unitsPerEm`.
 
 ### R4. Round-trip fidelity
 
@@ -113,7 +116,14 @@ Names are final. Generators and tolerances go in the design.
    Source Sans 3, validates clean in FontForge). `opentype.js` does not convert
    winding, so the exporter reverses contours (R3.2).
 
+3. **Starter font set (decided with Ramsi):** Poppins, Source Sans 3, Zilla Slab,
+   Abril Fatface, Bungee, Creepster, in `public/fonts/<name>/` with `OFL.txt` and
+   `CREDITS.md`. Reserved Font Names to avoid on export: Source, Abril,
+   Abril Fatface, Creepster. Comparison and rejected candidates: `research.md`, check 3.
+
+4. **Export name (decided with Ramsi):** user types a name, with a generated
+   fallback that avoids Reserved Font Names (R3.3, R3.4).
+
 ## Open questions
 
-1. **Starter font set:** which 4 to 6 fonts. Needed before R5 can be tested. Candidates are chosen by comparing letter construction.
-2. **Name generation:** user types a name, or we generate one? Default proposal: user types, with a generated fallback.
+None. Ready for design.
