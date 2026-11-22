@@ -4,7 +4,7 @@ Each task leaves `npm test` and `npm run build` passing. Tests are written with
 the code in the same task. Requirement numbers refer to `requirements.md`,
 properties to the table in `design.md`.
 
-- [ ] 1. Data model and geometry helpers
+- [x] 1. Data model and geometry helpers
   - Create `src/engine/types.ts` with `Point`, `Segment`, `Contour`, `GlyphModel`, `FontMetrics`, `FontModel` as in the design.
   - Create `src/engine/geometry.ts`: `quadToCubic`, `flatten`, `signedArea`, `pointInPolygon`, `reverseContour`, `samplePoints`.
   - Create the shared `fast-check` contour and glyph generators in `src/engine/test-generators.ts` (star-shaped outer contour, 0-2 counters inside, random segment kinds and directions).

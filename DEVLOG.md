@@ -2,6 +2,40 @@
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 
+## Day 2: Spec 1 task 1, data model and geometry helpers
+
+**Done**
+
+- Added `src/engine/types.ts` (the six model types from the design),
+  `src/engine/geometry.ts` (`quadToCubic`, `flatten`, `signedArea`,
+  `pointInPolygon`, `reverseContour`, `samplePoints`) and shared `fast-check`
+  generators in `src/engine/test-generators.ts` (`arbContour`, `arbGlyph`).
+- 14 tests in `geometry.test.ts`: examples for each helper, P8 (reversing twice
+  is the identity, on contours and on every contour of generated glyphs), and
+  `quadToCubic` against the quadratic at 7 values of t within 1e-9.
+- `npm test` (16 tests: 14 new plus 2 smoke tests) and `npm run build` pass.
+- The `devlog-after-task` hook (`PostTaskExec`) fired after the task. This
+  entry was already written, so the agent correctly did not add a duplicate.
+  That confirms the trigger name that was unverified on Day 1.
+
+**Kiro features used**
+
+- Spec-driven development: the task came from `tasks.md`, and the helper
+  definitions (for example how `reverseContour` handles the implied closing
+  line) came straight from `design.md`.
+
+**Surprises**
+
+- The first glyph generator put counters outside the outer contour. A 3-point
+  outer contour with radius 60 has an inner radius of only 30, and dropping the
+  last segment cut a wedge off the shape. A test of the generator itself caught
+  it. Glyph outers now have 8 to 12 points and no implicit close, and counters
+  are smaller (radius 6-15, offset 25).
+
+**Next**
+
+- Task 2: winding normalization.
+
 ## Day 1 (end): Spec 1 design and tasks
 
 **Done**
