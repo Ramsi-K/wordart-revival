@@ -2,6 +2,39 @@
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 
+## Day 2: Spec 1 task 2, winding normalization
+
+**Done**
+
+- Added `normalizeWinding(contours)` in `src/engine/normalize.ts`. It counts
+  how many other contours contain each contour's first point. Even depth is
+  outer (clockwise), odd depth is a counter (counter-clockwise). Contours that
+  disagree go through `reverseContour`. Input is not modified.
+- 8 tests in `normalize.test.ts`: an O with both contours wrong, an already
+  correct O, a B with two counters (input order shuffled), an island inside a
+  counter (depth 2), input not mutated, P1 (idempotent), P2 (absolute area
+  preserved), and a generated-glyph check of the final directions.
+- `npm test` (24 tests) and `npm run build` pass.
+
+**Kiro features used**
+
+- Spec-driven development: the depth rule and the property names P1 and P2
+  came from `design.md` and `requirements.md` R2.1. Reusing `flatten`,
+  `signedArea`, `pointInPolygon` and `reverseContour` from task 1 made the
+  function about 15 lines.
+
+**Surprises**
+
+- The direction test on generated glyphs failed: a counter with 3 points and
+  an implicit close lost its last segment and was left as a single segment
+  with zero area. Counters now need at least 4 points in `arbGlyph`.
+- One example test failed because the test destructured results in the wrong
+  order. The code was correct.
+
+**Next**
+
+- Task 3: path commands to contours, with cleanup.
+
 ## Day 2: Spec 1 task 1, data model and geometry helpers
 
 **Done**

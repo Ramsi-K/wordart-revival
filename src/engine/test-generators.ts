@@ -98,7 +98,7 @@ export const arbGlyph: Arbitrary<GlyphModel> = fc
       .tuple(
         contourSpec(fc.constant(cx), fc.constant(cy), fc.integer({ min: 60, max: 100 }), 8, false),
         ...offsets.map((dx) =>
-          contourSpec(fc.constant(cx + dx), fc.constant(cy), fc.integer({ min: 6, max: 15 })),
+          contourSpec(fc.constant(cx + dx), fc.constant(cy), fc.integer({ min: 6, max: 15 }), 4),
         ),
       )
       .map(

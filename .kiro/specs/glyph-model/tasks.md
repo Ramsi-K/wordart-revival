@@ -11,7 +11,7 @@ properties to the table in `design.md`.
   - Tests: example tests for each helper; P8 (`reverseContour` twice is identity); `quadToCubic` matches the quadratic at sampled t within 1e-9.
   - _Requirements: R2.2, R2.3_
 
-- [ ] 2. Winding normalization
+- [x] 2. Winding normalization
   - `normalizeWinding(contours)` in `src/engine/normalize.ts` using containment depth.
   - Tests: an O with both contours in the wrong direction gets fixed; a B with two counters; P1 (idempotent), P2 (absolute area preserved).
   - _Requirements: R2.1_
