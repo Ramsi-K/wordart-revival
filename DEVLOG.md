@@ -2,6 +2,42 @@
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 
+## Day 2: Spec 1 task 3, path commands to contours
+
+**Done**
+
+- Added `commandsToContours(commands)` in `src/engine/load.ts`. It handles
+  M/L/Q/C/Z, converts quadratics with `quadToCubic`, drops zero-length
+  segments, drops a final line back to the start, and drops contours with no
+  segments left. A contour also ends at the next `M` if `Z` is missing.
+  Drawing commands before the first `M` are ignored.
+- Added `src/engine/path-commands.ts` with a plain `PathCommand` type (same
+  shape as the opentype.js commands, no library import) and
+  `contoursToCommands`, the model-to-path helper that P3 needs. Keeping it
+  separate means `load.ts` stays free of the parsing library until task 5.
+- 9 tests in `load.test.ts`: 7 hand-built command lists (including
+  `M 99,714 L 99,714` duplicates, zero-length Q and C, exact quad to cubic,
+  closing curve kept, empty contours, missing Z), P6 (duplicate `L` and `C`
+  commands and an explicit closing line injected into generated glyphs give
+  the same result as the clean path, and no zero-length segment remains), and
+  P3 (model to path to model, every sample point within 1 unit).
+- `npm test` (33 tests) and `npm run build` pass.
+
+**Kiro features used**
+
+- Spec-driven development: the cleanup rules came from the "Module design"
+  section of `design.md` and R2.3 to R2.6. Task 1's `arbGlyph` generator and
+  `samplePoints` were reused as is.
+
+**Surprises**
+
+- Nothing failed. The design did not say where the model-to-path helper
+  lives, so it went into its own small module.
+
+**Next**
+
+- Task 4: starter font catalog.
+
 ## Day 2: Spec 1 task 2, winding normalization
 
 **Done**

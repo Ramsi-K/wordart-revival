@@ -16,7 +16,7 @@ properties to the table in `design.md`.
   - Tests: an O with both contours in the wrong direction gets fixed; a B with two counters; P1 (idempotent), P2 (absolute area preserved).
   - _Requirements: R2.1_
 
-- [ ] 3. Path commands to contours, with cleanup
+- [x] 3. Path commands to contours, with cleanup
   - `commandsToContours(commands)` in `src/engine/load.ts`: M/L/Q/C/Z handling, drop zero-length segments, drop the redundant closing line, drop empty contours, quadratic to cubic.
   - Tests: hand-built command lists with `M 99,714 L 99,714` style duplicates; P6 with injected duplicate commands; P3 (model to path to model is stable within 1 unit).
   - _Requirements: R2.3, R2.4, R2.5, R2.6_
