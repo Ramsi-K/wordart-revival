@@ -1,5 +1,27 @@
 # DevLog
 
+## Day 2: Spec 1 task 8, round trip on all six fonts
+
+**Done**
+- Added `src/engine/roundtrip.test.ts`: for each of the six starter fonts, load,
+  export, re-parse, load again. 3 tests per font, 15 new tests in the file.
+- Changed `src/engine/export.ts` to round absolute coordinates before writing.
+- `npm test -- --run` (8 files, 94 tests) and `npm run build` pass.
+
+**Kiro features used**
+- Spec-driven development: task 8 in `tasks.md` and R4.1-R4.3 defined the test;
+  the review step approved the result.
+
+**Surprises**
+- Spec question: the first run failed with an extra closing line and up to
+  3.2 units of drift on Bungee. Cause: `opentype.js` rounds relative CFF moves,
+  so fractional coordinates (from quadratics converted to cubics) drift.
+  Choice: round absolute coordinates in `toPath` in `export.ts`. It is the
+  smallest fix and meets R4.3 and the 1-unit tolerance. `design.md` unchanged.
+
+**Next**
+- Task 9, external validation (manual).
+
 ## Day 2: Spec 1 task 6, export names
 
 **Done**

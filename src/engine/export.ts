@@ -4,15 +4,19 @@ import { reverseContour } from './geometry';
 import type { Names } from './naming';
 import type { Contour, FontModel, GlyphModel } from './types';
 
+// CFF stores integers. opentype.js rounds relative moves, so fractional
+// coordinates drift along a contour. Rounding absolute coordinates here keeps
+// every point within 0.5 units of the model and closes contours exactly.
+const r = Math.round;
 function toPath(contours: Contour[]): opentype.Path {
   const path = new opentype.Path();
   for (const contour of contours) {
     // The model is clockwise-outer (TrueType); CFF wants counter-clockwise (R3.2).
     const c = reverseContour(contour);
-    path.moveTo(c.start.x, c.start.y);
+    path.moveTo(r(c.start.x), r(c.start.y));
     for (const seg of c.segments) {
-      if (seg.kind === 'line') path.lineTo(seg.to.x, seg.to.y);
-      else path.curveTo(seg.c1.x, seg.c1.y, seg.c2.x, seg.c2.y, seg.to.x, seg.to.y);
+      if (seg.kind === 'line') path.lineTo(r(seg.to.x), r(seg.to.y));
+      else path.curveTo(r(seg.c1.x), r(seg.c1.y), r(seg.c2.x), r(seg.c2.y), r(seg.to.x), r(seg.to.y));
     }
     path.close();
   }

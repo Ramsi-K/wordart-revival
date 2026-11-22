@@ -41,7 +41,7 @@ properties to the table in `design.md`.
   - Tests: output starts with `OTTO` and re-parses as CFF; outer contours counter-clockwise (P7); name table has family name, copyright and license; `unitsPerEm` kept; P4 (advance widths survive).
   - _Requirements: R3.1, R3.2, R3.5, R3.7, R3.8_
 
-- [ ] 8. Round trip on all six fonts
+- [x] 8. Round trip on all six fonts
   - Test: for each starter font, load, export, re-parse, load again. Same glyph count, same advance widths, every sample point within 1 font unit.
   - _Requirements: R4.1, R4.2, R4.3_
 
