@@ -21,7 +21,7 @@ properties to the table in `design.md`.
   - Tests: hand-built command lists with `M 99,714 L 99,714` style duplicates; P6 with injected duplicate commands; P3 (model to path to model is stable within 1 unit).
   - _Requirements: R2.3, R2.4, R2.5, R2.6_
 
-- [ ] 4. Starter font catalog
+- [x] 4. Starter font catalog
   - `src/fonts/catalog.ts` with the six fonts. Values copied from each `public/fonts/<id>/CREDITS.md`.
   - Test: every entry's font file and license file exist on disk; ids are unique; reserved names match the `CREDITS.md` files.
   - _Requirements: R5.1, R5.2_

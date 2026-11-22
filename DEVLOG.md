@@ -1,6 +1,27 @@
 # DevLog
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 2: Spec 1 task 4, starter font catalog
+**Done**
+- Added `src/fonts/catalog.ts` with the `StarterFont` type and `STARTER_FONTS`,
+  six entries with values copied from each `public/fonts/<id>/CREDITS.md`.
+  `sourceUrl` stores only the primary URL, not CREDITS.md's parenthetical
+  "file from google/fonts" text.
+- 14 new tests in `src/fonts/catalog.test.ts`: six entries, unique ids, font
+  and license files exist, designer, copyright and source URL appear in
+  CREDITS.md, `reservedNames` equal the names on the "Reserved Font Name" line,
+  and the catalog covers all six font folders.
+- `npm test -- --run` (5 files, 47 tests) and `npm run build` pass.
+**Kiro features used**
+- Spec-driven development: the task text in `tasks.md` named the file, the
+  test and the requirements (R5.1, R5.2). Kiro followed it without changes.
+**Surprises**
+- Spec question: the catalog test reads files with `node:fs`, but the project
+  had no Node types, so `npm run build` failed typechecking. Choice: add
+  `@types/node` as a devDependency and add `"node"` to `types` in
+  `tsconfig.json`. Task 5 and later real-font tests need this too.
+**Next**
+- Task 5: load a starter font.
 
 ## Day 2: Spec 1 task 3, path commands to contours
 
