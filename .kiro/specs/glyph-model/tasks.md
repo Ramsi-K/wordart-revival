@@ -45,8 +45,8 @@ properties to the table in `design.md`.
   - Test: for each starter font, load, export, re-parse, load again. Same glyph count, same advance widths, every sample point within 1 font unit.
   - _Requirements: R4.1, R4.2, R4.3_
 
-- [ ] 9. External validation (dev-time, manual)
-  - Script `tools/export-starters.mjs` that writes an unedited export of each starter font to `scratch/exports/`.
+- [x] 9. External validation (dev-time, manual)
+  - Script `tools/export-starters.ts` (run with `npm run export:starters`) that writes an unedited export of each starter font to `scratch/exports/`.
   - Validate each export with FontForge MCP `ff_validate` and compare with the starter font's own result: no new problems.
   - Run `tools/validate_font.py` on each export.
   - Record the results in `DEVLOG.md`.

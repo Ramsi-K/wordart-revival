@@ -1,0 +1,6 @@
+import { defineConfig } from 'vitest/config';
+
+// Separate config so the export script never runs as part of `npm test`.
+export default defineConfig({
+  test: { environment: 'node', include: ['tools/export-starters.ts'] },
+});

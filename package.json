@@ -9,7 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "export:starters": "vitest run --config tools/vitest.export.config.ts"
   },
   "dependencies": {
     "opentype.js": "^2.0.0",

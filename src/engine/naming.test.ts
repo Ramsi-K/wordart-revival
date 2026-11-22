@@ -95,14 +95,46 @@ describe('P5: resolved names never contain a reserved name (R3.4)', () => {
     );
   });
 
+  // Found in review: "Ab ril" passed the family-name check but produced the
+  // PostScript name "Abril-Regular". Split reserved names with characters the
+  // PostScript name drops (space, brackets, non-ASCII) and expect rejection.
+  const arbSplit = fc
+    .constantFrom(...withReserved)
+    .chain((starter) =>
+      fc
+        .constantFrom(...starter.reservedNames)
+        .chain((r) =>
+          fc.tuple(
+            arbCase(r.replace(/\s/g, '')),
+            fc.array(fc.constantFrom(' ', '(', ')', '[', '/', '%', 'é', '\u00a0'), { minLength: 1, maxLength: 3 }),
+            fc.nat(),
+          ),
+        )
+        .map(([name, junk, at]) => {
+          const i = 1 + (at % (name.length - 1));
+          return { starter, typed: name.slice(0, i) + junk.join('') + name.slice(i) };
+        }),
+    );
+
+  it('rejects reserved names split by characters the PostScript name drops', () => {
+    expect(resolveFamilyName('Ab ril', STARTER_FONTS.find((s) => s.id === 'abrilfatface')!).ok).toBe(false);
+    fc.assert(
+      fc.property(arbSplit, ({ starter, typed }) => {
+        expect(resolveFamilyName(typed, starter).ok).toBe(false);
+      }),
+    );
+  });
+
   it('never accepts a name with a reserved name, for any string', () => {
     fc.assert(
       fc.property(fc.constantFrom(...STARTER_FONTS), fc.string(), (starter, typed) => {
         const r = resolveFamilyName(typed, starter);
         if (r.ok) {
           const lower = r.names.familyName.toLowerCase();
+          const ps = r.names.postScriptName.toLowerCase();
           for (const reserved of starter.reservedNames) {
             expect(lower.includes(reserved.toLowerCase())).toBe(false);
+            expect(ps.includes(reserved.toLowerCase().replace(/\s/g, ''))).toBe(false);
           }
           expect(r.names.postScriptName.length).toBeLessThanOrEqual(63);
           expect(r.names.postScriptName).toMatch(/^[\x21-\x7e]+$/);

@@ -19,12 +19,18 @@ const POSTSCRIPT_SUFFIX = '-Regular';
 const FALLBACK_NAME = 'WordArt Revival Custom';
 const POSTSCRIPT_FORBIDDEN = new Set('[](){}<>/%');
 
-export function makePostScriptName(familyName: string): string {
+/** Keep only characters allowed in a PostScript name (ASCII 33-126 minus `[](){}<>/%`). */
+function makePostScriptBase(name: string): string {
   let base = '';
-  for (const ch of familyName) {
+  for (const ch of name) {
     const code = ch.codePointAt(0) ?? 0;
     if (code >= 33 && code <= 126 && !POSTSCRIPT_FORBIDDEN.has(ch)) base += ch;
   }
+  return base;
+}
+
+export function makePostScriptName(familyName: string): string {
+  let base = makePostScriptBase(familyName);
   // Cut the base so the suffix always survives and the total stays within 63.
   base = base.slice(0, MAX_POSTSCRIPT_LENGTH - POSTSCRIPT_SUFFIX.length);
   if (base === '') return 'WordArtRevivalCustom' + POSTSCRIPT_SUFFIX;
@@ -45,8 +51,12 @@ export function resolveFamilyName(typed: string, starter: StarterFont): NameResu
         : FALLBACK_NAME;
 
   const lower = familyName.toLowerCase();
+  // The PostScript name drops spaces and other characters, so "Ab ril" would
+  // become "Abril-Regular". Check that form too (OFL reserved-name rule).
+  const postScriptLower = makePostScriptName(familyName).toLowerCase();
   for (const reserved of starter.reservedNames) {
-    if (lower.includes(reserved.toLowerCase())) {
+    const r = reserved.toLowerCase();
+    if (lower.includes(r) || postScriptLower.includes(makePostScriptBase(r))) {
       return fail(
         `The name "${familyName}" contains the reserved font name "${reserved}". Pick a different name.`,
         reserved,

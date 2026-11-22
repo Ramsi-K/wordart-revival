@@ -120,18 +120,23 @@ fix them.
 
 ### `naming.ts`
 
-`resolveFamilyName(typed: string, starter: StarterFont): Result<Names, NameError>`
+`resolveFamilyName(typed: string, starter: StarterFont): NameResult`, where
+`NameResult = { ok: true; names } | { ok: false; error: NameError }`. It does
+not throw. `NameError.reservedName` holds the reserved name that matched, or null.
 
 - Trim. Empty means generate: `"<displayName> Remix"` when
   `starter.reservedNames` is empty, else `"WordArt Revival Custom"` (R3.3).
 - Reject when the name contains any reserved name, case-insensitively, and
-  return which one (R3.4). Reject when it equals the starter's family name.
+  return which one (R3.4). Also check the PostScript form: "Ab ril" would
+  otherwise become `Abril-Regular`. (Added after review of task 6.)
+  Reject when it equals the starter's family name.
 - Reject names longer than 31 characters or with control characters. 31 is the
   conservative limit some older apps use for family names. This is our rule,
   not a format requirement.
 - `postScriptName`: remove every character outside ASCII 33-126 and every one
-  of `[](){}<>/%`, append `-Regular`, cut to 63 characters (R3.6). If nothing
-  is left, use `WordArtRevivalCustom-Regular`.
+  of `[](){}<>/%`, cut the base to 55 characters so `-Regular` always fits,
+  then append `-Regular`, 63 characters at most (R3.6). If nothing is left,
+  use `WordArtRevivalCustom-Regular`.
 
 ### `export.ts`
 
@@ -140,7 +145,12 @@ fix them.
 1. Glyph 0 is `.notdef`: an empty glyph with advance width
    `round(unitsPerEm / 2)`. Then A-Z, then space (R3.7).
 2. Each glyph's contours are reversed into CFF convention (R3.2), then written
-   with `moveTo`, `lineTo`, `curveTo`, `close` on an `opentype.Path`.
+   with `moveTo`, `lineTo`, `curveTo`, `close` on an `opentype.Path`. Every
+   coordinate is rounded to an integer first. `opentype.js` rounds each
+   _relative_ CFF move, so fractional points (from quadratic-to-cubic
+   conversion) drifted up to 3.2 units on Bungee and broke R4.3 until this was
+   added in task 8. Edge-group work should check that rounding does not
+   collapse very small segments.
 3. `new opentype.Font({...})` with the model's metrics, `familyName`,
    `styleName: "Regular"`, `postScriptName`, and credit fields (R3.5):
    - `copyright`: the starter's copyright line, plus

@@ -1,18 +1,129 @@
 # DevLog
 
+Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+
+## Day 2: A Kiro workflow built five tasks overnight, and spec 1 is DONE
+
+This is the entry I most want judges to read. Ramsi went to sleep. Kiro kept
+building, reviewing and shipping, one spec task at a time, and nothing was
+committed until a second agent had checked it against the spec.
+
+**How the workflow was set up**
+
+- I gave Kiro's workflow system a one-paragraph brief: implement spec 1 tasks
+  4 to 8, review each against `requirements.md` and `design.md`, and commit and
+  push only after approval. Kiro's workflow creator turned that into 15 steps:
+  for each task a coder agent, an independent reviewer agent in a repeat loop
+  (up to 2 fix-and-review passes), and a commit step.
+- The loop stops only when the reviewer writes `verdict: APPROVED` to a file.
+  That is a hard gate. A tired human can wave a change through at 3am; this
+  setup could not.
+- The reviewer never sees the coder's reasoning, only the code and the spec, so
+  it reads the change the way a stranger would.
+
+**What it delivered**
+
+| Task                           | Result              | Tests after | Commit    |
+| ------------------------------ | ------------------- | ----------- | --------- |
+| 4. Starter font catalog        | approved first pass | 47          | `5dfc533` |
+| 5. Load a starter font         | approved first pass | 59          | `7ae3b34` |
+| 6. Export names                | approved first pass | 70          | `7387f6c` |
+| 7. Export to .otf              | approved first pass | 76          | `1793e10` |
+| 8. Round trip on all six fonts | approved first pass | 94          | `6d0e7f3` |
+
+Five tasks, five first-pass approvals, five separate commits, each with its own
+DevLog entry below. I would credit the spec for the first-pass rate: the coder
+agents had exact function signatures, error types and property names to work
+from, so there was little to get wrong.
+
+**What the reviewers caught**
+
+The reviewers approved every task but wrote 12 non-blocking findings, and one
+of them mattered a lot:
+
+- **A license loophole (task 6).** Typing `Ab ril` as a font name passed the
+  reserved-name check, but the PostScript name strips spaces, so the font
+  would have shipped as `Abril-Regular`. That breaks the OFL Reserved Font Name
+  rule for Abril Fatface. I fixed it: names are now checked in their PostScript
+  form too, and a new property test splits every reserved name with spaces,
+  brackets, `%`, `é` and non-breaking spaces. I ran the new test against the
+  old code first: it failed, then passed with the fix. Random strings in the
+  original property test never hit this case, which is exactly why targeted
+  generators matter.
+- **Design drift (tasks 6 and 8).** The code had made sensible choices the
+  design did not record: a non-throwing result type, a 55-character PostScript
+  base so `-Regular` always fits, and integer rounding on export. All three are
+  now written into `design.md`, so the spec still describes the real code.
+- Smaller test gaps worth closing later: the space-width fallback has no test,
+  the Zilla Slab test could assert the `uni0041` lookup more directly, and the
+  name-table test only checks one font.
+
+**A real bug the round-trip test found (task 8)**
+
+The first run of the all-fonts round trip failed: Bungee drifted by up to 3.2
+font units. `opentype.js` rounds each _relative_ CFF move, so fractional points
+(from converting quadratic curves to cubic) accumulated error along a contour.
+The coder agent rounded absolute coordinates before writing, and all six fonts
+then held within 1 unit. Without the R4.3 test this would have shipped as
+letters that are slightly off in every font.
+
+**Task 9: external validation, done with FontForge MCP**
+
+- New script `tools/export-starters.ts` (`npm run export:starters`) writes an
+  unedited export of all six starter fonts. It runs through a separate Vitest
+  config, so it can import the TypeScript engine directly without being part
+  of `npm test`.
+- FontForge MCP compared every export with its starter font, letter by letter:
+  **zero new problems in all six fonts.** The only flags are inherited from the
+  originals ("missing extrema" on Bungee's K and on all 26 Creepster letters).
+- `tools/validate_font.py` passed on all six: 28 glyphs each, A-Z present,
+  `unitsPerEm` kept (1000, and 1024 for Creepster).
+- FontForge rendered the Creepster export as `WORDART REVIVAL`, spaces and all.
+  Our first installable font file works.
+
+**Kiro features used**
+
+- Workflows: Kiro's workflow creator, coder and reviewer agents, repeat loops
+  gated on a review verdict file, and per-task commits, all running unattended.
+- Spec-driven development: every task, review and fix traced back to
+  numbered requirements.
+- Property-based testing: the reserved-name fix is guarded by a targeted
+  `fast-check` property, proven to fail on the old code.
+- MCP: FontForge `ff_python`, `ff_open_font` and `ff_preview` for task 9.
+- Hooks: `test-engine-on-save` ran on every engine save during the run.
+- Steering: updated `devlog.md` so entries are openly enthusiastic about Kiro,
+  with concrete evidence behind every claim.
+
+**Honest notes**
+
+- The workflow ran on `main` rather than a separate worktree. That was safe
+  because nobody else was editing, but parallel work would need a worktree.
+- One workflow agent removed this file's intro line while adding its entry. I
+  restored it.
+- `tasks.md` shows tasks 4-8 ticked, but the IDE's task execution history
+  (`tasks.meta.json`) only records tasks 1-3, because 4-8 ran in the workflow.
+
+**Next**
+
+- Spec 1 is complete: load, model, export and validate all work on all six
+  fonts. Next is spec 2, edge groups, the heart of the editor.
+
 ## Day 2: Spec 1 task 8, round trip on all six fonts
 
 **Done**
+
 - Added `src/engine/roundtrip.test.ts`: for each of the six starter fonts, load,
-  export, re-parse, load again. 3 tests per font, 15 new tests in the file.
+  export, re-parse, load again. 3 tests per font, 18 new tests in the file.
 - Changed `src/engine/export.ts` to round absolute coordinates before writing.
 - `npm test -- --run` (8 files, 94 tests) and `npm run build` pass.
 
 **Kiro features used**
+
 - Spec-driven development: task 8 in `tasks.md` and R4.1-R4.3 defined the test;
   the review step approved the result.
 
 **Surprises**
+
 - Spec question: the first run failed with an extra closing line and up to
   3.2 units of drift on Bungee. Cause: `opentype.js` rounds relative CFF moves,
   so fractional coordinates (from quadratics converted to cubics) drift.
@@ -20,6 +131,7 @@
   smallest fix and meets R4.3 and the 1-unit tolerance. `design.md` unchanged.
 
 **Next**
+
 - Task 9, external validation (manual).
 
 ## Day 2: Spec 1 task 6, export names
