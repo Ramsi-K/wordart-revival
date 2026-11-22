@@ -14,6 +14,7 @@ declare module 'opentype.js' {
     commands: RawPathCommand[];
     moveTo(x: number, y: number): void;
     lineTo(x: number, y: number): void;
+    curveTo(x1: number, y1: number, x2: number, y2: number, x: number, y: number): void;
     close(): void;
   }
   export class Glyph {
@@ -23,6 +24,7 @@ declare module 'opentype.js' {
       advanceWidth?: number;
       path?: Path;
     });
+    name: string;
     advanceWidth?: number;
     path: Path;
   }
@@ -30,6 +32,12 @@ declare module 'opentype.js' {
     constructor(options: {
       familyName: string;
       styleName: string;
+      postScriptName?: string;
+      copyright?: string;
+      license?: string;
+      licenseURL?: string;
+      designer?: string;
+      description?: string;
       unitsPerEm: number;
       ascender: number;
       descender: number;
@@ -40,6 +48,8 @@ declare module 'opentype.js' {
     descender: number;
     charToGlyphIndex(char: string): number;
     glyphs: { get(index: number): Glyph };
+    names: Record<string, Record<string, Record<string, string>>>;
+    outlinesFormat: string;
     toArrayBuffer(): ArrayBuffer;
   }
   export function parse(buffer: ArrayBuffer): Font;

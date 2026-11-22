@@ -36,7 +36,7 @@ properties to the table in `design.md`.
   - Tests: generated fallbacks for a font with and without reserved names; rejection message names the reserved word; PostScript name rules; P5 with targeted reserved-name strings.
   - _Requirements: R3.3, R3.4, R3.6_
 
-- [ ] 7. Export to .otf
+- [x] 7. Export to .otf
   - `exportFont(model, names, starter)` in `src/engine/export.ts`: `.notdef`, A-Z, space, reverse to CFF winding, name and credit fields.
   - Tests: output starts with `OTTO` and re-parses as CFF; outer contours counter-clockwise (P7); name table has family name, copyright and license; `unitsPerEm` kept; P4 (advance widths survive).
   - _Requirements: R3.1, R3.2, R3.5, R3.7, R3.8_

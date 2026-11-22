@@ -1,15 +1,17 @@
 # DevLog
 
 ## Day 2: Spec 1 task 6, export names
+
 **Done**
+
 - Added `src/engine/naming.ts` and `src/engine/naming.test.ts`. The module
   builds the exported font's names and rejects bad family names with a
   `NameError` (carries `reservedName: string|null`).
 - `npm test -- --run` (6 files, 70 tests) and `npm run build` pass.
-**Kiro features used**
+  **Kiro features used**
 - Spec-driven development: task 6 in `tasks.md` and `design.md` gave the
   behavior; review approved.
-**Surprises**
+  **Surprises**
 - Spec question: design.md says `Result<Names, NameError>`, tasks.md says
   "with NameError". Choice: a discriminated result
   `{ok:true,names}|{ok:false,error:NameError}`, no throw.
@@ -21,11 +23,34 @@
   case-insensitive.
 - Control characters are U+0000-001F and U+007F-009F. The 31-char limit is
   checked on the trimmed name in UTF-16 units.
-**Next**
+  **Next**
 - Task 7.
-Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
-## Day 2: Spec 1 task 5, load a starter font
+  Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+
+## Day 2: Spec 1 task 7, export to .otf
+
 **Done**
+
+- Added `src/engine/export.ts` and `src/engine/export.test.ts` (6 new tests).
+  Edited `src/engine/opentype.d.ts` to add `Path.curveTo`, font name and
+  credit options, `Font.names`, `Font.outlinesFormat` and `Glyph.name`.
+- `npm test -- --run` (7 files, 76 tests) and `npm run build` pass.
+  **Kiro features used**
+- Spec-driven development: task 7 in `tasks.md` and `design.md` gave the
+  behavior; review approved.
+  **Surprises**
+- Spec question: design.md says the copyright is the starter copyright "plus"
+  a modification note, with no separator. Choice: `<starter.copyright>. Modified with WordArt Revival.`
+- Choice: the space glyph is named "space"; `.notdef` has an empty path.
+- Choice: the P7 property test normalizes generated glyphs first, then checks
+  the first contour is counter-clockwise and counters clockwise after export.
+  **Next**
+- Task 8.
+
+## Day 2: Spec 1 task 5, load a starter font
+
+**Done**
+
 - Added `loadFont` to `src/engine/load.ts`, with `FontLoadError` (`.file`) and
   `MissingGlyphsError` (`.file`, `.missing`). Outlines come from
   `glyph.path.commands` (font units, Y up), not `getPath`, which flips Y.
@@ -37,18 +62,21 @@ Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
   contours clockwise, a corrupt buffer fails, and missing C/Q/Z in a generated
   font are reported.
 - `npm test -- --run` (5 files, 59 tests) and `npm run build` pass.
-**Kiro features used**
+  **Kiro features used**
 - Spec-driven development: task 5 in `tasks.md` and the design gave the
   function names and error shape. Kiro followed them; review approved.
-**Surprises**
+  **Surprises**
 - Spec question: the design says errors name "the file", but `loadFont` only
   receives `starterId`. Choice: `starterId` is used as the file name in errors.
 - Space glyph falls back to `round(unitsPerEm/4)` advance when the cmap has no
   space (glyph index 0), as the design says.
-**Next**
+  **Next**
 - Task 6: export names.
+
 ## Day 2: Spec 1 task 4, starter font catalog
+
 **Done**
+
 - Added `src/fonts/catalog.ts` with the `StarterFont` type and `STARTER_FONTS`,
   six entries with values copied from each `public/fonts/<id>/CREDITS.md`.
   `sourceUrl` stores only the primary URL, not CREDITS.md's parenthetical
@@ -58,15 +86,15 @@ Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
   CREDITS.md, `reservedNames` equal the names on the "Reserved Font Name" line,
   and the catalog covers all six font folders.
 - `npm test -- --run` (5 files, 47 tests) and `npm run build` pass.
-**Kiro features used**
+  **Kiro features used**
 - Spec-driven development: the task text in `tasks.md` named the file, the
   test and the requirements (R5.1, R5.2). Kiro followed it without changes.
-**Surprises**
+  **Surprises**
 - Spec question: the catalog test reads files with `node:fs`, but the project
   had no Node types, so `npm run build` failed typechecking. Choice: add
   `@types/node` as a devDependency and add `"node"` to `types` in
   `tsconfig.json`. Task 5 and later real-font tests need this too.
-**Next**
+  **Next**
 - Task 5: load a starter font.
 
 ## Day 2: Spec 1 task 3, path commands to contours
