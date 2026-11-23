@@ -321,6 +321,9 @@ export function Playground() {
           onClick={() => setEffects({ ...style.effects, melt: { ...style.effects.melt, seed: Math.floor(Math.random() * 2 ** 31) } })}>
           Reroll melt
         </button>
+        <Slider label="Twist" unit="°" min={STYLE_RANGES.effects.twist.angle.min} max={STYLE_RANGES.effects.twist.angle.max} step={1}
+          value={style.effects.twist.angle} neutral={0}
+          onChange={(angle) => setEffects({ ...style.effects, twist: { angle } })} />
         <h2 style={{ fontSize: 14, margin: '20px 0 4px', color: C.accent }}>Tuning (temporary)</h2>
         <div style={{ fontSize: 11, color: C.dim, marginBottom: 8 }}>
           How far thinning may cut into a stroke, as a share of its thickness at each point.

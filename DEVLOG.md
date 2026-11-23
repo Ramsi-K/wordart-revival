@@ -1,5 +1,34 @@
 # DevLog
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 2: Spec 4 task 3, Twist
+- Added **Twist**: letters spiral, rotating more the higher the point. Each point
+  turns around the letter's centre by the angle times a smooth 0-to-1 curve of
+  its height, so the baseline stays put and the top gets the full angle. Edges
+  are cut into short pieces first, so straight stems bend instead of tilting.
+  The playground has a Twist slider from -90 to 90 degrees.
+- **The spec kept this small.** The design gave the formula and the Warp-stage
+  hook from task 1 was waiting, so the change was one new file plus one line in
+  `warp.ts`. `npm test` passes (19 files, 310 tests), `npm run build` is clean,
+  and the golden test is unchanged.
+- **What failed:** my first "straight edges bend" test looked for a vertical
+  stem on H. Creepster's H has none, so the test failed on that font alone.
+  Then fast-check found angle 0 as a counterexample within three runs: twist
+  returns the input untouched, so my point-count check was wrong. Both were test
+  bugs. The test now uses the longest straight edge in each font and still
+  asserts that its cut points move off the original line.
+- **The reviewer agent approved it, and its read was sharp.** It checked the
+  four tests the task lists against the code and confirmed the "straight edges"
+  test is a real check, not a weakened one: it asserts the longest line in each
+  font is cut into at least 4 pieces and that the cut points leave the chord by
+  more than 1 unit. It also spotted the one gap: nothing tests that rotation
+  grows with height or reaches the full angle at cap height. That is optional
+  and still open.
+- **Spec questions, answered in design.md:** the pivot is the glyph's ink centre
+  after Warp, not the advance centre. Points at or below y=0 never move. Glyphs
+  with no contours pass through unchanged. Having these written down before
+  coding meant no guessing mid-task.
+- **Next:** task 4, Flip.
+
 ## Day 2: Spec 4 task 2, Melt
 - Added the first visible effect: **Melt**. The bottoms of the letters ooze
   downwards like melting wax. For each letter it finds the lowest parts, picks

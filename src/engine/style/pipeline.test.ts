@@ -36,13 +36,14 @@ const arbStyle: fc.Arbitrary<Style> = fc.record({
     (Object.keys(STYLE_RANGES.shape) as (keyof Style['shape'])[]).map((k) => [k, arbIn(STYLE_RANGES.shape[k])]),
   ) as Record<keyof Style['shape'], fc.Arbitrary<number>>),
   thinLimit: fc.oneof(fc.constant(null), arbIn(STYLE_RANGES.thinLimit)),
-  // The effect tasks widen this as each effect lands (task 2: melt).
+  // The effect tasks widen this as each effect lands (task 2: melt, task 3: twist).
   effects: fc.record({
     ...Object.fromEntries(Object.entries(DEFAULT_STYLE.effects).map(([k, v]) => [k, fc.constant(v)])),
     melt: fc.record({
       amount: arbIn(STYLE_RANGES.effects.melt.amount),
       seed: fc.integer({ min: 0, max: STYLE_RANGES.effects.melt.seed.max }),
     }),
+    twist: fc.record({ angle: arbIn(STYLE_RANGES.effects.twist.angle) }),
   }) as fc.Arbitrary<Style['effects']>,
 });
 

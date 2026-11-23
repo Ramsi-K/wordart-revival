@@ -18,7 +18,7 @@ methods to `design.md`.
   - Tests: P1, P4, P5; every letter of every font gets 1 to 3 drips at amount 200; drips stay connected (contour count unchanged); P2 subset with melt.
   - _Requirements: R1_
 
-- [ ] 3. Twist
+- [x] 3. Twist
   - `twist.ts`. Playground: angle slider.
   - Tests: P1, P5; baseline points unchanged; straight edges bend.
   - _Requirements: R2_
