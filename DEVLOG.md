@@ -2,6 +2,43 @@
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 
+## Day 2: Spec 3 complete. Ramsi installed her fonts
+
+**Task 9, dev-time validation**
+
+- **FontForge MCP** validated the four golden exports (`ff_python` with
+  `validate`): no open contours, no wrong-direction contours in any of A-Z.
+  Overlaps are present (7 to 26 letters per font), which R3.10 allows.
+- The same check showed exported line metrics grow with the ink (R5): for
+  example Cathedral's ascent is 1176, from Bungee's 800.
+- **It also caught a stale reference.** Cosmic Candy's `reference.otf` was
+  still the prototype's file (its outlines had always matched, so it was never
+  regenerated). Its Windows ascent (`usWinAscent`) was 699 while its ink
+  reached 944, so Windows apps could have clipped the tops. Regenerated with
+  the new engine: outlines identical (golden test passes, image byte-identical),
+  ascent now 944.
+- **Ramsi installed all four fonts on Windows** and typed A-Z in each, and
+  checked them in the playground in Chrome and Firefox. Her verdict: "they look
+  good to me". No clipping; every shape matches its reference. The wide line
+  spacing of the tall styles is the accepted R5 trade-off.
+
+**Spec 3 by the numbers**
+
+- 9 tasks; tasks 1-7 by a Kiro workflow (coder agent, independent reviewer
+  agent, commit agent per task), all approved on the first review pass;
+  task 8 finished by hand after the workflow failed on the Windows shell leak,
+  then reviewed by a separate reviewer agent; task 9 with Ramsi.
+- 248 tests (up from 106 in the prototype), including 8 named properties.
+- Bugs found before Ramsi ever saw them: holes overlapping in B (review),
+  line groups dying under envelopes (review, then hit by Ramsi in the
+  prototype), the Stroke stage's cap height (golden test), strokes thinning
+  to almost nothing at corners (P4), the Windows ascent (FontForge MCP).
+- Ramsi approved every visible change: the thinning-limit look for three
+  goldens, and the corner rule for P4.
+
+**Next:** spec 4, the effects pack (Melt, Twist, Rough, Pixel, Flip, then
+Outline, Inline, Corner rounding).
+
 ## Day 2: Spec 3 task 8, the playground runs on the real engine (and a Windows shell leak)
 
 **Done**

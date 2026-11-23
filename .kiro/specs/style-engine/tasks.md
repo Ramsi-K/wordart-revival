@@ -46,7 +46,7 @@ where a requirement says so (R2.6, R3.9 check, R5).
   - Check in the browser that the four golden styles, pasted into the playground, look like their reference images.
   - _Requirements: R8, R9.1_
 
-- [ ] 9. Dev-time validation (manual)
+- [x] 9. Dev-time validation (manual)
   - FontForge MCP `ff_validate` on the four golden exports: no open or wrong-direction contours.
   - Ramsi checks the four golden fonts in Chrome, Firefox, and installed on Windows; record results and measured browser timings (R1.6) in the DevLog.
   - _Requirements: R6.2, R6.5, R1.6_

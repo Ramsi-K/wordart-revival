@@ -1,6 +1,6 @@
 # Spec 3: Style engine
 
-Status: requirements draft, revised after review. Open questions at the end.
+Status: **complete** (all 9 tasks done, 2026-11-23). Requirements revised after review; open questions resolved in the design and DevLog.
 
 ## Purpose
 
