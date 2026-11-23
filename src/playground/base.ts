@@ -47,7 +47,7 @@ export const BASE_DEFAULTS: BaseValues = { envelope: 'none', strength: 100, hole
 type Profile = { width: (v: number) => number; top: (u: number) => number };
 const flat = () => 1;
 
-const PROFILES: Record<Exclude<EnvelopeId, 'none'>, Profile> = {
+export const PROFILES: Record<Exclude<EnvelopeId, 'none'>, Profile> = {
   circle: { width: (v) => Math.sqrt(Math.max(0, 1 - (2 * v - 1) ** 2)), top: flat },
   triangle: { width: (v) => 1 - v, top: flat },
   funnel: { width: (v) => v, top: flat },

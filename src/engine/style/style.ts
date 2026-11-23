@@ -107,13 +107,19 @@ function section(root: Record<string, unknown>, name: string, warnings: string[]
 }
 
 /** Reads any JSON value as a style. Never throws. Only non-objects are rejected (R7.2). */
+/** A printable form of any JSON value; objects such as {"toString":[]} break String(). */
+function describeVersion(v: unknown): string {
+  if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') return String(v);
+  return v === undefined ? 'undefined' : v === null ? 'null' : Array.isArray(v) ? 'an array' : typeof v;
+}
+
 export function readStyle(json: unknown): StyleResult {
   if (!isObject(json)) {
     const what = json === null ? 'null' : Array.isArray(json) ? 'an array' : `a ${typeof json}`;
     return { ok: false, error: `A style must be a JSON object, but this is ${what}.` };
   }
   const warnings: string[] = [];
-  if (json.version !== 1) warnings.push(`Style version ${String(json.version)} is not 1, reading it as version 1.`);
+  if (json.version !== 1) warnings.push(`Style version ${describeVersion(json.version)} is not 1, reading it as version 1.`);
 
   const base = section(json, 'base', warnings);
   const thickness = section(json, 'thickness', warnings);

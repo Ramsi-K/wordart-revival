@@ -1,6 +1,35 @@
 # DevLog
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 2: Spec 3 task 2, Construction tags and contour operations
+- Done: `src/engine/style/tags.ts` (`Dir`, `TaggedSegment`, `geometricDir`,
+  `dirOfSegment`, and a new `tagModel` that puts a construction tag on every
+  segment without touching its input) and `contour-ops.ts` (`subdivide`,
+  `warpContour`, edge helpers and tangents). Every piece of a cut edge keeps
+  its parent's tag, including pieces of the implied closing line. Tests in
+  `tags.test.ts` tag all six starter fonts and run all 8 envelope profiles on
+  all 6 fonts. 186 tests and the build pass.
+- Kiro features: the **spec** (design table and requirement R3.2) said where
+  each helper lives and what "keeps its tag" means, so the coder only had to
+  port the prototype and not invent anything. The **independent review**
+  agent checked the code against the design, confirmed `warpContour` is
+  verbatim from the prototype, confirmed no test was deleted or weakened, and
+  that the only edit under `src/playground/` is one `export` on `PROFILES`.
+  It also spotted an unrequested change to task 1's `style.ts` and judged it
+  a real fix, not a blocker. The fix: a property test on a random seed found
+  that `String(json.version)` throws for the valid JSON `{"toString":[]}`.
+  The property test caught a crash in already-approved code, which is the
+  kind of thing Ramsi and I would not have found by hand. Having Kiro review Kiro's work
+  is a big confidence boost. The review did not re-run the tests, so those
+  numbers come from the coder.
+- Spec question and choice: when `warpContour` drops a closing-line piece, what
+  should P6 expect? Choice: the collapsed tag-run sequence of the output must
+  be a prefix of the source's (closing edge included) and may lack at most the
+  last run. Edge helpers went into `contour-ops.ts`, as the design table says.
+- Surprised: the task 1 bug only showed up through a random seed, so it
+  could have slipped through for a long time.
+- Next: task 3, the Base stage with the hole-overlap fix. It should move
+  `PROFILES` into the engine and repoint the P6 test import.
 ## Day 2: Spec 3 task 1, Style format
 - Done: `src/engine/style/style.ts` with `Style`, `STYLE_RANGES`,
   `DEFAULT_STYLE`, `readStyle`, `writeStyle` and `isDefaultStyle`, plus

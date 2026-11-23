@@ -10,7 +10,7 @@ where a requirement says so (R2.6, R3.9 check, R5).
   - Tests: each golden `style.json` reads with no errors; out-of-range and missing values; non-objects rejected; P8 with `fc.anything()`.
   - _Requirements: R1.1, R7_
 
-- [ ] 2. Construction tags and contour operations
+- [x] 2. Construction tags and contour operations
   - `src/engine/style/tags.ts` (`tagModel` plus the prototype's helpers) and `src/engine/style/contour-ops.ts` (`subdivide`, `warpContour`, edge helpers), ported from the prototype.
   - Tests: `tagModel` tags every segment of all six fonts; P6 for every envelope (using `subdivide` + `warpContour` directly).
   - _Requirements: R3.2_
