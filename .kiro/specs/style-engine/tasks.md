@@ -30,7 +30,7 @@ where a requirement says so (R2.6, R3.9 check, R5).
   - Tests: each at defaults returns its input; integer, non-negative advance widths; wave and curve bend straight edges.
   - _Requirements: R4_
 
-- [ ] 6. Pipeline and vertical metrics
+- [x] 6. Pipeline and vertical metrics
   - `src/engine/style/metrics.ts` (`capHeight`, `fitMetrics`), `pipeline.ts` (`applyStyle`), `index.ts`.
   - Confirm the exported `hhea`/`OS/2` ascender and descender follow `model.metrics`; fix in the exporter if not. Record which in the DevLog.
   - Tests: P1, P2, P3 (all six fonts), P7 (parse the export and check every glyph's bounds); performance test.

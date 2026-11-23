@@ -27,6 +27,7 @@ declare module 'opentype.js' {
     name: string;
     advanceWidth?: number;
     path: Path;
+    getBoundingBox(): { x1: number; y1: number; x2: number; y2: number };
   }
   export class Font {
     constructor(options: {
@@ -41,13 +42,16 @@ declare module 'opentype.js' {
       unitsPerEm: number;
       ascender: number;
       descender: number;
+      /** Values merged over the generated tables, e.g. `os2.usWinAscent`. */
+      tables?: { os2?: Record<string, number> };
       glyphs: Glyph[];
     });
     unitsPerEm: number;
     ascender: number;
     descender: number;
     charToGlyphIndex(char: string): number;
-    glyphs: { get(index: number): Glyph };
+    glyphs: { get(index: number): Glyph; length: number };
+    tables: Record<string, Record<string, unknown>>;
     names: Record<string, Record<string, Record<string, string>>>;
     outlinesFormat: string;
     toArrayBuffer(): ArrayBuffer;

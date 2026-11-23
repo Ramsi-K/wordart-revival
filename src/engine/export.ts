@@ -56,6 +56,15 @@ export function exportFont(model: FontModel, names: Names, starter: StarterFont)
     unitsPerEm: model.metrics.unitsPerEm,
     ascender: model.metrics.ascender,
     descender: model.metrics.descender,
+    // opentype.js derives usWinAscent/usWinDescent from the glyph bounds, not
+    // from `ascender`/`descender`. Set them so all vertical metrics follow
+    // model.metrics (spec 3, R5). hhea and sTypo* already do.
+    tables: {
+      os2: {
+        usWinAscent: Math.max(0, model.metrics.ascender),
+        usWinDescent: Math.max(0, -model.metrics.descender),
+      },
+    },
     glyphs: [notdef, ...model.glyphs.map(toGlyph)],
   });
   return font.toArrayBuffer();

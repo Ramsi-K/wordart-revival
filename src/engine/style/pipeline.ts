@@ -1,0 +1,25 @@
+// The style pipeline (spec 3, R1): Base, Stroke, Warp, Placement, then metrics.
+import type { FontModel } from '../types';
+import { applyBase } from './base';
+import type { StageContext } from './context';
+import { capHeight, fitMetrics } from './metrics';
+import { applyPlacement } from './placement';
+import { applyStroke } from './stroke';
+import { isDefaultStyle, type Style } from './style';
+import { tagModel } from './tags';
+import { applyWarp } from './warp';
+
+/**
+ * Apply a style to a starter font. Always starts from the starter (R1.4).
+ * The default style returns the starter object itself (R1.3).
+ */
+export function applyStyle(starter: FontModel, style: Style): FontModel {
+  if (isDefaultStyle(style)) return starter;
+  const ctx: StageContext = { cap: capHeight(starter), scale: starter.metrics.unitsPerEm / 1000 };
+  const tagged = tagModel(starter);
+  const based = applyBase(tagged, style.base, ctx);
+  const stroked = applyStroke(based, style, ctx);
+  const warped = applyWarp(stroked, style.shape, ctx);
+  const placed = applyPlacement(warped, style.shape, ctx);
+  return fitMetrics(placed, starter.metrics);
+}

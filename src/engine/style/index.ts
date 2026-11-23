@@ -1,0 +1,15 @@
+// Public API of the style engine (spec 3).
+export { applyStyle } from './pipeline';
+export { capHeight, fitMetrics } from './metrics';
+export { applyBase } from './base';
+export { applyStroke, groupEdgeCounts, highlightEdges } from './stroke';
+export { applyWarp } from './warp';
+export { applyPlacement } from './placement';
+export { tagModel } from './tags';
+export type { Dir, TaggedSegment } from './tags';
+export type { StageContext } from './context';
+export {
+  DEFAULT_STYLE, ENVELOPE_IDS, GROUP_IDS, HOLE_IDS, STYLE_RANGES,
+  isDefaultStyle, readStyle, writeStyle,
+} from './style';
+export type { EnvelopeId, GroupId, HoleId, Range, Style, StyleResult } from './style';
