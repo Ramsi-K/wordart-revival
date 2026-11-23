@@ -18,6 +18,7 @@ import {
   type GroupValues,
 } from './thicken';
 import { SHAPE_CONTROLS, SHAPE_DEFAULTS, applyShape, type ShapeValues } from './shape';
+import { BASE_DEFAULTS, ENVELOPES, HOLES, applyBase, type BaseValues } from './base';
 
 const C = {
   bg: '#15111d',
@@ -29,10 +30,50 @@ const C = {
   ghost: '#6e5f8a',
 };
 
-function Glyph({
-  g, original, model, highlight, cap, showOriginal,
+function Chips<T extends string>({
+  options, value, onChange,
 }: {
-  g: GlyphModel; original: GlyphModel; model: FontModel; highlight: GroupId | 'none'; cap: number; showOriginal: boolean;
+  options: readonly { id: T; label: string }[]; value: T; onChange: (v: T) => void;
+}) {
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 8 }}>
+      {options.map((o) => (
+        <button key={o.id} onClick={() => onChange(o.id)} aria-pressed={o.id === value}
+          style={{
+            padding: '4px 8px', fontSize: 12, borderRadius: 12, cursor: 'pointer',
+            border: `1px solid ${o.id === value ? C.accent : '#4a3d63'}`,
+            background: o.id === value ? C.accent : 'transparent',
+            color: o.id === value ? '#1a1022' : C.text,
+          }}>
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Slider({
+  label, unit, min, max, step, value, neutral, disabled, onChange,
+}: {
+  label: string; unit: string; min: number; max: number; step: number; value: number; neutral: number;
+  disabled?: boolean; onChange: (v: number) => void;
+}) {
+  return (
+    <div style={{ marginBottom: 12, opacity: disabled ? 0.4 : 1 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
+        <span>{label}</span>
+        <span style={{ color: value === neutral ? C.dim : C.accent }}>{value}{unit}</span>
+      </div>
+      <input type="range" min={min} max={max} step={step} value={value} disabled={disabled}
+        onChange={(e) => onChange(Number(e.target.value))} style={{ width: '100%', accentColor: C.accent }} />
+    </div>
+  );
+}
+
+function Glyph({
+  g, original, base, model, highlight, cap, showOriginal,
+}: {
+  g: GlyphModel; original: GlyphModel; base: GlyphModel; model: FontModel; highlight: GroupId | 'none'; cap: number; showOriginal: boolean;
 }) {
   const { ascender, descender, unitsPerEm } = model.metrics;
   const pad = unitsPerEm * 0.12;
@@ -48,7 +89,7 @@ function Glyph({
             <path d={glyphPath(original)} fill="none" stroke={C.ghost} strokeWidth={unitsPerEm / 200} />
           )}
           {highlight !== 'none' &&
-            highlightEdges(original, highlight, cap).map((e, i) => (
+            highlightEdges(base, highlight, cap).map((e, i) => (
               <path key={i} d={e.d} fill="none" stroke={C.accent} strokeOpacity={e.w}
                 strokeWidth={unitsPerEm / 70} strokeLinecap="round" />
             ))}
@@ -64,6 +105,7 @@ export function Playground() {
   const [model, setModel] = useState<FontModel | null>(null);
   const [values, setValues] = useState<GroupValues>(ZERO_VALUES);
   const [shape, setShape] = useState<ShapeValues>(SHAPE_DEFAULTS);
+  const [base, setBase] = useState<BaseValues>(BASE_DEFAULTS);
   const [highlight, setHighlight] = useState<GroupId | 'none'>('none');
   const [showOriginal, setShowOriginal] = useState(true);
   const [sample, setSample] = useState('WORDART IS BACK FROM THE DEAD');
@@ -83,9 +125,11 @@ export function Playground() {
   }, [starter]);
 
   const cap = useMemo(() => (model ? capHeight(model) : 0), [model]);
+  // Pipeline: starter font -> base shape -> thickness by group -> shape effects.
+  const baseModel = useMemo(() => (model ? applyBase(model, base, cap) : null), [model, base, cap]);
   const edited = useMemo(
-    () => (model ? applyShape(applyGroups(model, values), shape, cap) : null),
-    [model, values, shape, cap],
+    () => (baseModel ? applyShape(applyGroups(baseModel, values), shape, cap) : null),
+    [baseModel, values, shape, cap],
   );
 
   // Turn the edited model into a real .otf and use it for the typing test.
@@ -133,7 +177,17 @@ export function Playground() {
           {STARTER_FONTS.map((s) => <option key={s.id} value={s.id}>{s.displayName}</option>)}
         </select>
 
-        <h2 style={{ fontSize: 14, margin: '0 0 10px', color: C.accent }}>Thickness by group</h2>
+        <h2 style={{ fontSize: 14, margin: '0 0 10px', color: C.accent }}>Base shape</h2>
+        <div style={{ fontSize: 13, marginBottom: 6 }}>Fit letters into</div>
+        <Chips options={ENVELOPES} value={base.envelope} onChange={(envelope) => setBase({ ...base, envelope })} />
+        <Slider label="Fit strength" unit="%" min={0} max={100} step={1} value={base.strength} neutral={100}
+          disabled={base.envelope === 'none'} onChange={(strength) => setBase({ ...base, strength })} />
+        <div style={{ fontSize: 13, margin: '8px 0 6px' }}>Hole shape (A B D O P Q R)</div>
+        <Chips options={HOLES} value={base.hole} onChange={(hole) => setBase({ ...base, hole })} />
+        <Slider label="Hole size" unit="%" min={30} max={150} step={1} value={base.holeSize} neutral={100}
+          disabled={base.hole === 'none'} onChange={(holeSize) => setBase({ ...base, holeSize })} />
+
+        <h2 style={{ fontSize: 14, margin: '20px 0 10px', color: C.accent }}>Thickness by group</h2>
         {GROUPS.map(({ id, label }) => (
           <div key={id} style={{ marginBottom: 12 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
@@ -167,7 +221,7 @@ export function Playground() {
           </div>
         ))}
 
-        <button onClick={() => { setValues(ZERO_VALUES); setShape(SHAPE_DEFAULTS); }}
+        <button onClick={() => { setValues(ZERO_VALUES); setShape(SHAPE_DEFAULTS); setBase(BASE_DEFAULTS); }}
           style={{ padding: '6px 10px', marginBottom: 12 }}>Reset all</button>
         <label style={{ display: 'block', fontSize: 13, marginBottom: 16 }}>
           <input type="checkbox" checked={showOriginal} onChange={(e) => setShowOriginal(e.target.checked)} /> Show original outline
@@ -199,7 +253,8 @@ export function Playground() {
         {model && edited && (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: 10, marginTop: 16 }}>
             {edited.glyphs.filter((g) => g.char !== ' ').map((g, i) => (
-              <Glyph key={g.char} g={g} original={model.glyphs[i]} model={model} highlight={highlight} cap={cap} showOriginal={showOriginal} />
+              <Glyph key={g.char} g={g} original={model.glyphs[i]} base={baseModel!.glyphs[i]} model={model}
+                highlight={highlight} cap={cap} showOriginal={showOriginal} />
             ))}
           </div>
         )}

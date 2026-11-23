@@ -42,7 +42,7 @@ function splitCubic(c: Cubic, t: number): [Cubic, Cubic] {
 }
 
 /** Cut every edge (including the implied closing line) into pieces no longer than maxLen. */
-function subdivide(c: Contour, maxLen: number): Contour {
+export function subdivide(c: Contour, maxLen: number): Contour {
   const all: Segment[] = [...c.segments];
   const last = all[all.length - 1];
   if (last && (last.to.x !== c.start.x || last.to.y !== c.start.y)) all.push({ kind: 'line', to: c.start });
@@ -73,7 +73,7 @@ function subdivide(c: Contour, maxLen: number): Contour {
   return { start: c.start, segments: out };
 }
 
-function warpContour(c: Contour, f: (p: Point) => Point): Contour {
+export function warpContour(c: Contour, f: (p: Point) => Point): Contour {
   const start = f(c.start);
   const segments: Segment[] = c.segments.map((s) =>
     s.kind === 'line' ? { kind: 'line', to: f(s.to) } : { kind: 'cubic', c1: f(s.c1), c2: f(s.c2), to: f(s.to) },

@@ -2,6 +2,56 @@
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 
+## Day 2: Base shapes (still off-spec)
+
+**Also outside the spec process.** Same playground prototype, same reason: Ramsi
+had an idea and the fastest way to judge it was to see it.
+
+**Ramsi's idea:** give letters a base shape before any slider runs. Either
+"grow" a letter into a shape like a circle, or pick a shape for the holes,
+then build every slider on top of the new base letter.
+
+**What was built** (`src/playground/base.ts`)
+
+- **Fit letters into a shape (envelope):** Circle, Triangle, Upside-down
+  triangle, Diamond, Hourglass, Arch, Shield, Heart, with a Fit strength slider
+  from 0 to 100%. Each shape is two small functions: how wide the letter may be
+  at each height, and how tall it may be at each horizontal position. This is
+  what the original WordArt shape presets did to a whole line of text, applied
+  to each letter.
+- **Hole shapes:** Circle, Square, Diamond, Triangle, Star, Heart, with a Hole
+  size slider (30 to 150%). The new hole is fitted where the old one was, then
+  shrunk until it stays inside the letter with a 10% margin and does not touch
+  the letter's other holes (B has two). If it cannot fit, the original hole stays.
+- **Pipeline order**, matching Ramsi's "build all the sliders off the base
+  character": starter font, then base shape, then thickness by group, then
+  shape effects. Thickening "Inner shapes" now thickens the stars, not the
+  original holes.
+
+**Checked**
+
+- 3 new tests, 103 in total: default base changes nothing; every hole shape at
+  150% stays inside its letter in all six fonts (checks every point of every
+  hole); and a `fast-check` property runs 40 random combinations of base,
+  thickness and shape through the real exporter, all valid with A-Z.
+- Rendered four real exported fonts (Abril arch + diamond holes, Bungee heart +
+  heart holes, Poppins circle + star holes, Zilla triangle + circle holes). The
+  arch was too subtle, so its rise went from 35% to 60% of cap height.
+- Known look: the envelope narrows letters but keeps their spacing, so words
+  spread out. The Gap slider compensates for now.
+
+**Ramsi's reaction:** "hehehahahaha this is so fun!!!"
+
+**Kiro features used**
+
+- The FontForge MCP's Python environment (Pillow) rendered the proof sheet of
+  real exported fonts, so the check used the actual .otf files, not the
+  in-app SVG.
+
+**Process note:** the prototype now holds features that no spec describes:
+thickness groups with taper, 8 shape effects, 9 envelopes, 6 hole shapes.
+That gap needs closing before the real UI is built.
+
 ## Day 2: Off-spec detour, a live playground (and why it was worth it)
 
 **This work was done outside the spec process, on purpose.** No requirements,
