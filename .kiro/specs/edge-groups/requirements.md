@@ -1,6 +1,10 @@
 # Spec 2: Edge groups and group thickness
 
-Status: requirements draft, **not locked**. Risk check done (`research.md`).
+Status: **superseded by spec 3** (`.kiro/specs/style-engine/`), whose R3
+replaces these requirements. Kept as a record of how the plan changed. The
+risk check in `research.md` is still valid and is used by spec 3.
+
+Previous status: requirements draft, **not locked**. Risk check done (`research.md`).
 
 **Out of date in places.** After the risk check, an off-spec prototype in
 `src/playground/` was built so Ramsi could see the behavior (see DEVLOG, "Off-spec

@@ -3,9 +3,9 @@
   "hooks": [
     {
       "name": "test-engine-on-save",
-      "description": "Run the engine tests whenever a file in src/engine changes, so geometry bugs show up immediately.",
+      "description": "Run the tests whenever engine, playground or font-catalog code changes, so geometry and export bugs show up immediately.",
       "trigger": "PostFileSave",
-      "matcher": "src[\\\\/]engine[\\\\/].*\\.ts$",
+      "matcher": "src[\\\\/](engine|playground|fonts)[\\\\/].*\\.tsx?$",
       "action": {
         "type": "command",
         "command": "npx vitest run --passWithNoTests"

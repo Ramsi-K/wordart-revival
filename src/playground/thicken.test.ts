@@ -6,7 +6,9 @@ import { describe, expect, it } from 'vitest';
 import { exportFont } from '../engine/export';
 import { loadFont } from '../engine/load';
 import { STARTER_FONTS } from '../fonts/catalog';
-import { GROUPS, MAX_VALUE, MIN_VALUE, ZERO_VALUES, applyGroups, capHeight, type GroupValues } from './thicken';
+import {
+  DEFAULT_THIN_LIMIT, GROUPS, MAX_VALUE, MIN_VALUE, ZERO_VALUES, applyGroups, capHeight, type GroupValues,
+} from './thicken';
 import { SHAPE_CONTROLS, SHAPE_DEFAULTS, applyShape, type ShapeValues } from './shape';
 import { BASE_DEFAULTS, ENVELOPES, HOLES, applyBase } from './base';
 import { flatten, pointInPolygon, signedArea } from '../engine/geometry';
@@ -104,6 +106,36 @@ describe('playground thickness prototype', () => {
       }),
       { numRuns: 40 },
     );
+  });
+
+  it('the default thinning limit turns no contour inside out at maximum thinning, in any font', () => {
+    const all = Object.fromEntries(GROUPS.map(({ id }) => [id, MIN_VALUE])) as GroupValues;
+    const flipped = (m: (typeof models)[number]['m'], share: number) => {
+      const out = applyGroups(m, all, share);
+      let n = 0;
+      out.glyphs.forEach((g, gi) =>
+        g.contours.forEach((c, ci) => {
+          const before = signedArea(flatten(m.glyphs[gi].contours[ci], 8));
+          if (Math.sign(signedArea(flatten(c, 8))) !== Math.sign(before)) n++;
+        }),
+      );
+      return n;
+    };
+    for (const { s, m } of models) {
+      expect(flipped(m, 1), `${s.id} without a limit`).toBeGreaterThan(0); // the problem is real
+      expect(flipped(m, DEFAULT_THIN_LIMIT), `${s.id} with the default limit`).toBe(0);
+    }
+  });
+
+  it('applies a style to Creepster fast enough for live sliders', () => {
+    const { m } = models.find((x) => x.s.id === 'creepster')!;
+    const v = { ...ZERO_VALUES, vertical: -80, bottom: 120, curves: -60 };
+    applyGroups(m, v); // warm the thickness cache, as the UI does after the first move
+    const t0 = performance.now();
+    applyGroups(m, { ...v, bottom: 130 });
+    const ms = performance.now() - t0;
+    console.info(`creepster applyGroups: ${ms.toFixed(0)} ms`);
+    expect(ms).toBeLessThan(500);
   });
 
   it('edits are not cumulative: the result depends only on the values', () => {

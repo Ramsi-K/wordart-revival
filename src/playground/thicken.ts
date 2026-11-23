@@ -141,7 +141,42 @@ export function capHeight(model: FontModel): number {
 const isCounter = (c: Contour): boolean => signedArea(flatten(c)) > 0; // counters are CCW
 
 // ---------- apply ----------
-function applyContour(c: Contour, v: GroupValues, cap: number, scale: number): Contour {
+// ---------- stroke thickness (for the thinning limit) ----------
+function rayHit(origin: Point, dir: Point, polys: Point[][]): number {
+  let best = Infinity;
+  for (const poly of polys) {
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i];
+      const b = poly[(i + 1) % poly.length];
+      const ab = sub(b, a);
+      const den = cross(dir, ab);
+      if (Math.abs(den) < 1e-12) continue;
+      const ao = sub(a, origin);
+      const s = cross(ao, ab) / den;
+      const u = cross(ao, dir) / den;
+      if (s > 0.5 && u >= 0 && u <= 1 && s < best) best = s;
+    }
+  }
+  return best;
+}
+
+/** Stroke thickness at the start point of every edge, measured straight into the ink. */
+function nodeThickness(c: Contour, polys: Point[][]): number[] {
+  const edges = toEdges(c);
+  const n = edges.length;
+  return edges.map((e, k) => {
+    const prev = edges[(k - 1 + n) % n];
+    const inward = mul(norm(add(awayFromInk(tangentEnd(prev)), awayFromInk(tangentStart(e)))), -1);
+    return len(inward) === 0 ? Infinity : rayHit(e.p0, inward, polys);
+  });
+}
+
+// Thickness depends only on the input outline, so cache it per contour object.
+const thicknessCache = new WeakMap<Contour, number[]>();
+
+function applyContour(
+  c: Contour, v: GroupValues, cap: number, scale: number, thinShare: number, polys: Point[][],
+): Contour {
   const edges = toEdges(c);
   const n = edges.length;
   if (n === 0) return c;
@@ -149,6 +184,19 @@ function applyContour(c: Contour, v: GroupValues, cap: number, scale: number): C
   const dirs = edges.map(dirOf);
   const a0 = edges.map((e, i) => amountAt(e.p0, dirs[i], counter, v, cap, scale));
   const a1 = edges.map((e, i) => amountAt(e.p3, dirs[i], counter, v, cap, scale));
+  // Thinning limit: a point may move into the ink by at most `thinShare` of
+  // the stroke thickness there, so thinned strokes never vanish.
+  if (thinShare < 1 && (a0.some((x) => x < 0) || a1.some((x) => x < 0))) {
+    let t = thicknessCache.get(c);
+    if (!t) {
+      t = nodeThickness(c, polys);
+      thicknessCache.set(c, t);
+    }
+    for (let k = 0; k < n; k++) {
+      a0[k] = Math.max(a0[k], -thinShare * t[k]);
+      a1[k] = Math.max(a1[k], -thinShare * t[(k + 1) % n]);
+    }
+  }
   if (a0.every((x) => x === 0) && a1.every((x) => x === 0)) return c;
 
   // Move each on-curve point. deltas[k] is the point where edge k starts.
@@ -213,12 +261,20 @@ function applyContour(c: Contour, v: GroupValues, cap: number, scale: number): C
 }
 
 /** Apply group values to the original model. Never cumulative. */
-export function applyGroups(model: FontModel, v: GroupValues): FontModel {
+/** Default thinning limit share (spec 3 R3.9). 1 means no limit. */
+export const DEFAULT_THIN_LIMIT = 0.2;
+
+export function applyGroups(model: FontModel, v: GroupValues, thinShare = DEFAULT_THIN_LIMIT): FontModel {
   if (GROUPS.every(({ id }) => v[id] === 0)) return model;
   const cap = capHeight(model);
   const scale = model.metrics.unitsPerEm / 1000;
   const glyphs: GlyphModel[] = model.glyphs.map((g) =>
-    g.contours.length === 0 ? g : { ...g, contours: g.contours.map((c) => applyContour(c, v, cap, scale)) },
+    g.contours.length === 0
+      ? g
+      : (() => {
+          const polys = g.contours.map((c) => flatten(c, 8));
+          return { ...g, contours: g.contours.map((c) => applyContour(c, v, cap, scale, thinShare, polys)) };
+        })(),
   );
   return { ...model, glyphs };
 }

@@ -106,6 +106,26 @@ export function Playground() {
   const [values, setValues] = useState<GroupValues>(ZERO_VALUES);
   const [shape, setShape] = useState<ShapeValues>(SHAPE_DEFAULTS);
   const [base, setBase] = useState<BaseValues>(BASE_DEFAULTS);
+  const [thinLimit, setThinLimit] = useState(20);
+  const [noThinLimit, setNoThinLimit] = useState(false);
+  const [copied, setCopied] = useState('');
+
+  // Spec 3 R9.1: copy the current starter font and style, for golden examples.
+  const copySettings = () => {
+    const json = JSON.stringify({
+      version: 1,
+      starter: fontId,
+      base,
+      thickness: values,
+      shape,
+      thinLimit: noThinLimit ? null : thinLimit,
+    });
+    setCopied(json);
+    navigator.clipboard.writeText(json).then(
+      () => setMessage('Settings copied. Paste them to Kiro to save them as a golden example.'),
+      () => setMessage('Could not copy automatically. Select the text below and copy it.'),
+    );
+  };
   const [highlight, setHighlight] = useState<GroupId | 'none'>('none');
   const [showOriginal, setShowOriginal] = useState(true);
   const [sample, setSample] = useState('WORDART IS BACK FROM THE DEAD');
@@ -128,8 +148,8 @@ export function Playground() {
   // Pipeline: starter font -> base shape -> thickness by group -> shape effects.
   const baseModel = useMemo(() => (model ? applyBase(model, base, cap) : null), [model, base, cap]);
   const edited = useMemo(
-    () => (baseModel ? applyShape(applyGroups(baseModel, values), shape, cap) : null),
-    [baseModel, values, shape, cap],
+    () => (baseModel ? applyShape(applyGroups(baseModel, values, noThinLimit ? 1 : thinLimit / 100), shape, cap) : null),
+    [baseModel, values, shape, cap, thinLimit, noThinLimit],
   );
 
   // Turn the edited model into a real .otf and use it for the typing test.
@@ -221,8 +241,26 @@ export function Playground() {
           </div>
         ))}
 
-        <button onClick={() => { setValues(ZERO_VALUES); setShape(SHAPE_DEFAULTS); setBase(BASE_DEFAULTS); }}
-          style={{ padding: '6px 10px', marginBottom: 12 }}>Reset all</button>
+        <h2 style={{ fontSize: 14, margin: '20px 0 4px', color: C.accent }}>Tuning (temporary)</h2>
+        <div style={{ fontSize: 11, color: C.dim, marginBottom: 8 }}>
+          How far thinning may cut into a stroke, as a share of its thickness at each point.
+          Thinned from both sides, a stroke keeps 100% minus twice this.
+        </div>
+        <Slider label="Thinning limit" unit={noThinLimit ? '' : '%'} min={5} max={50} step={1} value={thinLimit} neutral={20}
+          disabled={noThinLimit} onChange={setThinLimit} />
+        <label style={{ display: 'block', fontSize: 13, marginBottom: 12 }}>
+          <input type="checkbox" checked={noThinLimit} onChange={(e) => setNoThinLimit(e.target.checked)} /> No limit (prototype behavior)
+        </label>
+
+        <div style={{ display: 'flex', gap: 6, marginBottom: 12 }}>
+          <button onClick={() => { setValues(ZERO_VALUES); setShape(SHAPE_DEFAULTS); setBase(BASE_DEFAULTS); }}
+            style={{ padding: '6px 10px' }}>Reset all</button>
+          <button onClick={copySettings} style={{ padding: '6px 10px' }}>Copy settings</button>
+        </div>
+        {copied && (
+          <textarea readOnly value={copied} rows={4} onFocus={(e) => e.currentTarget.select()}
+            style={{ width: '100%', boxSizing: 'border-box', fontSize: 10, marginBottom: 12, background: '#120e19', color: C.dim }} />
+        )}
         <label style={{ display: 'block', fontSize: 13, marginBottom: 16 }}>
           <input type="checkbox" checked={showOriginal} onChange={(e) => setShowOriginal(e.target.checked)} /> Show original outline
         </label>

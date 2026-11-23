@@ -2,6 +2,120 @@
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 
+## Day 2: Spec 3 revised after review, and a guess replaced by a measurement
+
+An outside review of the spec 3 draft made six points. Before changing
+anything, Kiro checked the two concrete bug claims in code. Both were real:
+
+- **Base shapes broke the line groups.** The envelope cuts straight edges into
+  curve pieces, and the thickness code classified every curve piece as
+  "Curves". With a circle envelope at only 20%, Poppins went from 96
+  horizontal and 62 vertical edges to **0 and 0**, so those sliders silently
+  did nothing. Fix (Ramsi agreed): groups follow the original letter. Every
+  edge carries the tag it had in the starter font, and cut pieces inherit it.
+- **B's two holes could overlap.** Hole fitting checked each new hole against
+  the old holes, not against the other new one. Three overlaps at 150%:
+  Poppins B (circle), Source Sans 3 B (circle), Zilla Slab B (diamond). The
+  existing test only checked "inside the letter", so it passed.
+
+The other points were also right and changed the spec:
+
+- "As in the prototype" was too loose to protect what Ramsi likes. New R9:
+  **golden examples**. A "Copy settings" button in the playground saves a
+  style; each favourite gets a reference image and font that the rebuilt
+  engine must match. A reference can only change with Ramsi's approval.
+- "Valid fonts, always" promised more than tests can prove. R6 now lists five
+  concrete checks (no crash, no open or wrong-direction contours, no clipping,
+  golden examples match, real-app rendering) and says plainly that no test can
+  prove every combination looks right.
+- Safety rules now describe outcomes ("strokes never vanish or turn inside
+  out", "holes never overlap"), with methods left to the design.
+- The no-clipping rule now covers every effect, not only height and bounce.
+- `.kiro/steering/font-engine.md` still pointed at spec 2's old "only group
+  points may move" rules, which contradicted spec 3. Rewritten: expressive
+  distortion is the point, plus a short list of what is still not allowed.
+- Spec 3 now only rebuilds existing features. New effects moved to their own
+  spec, one task per effect.
+
+One review point was wrong: it said the deadline was December 2. The official
+hackathon page says Friday, December 4, 2026, 2:00 PM Pacific, which is what
+`product.md` says.
+
+**New spec order, agreed with Ramsi:** 3 style engine, 4 effects pack, 5 Studio
+UI (to be designed together; nothing written yet), 6 lowercase and digits.
+Colour and a "headings" banner mode are parked: they make pictures, not fonts.
+
+**The thinning limit: a guess, then a measurement**
+
+Ramsi asked what "the 40% question" meant, and pointed out it sounded like a
+guess. It was. So the playground got a temporary thinning-limit slider, and
+Kiro measured contours turned inside out with every group at -150:
+
+| Font          | No limit | 50% | 40% | 30% | 20% |
+| ------------- | -------- | --- | --- | --- | --- |
+| Poppins       | 22       | 19  | 14  | 7   | 0   |
+| Bungee        | 20       | 20  | 11  | 2   | 0   |
+| Abril Fatface | 22       | 9   | 2   | 0   | 0   |
+| Creepster     | 22       | 17  | 11  | 0   | 0   |
+| Source Sans 3 | 22       | 18  | 14  | 6   | 0   |
+| Zilla Slab    | 23       | 19  | 15  | 5   | 0   |
+
+The guess would have shipped broken letters in every font. 20% is the new
+default, and a test now asserts zero inside-out contours at maximum thinning
+in all six fonts. The thickness measurement is cached per letter, so applying
+a style still takes 1 to 2 ms, even for Creepster.
+
+**Kiro features used**
+
+- Spec-driven development: the review changed requirements before any code,
+  which is the cheap time to find these problems.
+- Property-based testing and measurement scripts confirmed both bug claims
+  with numbers before any spec change.
+- Steering: rewrote `font-engine.md` so it stops contradicting the current spec.
+
+## Day 2: Back to specs. Spec 3, the style engine
+
+**Why:** two off-spec prototype rounds produced features Ramsi loves, but no
+spec described them, and the hooks had quietly stopped helping:
+`test-engine-on-save` only watched `src/engine/`, so it never ran on a single
+playground change, and `devlog-after-task` only fires for spec tasks. Ramsi
+asked whether working outside the specs was a problem. The answer was yes, if
+it continued.
+
+**Done**
+
+- **Prototype first, spec second.** `.kiro/specs/style-engine/requirements.md`
+  writes down the behavior Ramsi approved by using the playground, plus the
+  new effects he picked: 8 requirements, 10 named properties.
+  - R1 a five-stage pipeline (Base, Stroke, Warp, Finish, Placement), so every
+    control combines predictably, with a speed target for live sliders.
+  - R2 base shapes, R3 thickness by group (replacing spec 2), R4 warp effects.
+  - R5 the quick wins: Melt, Twist, Rough, Pixel, Flip.
+  - R6 the medium effects: Outline, Inline, Corner rounding.
+  - R7 "any slider position gives a valid font", R8 style files for presets
+    and share links.
+- **Stretch goals stay separate.** Colour and 3D (future spec 5) and lowercase
+  and digits (future spec 6) need different subsystems, so they are named as
+  future work instead of being specced now.
+- **Spec 2 marked as superseded**, not deleted. It is the record of how the
+  risk check and the playground changed the plan.
+- **Hook fixed:** `test-engine-on-save` now matches `src/engine/`,
+  `src/playground/` and `src/fonts/`. The new pattern was checked against six
+  sample paths.
+
+**Kiro features used**
+
+- Spec-driven development, used in reverse: a prototype answered the "what
+  should it feel like" questions, then the spec pinned the behavior down so it
+  can be built and reviewed properly.
+- Hooks: found and fixed a hook that had silently stopped covering the code
+  we were changing.
+
+**Next**
+
+- Ramsi answers the four open questions, then design and tasks, then a
+  workflow implements the tasks like spec 1.
+
 ## Day 2: Base shapes (still off-spec)
 
 **Also outside the spec process.** Same playground prototype, same reason: Ramsi
