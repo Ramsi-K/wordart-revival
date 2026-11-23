@@ -29,18 +29,18 @@ input unchanged (same object) when its values are at their defaults (R1.3).
 
 New folder `src/engine/style/`. No React, no DOM, no `opentype.js`.
 
-| File | Contents | From prototype |
-|---|---|---|
-| `style.ts` | `Style` type, defaults, ranges, `readStyle`, `writeStyle` | new (R7) |
-| `tags.ts` | `Dir`, `TaggedSegment`, `geometricDir`, `dirOfSegment`, `tagModel` | `playground/tags.ts` |
-| `contour-ops.ts` | `subdivide`, `warpContour`, edge helpers, vector math | `shape.ts`, `thicken.ts` |
-| `base.ts` | `applyBase`, envelope profiles, hole shapes | `playground/base.ts` |
-| `stroke.ts` | `applyStroke`, group weights, thinning limit, `groupEdgeCounts`, `highlightEdges` | `playground/thicken.ts` |
-| `warp.ts` | `applyWarp` (width, height, slant, wave, curve) | `playground/shape.ts` |
-| `placement.ts` | `applyPlacement` (bounce, gap) | `playground/shape.ts` |
-| `metrics.ts` | `capHeight`, `fitMetrics` | `thicken.ts` + new |
-| `pipeline.ts` | `applyStyle` | new |
-| `index.ts` | public exports | new |
+| File             | Contents                                                                          | From prototype           |
+| ---------------- | --------------------------------------------------------------------------------- | ------------------------ |
+| `style.ts`       | `Style` type, defaults, ranges, `readStyle`, `writeStyle`                         | new (R7)                 |
+| `tags.ts`        | `Dir`, `TaggedSegment`, `geometricDir`, `dirOfSegment`, `tagModel`                | `playground/tags.ts`     |
+| `contour-ops.ts` | `subdivide`, `warpContour`, edge helpers, vector math                             | `shape.ts`, `thicken.ts` |
+| `base.ts`        | `applyBase`, envelope profiles, hole shapes                                       | `playground/base.ts`     |
+| `stroke.ts`      | `applyStroke`, group weights, thinning limit, `groupEdgeCounts`, `highlightEdges` | `playground/thicken.ts`  |
+| `warp.ts`        | `applyWarp` (width, height, slant, wave, curve)                                   | `playground/shape.ts`    |
+| `placement.ts`   | `applyPlacement` (bounce, gap)                                                    | `playground/shape.ts`    |
+| `metrics.ts`     | `capHeight`, `fitMetrics`                                                         | `thicken.ts` + new       |
+| `pipeline.ts`    | `applyStyle`                                                                      | new                      |
+| `index.ts`       | public exports                                                                    | new                      |
 
 After the port, the playground UI (`Playground.tsx`) imports from
 `src/engine/style/` and the prototype modules are deleted (task 8).
@@ -55,13 +55,24 @@ The format is exactly what the playground's "Copy settings" produces, minus
 ```ts
 type Style = {
   version: 1;
-  base: { envelope: EnvelopeId; strength: number; hole: HoleId; holeSize: number };
-  thickness: Record<GroupId, number>;   // 7 groups
-  shape: {
-    width: number; height: number; slant: number; wave: number;
-    waveLength: number; curve: number; bounce: number; gap: number;
+  base: {
+    envelope: EnvelopeId;
+    strength: number;
+    hole: HoleId;
+    holeSize: number;
   };
-  thinLimit: number | null;             // percent; null = no limit (tuning only)
+  thickness: Record<GroupId, number>; // 7 groups
+  shape: {
+    width: number;
+    height: number;
+    slant: number;
+    wave: number;
+    waveLength: number;
+    curve: number;
+    bounce: number;
+    gap: number;
+  };
+  thinLimit: number | null; // percent; null = no limit (tuning only)
 };
 ```
 
@@ -160,6 +171,7 @@ The default share is 0.2.
 > stroke measured different thicknesses. With all groups at -150, Poppins B kept
 > 2 of 69 units. Contours never flipped, but strokes nearly vanished. What
 > `stroke.ts` does now:
+>
 > 1. **Thickness per point, per glyph:** the shortest of three rays into the
 >    ink (the bisector and both edges' inward normals). Then it is smoothed
 >    along the contour: a point's thickness may exceed a neighbour's by at most
@@ -187,6 +199,7 @@ and did not cross itself.
 
 > **As implemented (task 4).** The test measures in its own way, separate from
 > the engine:
+>
 > - **Original width:** the smaller of two values. One is the shortest ray at
 >   any point of the contour plus the distance to that point. The other is
 >   the diameter of the largest circle touching the point inside the ink.
@@ -199,6 +212,29 @@ and did not cross itself.
 > all in Bungee and Creepster W/M/X crotches, keep 43-60% of the width. There,
 > an oblique ray turns the far side's perpendicular move into a longer
 > distance. The acceptance bound is therefore 40%, as agreed with Ramsi.
+>
+> **Narrowed in task 8 (rounded convex corners).** A random P4 run (seed 1161582470) failed on Creepster F with Top -65: a point at the top of the F's
+> right ear kept 45.1 of a measured 119.6 units (needed 46.9). The engine was
+> within its limit there (moved 43.2 of an allowed 47). The cause is the
+> measurement: at a rounded convex corner, both sides move inward, so an
+> exact offset shrinks the corner radius from about 60 to 15, and the test's
+> "original width" (119.6) is the corner size, not the 235-unit stroke.
+> Four fixes to the ray measurement were tried and rejected: each either
+> still failed the F on another seed or switched off real checks elsewhere
+> (Bungee K crotch, Abril T, up to 20% of measurements).
+>
+> Decision (Kiro, agreed by Ramsi): R3.9's user-facing promise is "no stroke
+> vanishes or turns inside out", which holds here, so the engine and the
+> goldens stay unchanged and P4 is narrowed. Points in a **rounded convex
+> corner**, classified from the _original_ outline (corner size under 75% of
+> the ray width, and the outline turning toward the ink by more than 45° within
+> 0.75 × that width, counting only steps under 30°), must keep **10% of the
+> corner size**. All other points keep 40% of their width. Corner share of
+> measured points: Poppins 0%, Source Sans 3 0%, Zilla Slab 0%, Abril 1.4%,
+> Creepster 27%, Bungee 50% (every Bungee corner is slightly rounded). So P4 is
+> weaker on Bungee and Creepster than on the other fonts. That is the honest
+> cost of this choice. The F case is kept as a named example test (direction,
+> area and the 10% bound). Checked with 6 seeds × 60 runs, all passing.
 
 ### Warp and Placement (`warp.ts`, `placement.ts`, R4)
 
@@ -228,9 +264,20 @@ record which in the DevLog.
 
 ```ts
 function applyStyle(starter: FontModel, style: Style): FontModel {
-  const ctx = { cap: capHeight(starter), scale: starter.metrics.unitsPerEm / 1000 };
+  const ctx = {
+    cap: capHeight(starter),
+    scale: starter.metrics.unitsPerEm / 1000,
+  };
   const tagged = tagModel(starter);
-  const out = applyPlacement(applyWarp(applyStroke(applyBase(tagged, style.base, ctx), style, ctx), style.shape, ctx), style.shape, ctx);
+  const out = applyPlacement(
+    applyWarp(
+      applyStroke(applyBase(tagged, style.base, ctx), style, ctx),
+      style.shape,
+      ctx,
+    ),
+    style.shape,
+    ctx,
+  );
   return isDefaultStyle(style) ? starter : fitMetrics(out, starter.metrics);
 }
 ```
@@ -273,16 +320,16 @@ approve before committing (R9.4).
 Tests next to the code, in `src/engine/style/*.test.ts`. Real-font tests use
 `public/fonts/`. Generators read `STYLE_RANGES`.
 
-| Property | Requirement | Notes |
-|---|---|---|
-| P1 default style returns the starter object | R1.3 | identity |
-| P2 applying twice gives deep-equal results | R1.4, R1.5 | any style |
-| P3 any style exports, re-parses, has A-Z, finite, integer widths | R6.1 | all six fonts, 40 runs |
-| P4 thinning keeps the minimum stroke width | R3.9 | negative values only |
-| P5 new holes inside the letter, never overlapping | R2.5, R2.6 | every shape, sizes 30-150 |
-| P6 cut pieces keep their parent's tag | R3.2 | every envelope |
-| P7 all ink inside exported ascender and descender | R5, R6.3 | any style, parse the export |
-| P8 style JSON round-trips; `readStyle` never throws | R7 | `fc.anything()` |
+| Property                                                         | Requirement | Notes                       |
+| ---------------------------------------------------------------- | ----------- | --------------------------- |
+| P1 default style returns the starter object                      | R1.3        | identity                    |
+| P2 applying twice gives deep-equal results                       | R1.4, R1.5  | any style                   |
+| P3 any style exports, re-parses, has A-Z, finite, integer widths | R6.1        | all six fonts, 40 runs      |
+| P4 thinning keeps the minimum stroke width                       | R3.9        | negative values only        |
+| P5 new holes inside the letter, never overlapping                | R2.5, R2.6  | every shape, sizes 30-150   |
+| P6 cut pieces keep their parent's tag                            | R3.2        | every envelope              |
+| P7 all ink inside exported ascender and descender                | R5, R6.3    | any style, parse the export |
+| P8 style JSON round-trips; `readStyle` never throws              | R7          | `fc.anything()`             |
 
 Example tests: each stage at defaults returns its input object; the B hole
 overlap cases from the review (Poppins and Source Sans 3 circle at 150%, Zilla
@@ -299,10 +346,10 @@ Firefox and as an installed Windows font.
 
 ## Decisions and alternatives
 
-| Decision | Alternative | Why |
-|---|---|---|
-| Keep the playground's JSON format | New clean format | Golden examples and copied settings load unchanged |
-| Tags as an optional segment property | Parallel tag arrays | Tags travel through every copy and split for free |
-| Compare goldens by Hausdorff distance | Pixel diff of rendered images | No image tooling in `npm test`; robust to point counts |
-| `fitMetrics` after Placement | Fixed taller metrics | Line spacing only grows when a style needs it |
-| Port first, refactor never (this spec) | Clean rewrite | The goldens encode quirks Ramsi likes |
+| Decision                               | Alternative                   | Why                                                    |
+| -------------------------------------- | ----------------------------- | ------------------------------------------------------ |
+| Keep the playground's JSON format      | New clean format              | Golden examples and copied settings load unchanged     |
+| Tags as an optional segment property   | Parallel tag arrays           | Tags travel through every copy and split for free      |
+| Compare goldens by Hausdorff distance  | Pixel diff of rendered images | No image tooling in `npm test`; robust to point counts |
+| `fitMetrics` after Placement           | Fixed taller metrics          | Line spacing only grows when a style needs it          |
+| Port first, refactor never (this spec) | Clean rewrite                 | The goldens encode quirks Ramsi likes                  |

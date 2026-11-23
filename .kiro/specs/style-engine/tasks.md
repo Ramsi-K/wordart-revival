@@ -41,7 +41,7 @@ where a requirement says so (R2.6, R3.9 check, R5).
   - If a golden fails only because of the R2.6 hole fix or the R3.9 thinning-limit fix (task 4), do not change the reference. Write both images to `scratch/golden-diff/` and stop with a clear message, so Ramsi can approve (R9.4).
   - _Requirements: R9.3, R9.4, R6.4_
 
-- [ ] 8. Switch the playground to the engine
+- [x] 8. Switch the playground to the engine
   - `Playground.tsx` imports from `src/engine/style/`. Delete `src/playground/tags.ts`, `base.ts`, `thicken.ts`, `shape.ts` and move any tests that still matter. Keep the thinning-limit slider and Copy settings (R8, R9.1). `tools/make-golden.ts` keeps using the prototype only if task 7 is still waiting for approval; otherwise point it at `applyStyle`.
   - Check in the browser that the four golden styles, pasted into the playground, look like their reference images.
   - _Requirements: R8, R9.1_

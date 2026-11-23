@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { STARTER_FONTS } from '../../fonts/catalog';
-import { PROFILES } from '../../playground/base';
+import { PROFILES } from './base';
 import { flatten } from '../geometry';
 import { loadFont } from '../load';
 import type { FontModel, Point } from '../types';

@@ -155,74 +155,145 @@ function rayHitFar(origin: Point, dir: Point, lines: EdgeLine[], ci: number, k: 
 // perpendicular move as a longer one, so a few points land between 43% and 60%.
 // The agreed acceptance bound is 40% (see DEVLOG, task 4).
 const KEEP = 0.4;
+/**
+ * Rounded convex corners (spec 3 task 8). There the rays cannot measure the
+ * stroke: both sides of the corner thin, the corner gets sharper, and the ray
+ * grazes the corner's other side. Creepster F with Top -65: the ear's corner
+ * (circle of 120 units) keeps 45 units while the 235-unit stroke below keeps
+ * about 170. A point is in a rounded convex corner, judged on the ORIGINAL
+ * outline, when (1) its measured width comes from the corner (ball < 75% of
+ * the ray width) and (2) within 75% of that width along the outline on either
+ * side, the outline turns toward the ink (right, as ink is on the right of
+ * every contour) by more than 45 degrees in steps of under 30 degrees each
+ * (rounded, not sharp). Such points must keep CORNER_KEEP of the corner size
+ * instead of KEEP: the corner may sharpen, but may not vanish or invert.
+ */
+const CORNER_KEEP = 0.1;
+const CORNER_TURN = (45 * Math.PI) / 180;
+/** A single turn of 30 degrees or more is a sharp corner, not part of a rounded one. */
+const SHARP = (30 * Math.PI) / 180;
+/** Net right turn of the closed polyline `pts` within `reach` of vertex `at`, in radians. */
+function convexTurnNear(pts: Point[], at: number, reach: number): number {
+  const n = pts.length;
+  const turn = (i: number) => {
+    const a = sub(pts[i], pts[(i - 1 + n) % n]);
+    const b = sub(pts[(i + 1) % n], pts[i]);
+    if (len(a) < 1e-9 || len(b) < 1e-9) return 0;
+    const t = Math.atan2(cross(a, b), a.x * b.x + a.y * b.y);
+    return Math.abs(t) < SHARP ? t : 0; // rounded corners only; sharp corners measure fine
+  };
+  let sum = turn(at);
+  for (const step of [1, -1]) {
+    let walked = 0;
+    for (let s = 1; s < n; s++) {
+      const i = (((at + step * s) % n) + n) % n;
+      walked += len(sub(pts[i], pts[(i - step + n) % n]));
+      if (walked > reach) break;
+      sum += turn(i);
+    }
+  }
+  return -sum; // right turns are negative
+}
+type P4Stats = Map<string, { measured: number; corner: number }>;
 
 describe('P4 thinning keeps the minimum stroke width', () => {
+  const check = (m: FontModel, v: Record<GroupId, number>, label: string, stats?: P4Stats) => {
+    const out = applyStroke(m, style(v), ctxOf(m));
+    m.glyphs.forEach((g, gi) => {
+      if (g.contours.length === 0) return;
+      const before = g.contours.map((c) => flatten(c, 8));
+      const after = edgeLines(out.glyphs[gi].contours);
+      const beforeLines = edgeLines(g.contours);
+      g.contours.forEach((c, ci) => {
+        const edges = toEdges(c);
+        const outEdges = toEdges(out.glyphs[gi].contours[ci]);
+        const n = edges.length;
+        if (outEdges.length !== n) return;
+        const arc = [0];
+        for (const l of edgeLines([c])) {
+          let d = 0;
+          for (let i = 1; i < l.pts.length; i++) d += len(sub(l.pts[i], l.pts[i - 1]));
+          arc.push(arc[arc.length - 1] + d);
+        }
+        // Rays into the ink at each point: the bisector and both edges' normals.
+        const raysAt = (k: number): Point[] => {
+          const prev = edges[(k - 1 + n) % n];
+          const na = { x: tangentEnd(prev).y, y: -tangentEnd(prev).x };
+          const nb = { x: tangentStart(edges[k]).y, y: -tangentStart(edges[k]).x };
+          return [norm(add(na, nb)), na, nb];
+        };
+        // The original contour as one closed polyline; startIdx[k] is the start of edge k in it.
+        const ring: Point[] = [];
+        const startIdx: number[] = [];
+        for (const l of edgeLines([c])) {
+          startIdx.push(ring.length);
+          ring.push(...l.pts.slice(0, -1));
+        }
+        const raw = edges.map((e, k) => Math.min(...raysAt(k).map((r) => (len(r) === 0 ? Infinity : rayHit(e.p0, r, before)))));
+        edges.forEach((e, k) => {
+          const rays = raysAt(k);
+          const u = rays[0];
+          if (len(u) === 0) return;
+          const d = sub(outEdges[k].p0, e.p0);
+          if (d.x * u.x + d.y * u.y <= 1e-9) return; // did not move inward
+          // Stroke width near the point: the shortest ray at any point of the
+          // contour plus the distance to it. A single ray can escape along a
+          // stem (at a rounded corner the normal points down the stem), so it
+          // is not the width by itself.
+          const lip = Math.min(...edges.map((q, j) => raw[j] + len(sub(e.p0, q.p0))));
+          // Also no wider than the largest circle that touches the outline at
+          // the point and fits in the ink ("shrinking ball"); the two edges
+          // that meet at the point are skipped.
+          let ball = Infinity;
+          for (const l of beforeLines) {
+            if (l.ci === ci && (l.k === k || l.k === (k - 1 + n) % n)) continue;
+            for (const q of l.pts) {
+              const w = sub(q, e.p0);
+              const h = w.x * u.x + w.y * u.y;
+              if (h > 1e-6) ball = Math.min(ball, (w.x * w.x + w.y * w.y) / h); // diameter
+            }
+          }
+          const thick = Math.min(lip, ball);
+          if (!Number.isFinite(thick)) return;
+          const corner = ball < 0.75 * lip && convexTurnNear(ring, startIdx[k], 0.75 * thick) > CORNER_TURN;
+          const st = stats?.get(m.starterId) ?? { measured: 0, corner: 0 };
+          stats?.set(m.starterId, st);
+          st.measured++;
+          if (corner) st.corner++;
+          const left = Math.min(...rays.map((r) => rayHitFar(outEdges[k].p0, r, after, ci, k, arc, lip / 2)));
+          expect(left, `${label} ${g.char} contour ${ci} edge ${k}`).toBeGreaterThanOrEqual((corner ? CORNER_KEEP : KEEP) * thick - 1);
+        });
+      });
+    });
+  };
+
   it('thinning never makes a stroke vanish: it keeps 40% of its width, for negative values in all six fonts', () => {
     const t = STYLE_RANGES.thickness.horizontal;
     const arb = fc.record(
       Object.fromEntries(GROUP_IDS.map((g) => [g, fc.integer({ min: t.min, max: 0 })])) as Record<GroupId, fc.Arbitrary<number>>,
     );
-    const check = (m: FontModel, v: Record<GroupId, number>, label: string) => {
-      const out = applyStroke(m, style(v), ctxOf(m));
-      m.glyphs.forEach((g, gi) => {
-        if (g.contours.length === 0) return;
-        const before = g.contours.map((c) => flatten(c, 8));
-        const after = edgeLines(out.glyphs[gi].contours);
-        const beforeLines = edgeLines(g.contours);
-        g.contours.forEach((c, ci) => {
-          const edges = toEdges(c);
-          const outEdges = toEdges(out.glyphs[gi].contours[ci]);
-          const n = edges.length;
-          if (outEdges.length !== n) return;
-          const arc = [0];
-          for (const l of edgeLines([c])) {
-            let d = 0;
-            for (let i = 1; i < l.pts.length; i++) d += len(sub(l.pts[i], l.pts[i - 1]));
-            arc.push(arc[arc.length - 1] + d);
-          }
-          // Rays into the ink at each point: the bisector and both edges' normals.
-          const raysAt = (k: number): Point[] => {
-            const prev = edges[(k - 1 + n) % n];
-            const na = { x: tangentEnd(prev).y, y: -tangentEnd(prev).x };
-            const nb = { x: tangentStart(edges[k]).y, y: -tangentStart(edges[k]).x };
-            return [norm(add(na, nb)), na, nb];
-          };
-          const raw = edges.map((e, k) => Math.min(...raysAt(k).map((r) => (len(r) === 0 ? Infinity : rayHit(e.p0, r, before)))));
-          edges.forEach((e, k) => {
-            const rays = raysAt(k);
-            const u = rays[0];
-            if (len(u) === 0) return;
-            const d = sub(outEdges[k].p0, e.p0);
-            if (d.x * u.x + d.y * u.y <= 1e-9) return; // did not move inward
-            // Stroke width near the point: the shortest ray at any point of the
-            // contour plus the distance to it. A single ray can escape along a
-            // stem (at a rounded corner the normal points down the stem), so it
-            // is not the width by itself.
-            const lip = Math.min(...edges.map((q, j) => raw[j] + len(sub(e.p0, q.p0))));
-            // Also no wider than the largest circle that touches the outline at
-            // the point and fits in the ink ("shrinking ball"); the two edges
-            // that meet at the point are skipped.
-            let ball = Infinity;
-            for (const l of beforeLines) {
-              if (l.ci === ci && (l.k === k || l.k === (k - 1 + n) % n)) continue;
-              for (const q of l.pts) {
-                const w = sub(q, e.p0);
-                const h = w.x * u.x + w.y * u.y;
-                if (h > 1e-6) ball = Math.min(ball, (w.x * w.x + w.y * w.y) / h); // diameter
-              }
-            }
-            const thick = Math.min(lip, ball);
-            if (!Number.isFinite(thick)) return;
-            const left = Math.min(...rays.map((r) => rayHitFar(outEdges[k].p0, r, after, ci, k, arc, lip / 2)));
-            expect(left, `${label} ${g.char} contour ${ci} edge ${k}`).toBeGreaterThanOrEqual(KEEP * thick - 1);
-          });
-        });
-      });
-    };
     for (const [id, m] of models) check(m, all(-150), `${id} all -150`);
     fc.assert(
       fc.property(fc.constantFrom(...models.keys()), arb, (id, v) => check(models.get(id) as FontModel, v, id)),
-      { numRuns: 20 },
+      // P4_SEED / P4_RUNS let a long multi-seed check run on demand without slowing `npm test`.
+      {
+        numRuns: Number(process.env.P4_RUNS ?? 20),
+        ...(process.env.P4_SEED ? { seed: Number(process.env.P4_SEED) } : {}),
+      },
     );
+  });
+  // Shrunk counterexample of a failing property run (seed 1161582470): Creepster F, Top -65.
+  // The point at the top of the F's right ear kept 45.1 of 119.6 units (needed 46.9 for 40%).
+  it("example: Creepster F with Top at -65 keeps its ear's direction, area and 10% of the corner", () => {
+    const m = models.get('creepster') as FontModel;
+    const v = { ...all(0), top: -65 };
+    const stats: P4Stats = new Map();
+    check(m, v, 'creepster top -65', stats); // the ear's point is a rounded corner: 10% bound
+    expect(stats.get('creepster')?.corner).toBeGreaterThan(0);
+    const gi = m.glyphs.findIndex((g) => g.char === 'F');
+    const before = signedArea(flatten(m.glyphs[gi].contours[0], 8));
+    const after = signedArea(flatten(applyStroke(m, style(v), ctxOf(m)).glyphs[gi].contours[0], 8));
+    expect(Math.sign(after)).toBe(Math.sign(before)); // same direction
+    expect(Math.abs(after)).toBeGreaterThan(0.5 * Math.abs(before)); // positive area, far from vanishing
   });
 });

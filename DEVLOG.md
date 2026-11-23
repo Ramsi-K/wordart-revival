@@ -1,7 +1,84 @@
 # DevLog
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+
+## Day 2: Spec 3 task 8, the playground runs on the real engine (and a Windows shell leak)
+
+**Done**
+
+- `src/playground/Playground.tsx` now uses only `src/engine/style/`
+  (`applyStyle`, `readStyle`, `STYLE_RANGES`...). Its state is one `Style`
+  object. The prototype modules (`tags.ts`, `base.ts`, `thicken.ts`,
+  `shape.ts` and their test file) are deleted. The one prototype test with no
+  engine equivalent, "Horizontal and Vertical still move under any
+  envelope", moved to `pipeline.test.ts`.
+- New in the playground: a **Paste settings** box, so a copied style (like a
+  golden example) can be loaded back. Not asked for in R8/R9.1; it was the
+  smallest way to do task 8's "paste the golden styles" check.
+- `npm test`: 248 pass. `npm run build`: passes. The dev server compiles the
+  playground against the engine.
+
+**A property test caught something, and the answer was in the test**
+
+A random P4 run (seed 1161582470) failed: Creepster F with Top -65 kept 45.1
+units where 46.9 were required. The coder agent did exactly what
+`testing.md` says: kept the shrunk counterexample as a named example test,
+then dug in. The engine was within its limit. The F's ear is a rounded
+convex corner: thinning from both sides sharpens it (radius 60 to 15) while
+the 235-unit stroke below survives. P4 was measuring the corner, not the
+stroke. Four measurement fixes failed, each either still missing the F on
+another seed or switching off real checks in other fonts.
+
+Decision, agreed with Ramsi: the engine and her approved goldens stay as
+they are. P4 is narrowed: rounded convex corners must keep 10% of the corner
+size, everything else 40% of its width. Share of measured points that count
+as corners: Poppins, Source Sans 3 and Zilla Slab 0%, Abril 1.4%, Creepster
+27%, Bungee 50%. So P4 is weaker on Bungee and Creepster, and `design.md`
+says so. Verified with 6 seeds x 60 runs.
+
+Not done in this task: the browser check of the four golden styles pasted
+into the playground. It moved to task 9, where Ramsi and Kiro check the fonts
+in real apps anyway.
+
+**The Windows shell leak**
+
+The workflow failed in task 8 on "too many consoles in use, max 32", the
+third time today. Ramsi cleaned up with PowerShell each time.
+
+- The first theory (each finished agent session keeps its shell) was wrong.
+  The SessionStart hook added earlier logged 7, 8 and 10 shells at session
+  starts, and the count then jumped from 10 to 32 **inside one agent session**.
+- Tests ruled out plain commands, `timeout`, vitest runs, commands killed by
+  the tool timeout, and the `test-engine-on-save` hook: none leaked. The exact
+  cause is still unknown. Ramsi asked in the Kiro Discord.
+- Fix that works whatever the cause: a **PreToolUse hook on shell commands**
+  (`shell-leak-guard`) runs `tools/reap-shells.mjs --guard` before every
+  command. At 28 of 32 shells it blocks the command (exit 2) and tells the
+  agent to stop and ask Ramsi to clean up. It costs about 0.8 s per command.
+- **A mistake, recorded honestly:** an earlier version of the cleanup script
+  was meant to kill only idle shells. Its test removed 10 shells, not the 5
+  test shells, including idle shells of running workflow agents. Under Git
+  Bash, a shell between commands looks exactly like a leaked one. So
+  automatic killing was dropped. The script now only counts, warns and
+  blocks, and the cleanup is manual (`npm run reap-shells`).
+
+**Kiro features used**
+
+- Workflows: tasks 1-7 ran unattended with coder and reviewer agents and
+  per-task commits, every one approved on the first review pass. Task 8 was
+  finished by hand after the workflow failed, then reviewed by a separate
+  Kiro reviewer agent.
+- Property-based testing: P4 found a real gap in its own definition.
+- Hooks: two new shell-leak hooks (SessionStart warning, PreToolUse guard).
+  The SessionStart log is what disproved the first theory.
+- Steering: `testing.md`'s "keep the shrunk counterexample" rule was followed
+  without being asked.
+
+**Spec 3 status:** tasks 1-8 done. Task 9 (FontForge validation and real-app
+checks with Ramsi) is next.
+
 ## Day 2: Spec 3 task 7, Golden example test and Ramsi's re-approval
+
 - Done: `src/engine/style/golden.test.ts`. For each golden folder it applies the style with the new engine, exports, re-loads, and compares every letter with `reference.otf` (loaded the same way): exact advance width, same contour count, and symmetric Hausdorff distance of at most 2 font units per contour. On a failure it lists every differing letter with its distance and writes an SVG of reference vs new, plus the new `.otf`, to `scratch/golden-diff/`. `tools/make-golden.ts` now builds with `applyStyle` and takes `GOLDEN_ONLY=...` to rebuild single folders.
 - First run: 3 of 4 goldens failed. Max distance per letter, before any fix: Cathedral 12 to 188 units (all 26 letters), The Hollow 39 to 102 (all 26, plus 1-unit narrower B K N O P Q), Future Racer Arcade 6 to 34 (13 letters). Cosmic Candy passed.
 - An engine bug, found by comparing stage by stage against the prototype: the Stroke stage used the starter's cap height, but the prototype measured it after the envelope. With Cathedral's Arch, H grows from 720 to about 1139 units in Bungee, so the Bottom taper was in the wrong place (72 units off even with no thinning limit). Fixed in `pipeline.ts` and noted in design.md. After that, Base, Stroke without limit, Warp and Placement all matched the prototype at 0.00 units. Every remaining difference came from the R3.9 thinning-limit method Ramsi chose in task 4. The R2.6 hole fix changed nothing in these four styles.
@@ -12,19 +89,21 @@ Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 - Next: task 8, switch the playground to the engine.
 
 ## Day 2: Spec 3 task 6, Pipeline and vertical metrics
+
 - Done: `src/engine/style/pipeline.ts` (`applyStyle`: tag, Base, Stroke, Warp, Placement, fitMetrics, always from the starter; the default style returns the starter object before doing any work) and `metrics.ts` (`capHeight`, `fitMetrics`). `pipeline.test.ts` covers P1, P2, P3 and P7 on all six fonts, a metric growth example and a `fitMetrics` identity check. `pipeline.perf.test.ts` checks R1.6. Total: 16 files, 247 tests and the build pass.
 - Exporter finding: the exporter did **not** fully follow `model.metrics`. `hhea` ascender/descender and `OS/2` sTypoAscender/sTypoDescender already did. `OS/2` usWinAscent/usWinDescent did not: opentype.js 2.0.0 fills them from the glyph bounding box, not the ascender/descender, and Windows uses them for clipping and line spacing. Fixed in `src/engine/export.ts` by passing `tables: { os2: { usWinAscent, usWinDescent } }`. Before the fix, P7 failed on all six fonts (Poppins usWinAscent 424 instead of 1050 for a squashed style).
 - Kiro features: the **spec** gave the fixed stage order and the design.md fallback for exactly this exporter case, so the fix needed no design time. P7 is a property test straight from the spec, and it found the usWin bug on its first run in all six fonts, a bug I would not have found by looking at the font in a browser. The **independent review** (`scratch/style-engine/task-6/review.md`) re-derived the result: it confirmed the stage order, that the default style returns the starter, that no test was weakened, that the playground and golden files were untouched, and it spotted that this DevLog entry was still owed. Approved, no blockers.
 - Spec questions and choices: (1) The design says fitMetrics flattens curves at 16 steps. Sampled points can miss a true extremum and the exporter rounds coordinates, so the result could sit about 1 unit inside the exported outline and break R6.3. We chose exact cubic y-extrema after rounding every coordinate as `export.ts` does, then ceil/floor. The result equals the design's or is at most about 1 unit larger. (2) fitMetrics returns its input when nothing changes vertically. (3) The perf test lives in its own file with a warm-up and best of 3, bound still 500 ms, because after the heavy property tests Poppins once measured 560 ms. (4) P2 runs 15 times per font, since the spec gives no count.
 - Surprised/failed: first run had 7 failures (P7 on six fonts, and the 560 ms perf run). Both fixed. Node timing: Poppins takes about 140 ms in total, of which Stroke is about 133 ms, already above the 100 ms browser target. The real check is the browser in task 9.
 - Next: task 7. The playground still uses the prototype code, so Ramsi will not see a change in the app until task 8 switches it.
+
 ## Day 2: Spec 3 task 5, Warp and Placement stages
+
 - Done: `src/engine/style/warp.ts` (`applyWarp`: stretch, curve, wave, slant, in that order) and `placement.ts` (`applyPlacement`: bounce, gap), ported from the prototype's `applyShape`. `warp.test.ts` covers defaults identity in all 6 fonts, integer and non-negative advances after both stages at extreme settings, and wave and curve bending the Poppins I stem. Both stages return the input object at defaults. Total: 219 tests in 14 files and the build pass.
 - Kiro features: the **spec** (R4.3, integer widths after each stage, and the fixed stage order) told the coder exactly where the prototype's single step had to be split, so no design time was spent. The **independent review** (`scratch/style-engine/task-5/review.md`) re-checked the work from scratch: it confirmed the order matches the prototype, that bounce and gap are pure translations after slant, that the playground and golden files were untouched (only 3 new files), and that no test was weakened. It found no blockers, which is a real result: a second pair of eyes that checks the claims instead of trusting them.
 - Spec question and choice: the prototype computed `round(adv*sx + gap*k)` once. Split in two, Warp must hand over an integer width (R4.3), so Placement computes `round(round(adv*sx) + gap*k)`. This can differ by 1 unit from the prototype only when width is not 100, gap is not 0 and unitsPerEm/1000 is not an integer. Outlines are unaffected. We chose it over passing an unrounded width between stages, which would break "integer widths after each stage". The review accepted it.
 - Surprised/failed: nothing failed this round. The playground still uses the prototype `shape.ts`, so Ramsi will not see a change in the app yet.
 - Next: task 6, wire the stages into the pipeline. Ramsi's saved looks (Future Racer Arcade, Cathedral, The Hollow, Cosmic Candy) are the real test of Warp and Placement once the pipeline runs end to end.
-
 
 ## Day 2: Spec 3 task 4, Stroke stage and a stronger thinning limit
 

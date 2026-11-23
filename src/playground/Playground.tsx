@@ -6,20 +6,62 @@ import { resolveFamilyName } from '../engine/naming';
 import type { FontModel, GlyphModel } from '../engine/types';
 import { STARTER_FONTS } from '../fonts/catalog';
 import {
-  GROUPS,
-  MAX_VALUE,
-  MIN_VALUE,
-  ZERO_VALUES,
-  applyGroups,
-  capHeight,
-  glyphPath,
-  highlightEdges,
-  type GroupId,
-  type GroupValues,
-} from './thicken';
-import { SHAPE_CONTROLS, SHAPE_DEFAULTS, applyShape, type ShapeValues } from './shape';
-import { BASE_DEFAULTS, ENVELOPES, HOLES, applyBase, type BaseValues } from './base';
+  DEFAULT_STYLE, GROUP_IDS, STYLE_RANGES, applyBase, applyStyle, capHeight, highlightEdges, readStyle, tagModel,
+  type GroupId, type Style,
+} from '../engine/style';
 
+const GROUP_LABELS: Record<GroupId, string> = {
+  horizontal: 'Horizontal strokes',
+  vertical: 'Vertical stems',
+  diagonal: 'Diagonals',
+  curves: 'Curves',
+  bottom: 'Bottom (fades upward)',
+  top: 'Top (fades downward)',
+  inner: 'Inner shapes (holes)',
+};
+const GROUPS = GROUP_IDS.map((id) => ({ id, label: GROUP_LABELS[id] }));
+const ENVELOPES = [
+  { id: 'none', label: 'None' },
+  { id: 'circle', label: 'Circle' },
+  { id: 'triangle', label: 'Triangle' },
+  { id: 'funnel', label: 'Upside-down triangle' },
+  { id: 'diamond', label: 'Diamond' },
+  { id: 'hourglass', label: 'Hourglass' },
+  { id: 'arch', label: 'Arch' },
+  { id: 'shield', label: 'Shield' },
+  { id: 'heart', label: 'Heart' },
+] as const satisfies readonly { id: Style['base']['envelope']; label: string }[];
+const HOLES = [
+  { id: 'none', label: 'Original' },
+  { id: 'circle', label: 'Circle' },
+  { id: 'square', label: 'Square' },
+  { id: 'diamond', label: 'Diamond' },
+  { id: 'triangle', label: 'Triangle' },
+  { id: 'star', label: 'Star' },
+  { id: 'heart', label: 'Heart' },
+] as const satisfies readonly { id: Style['base']['hole']; label: string }[];
+type ShapeKey = keyof Style['shape'];
+const SHAPE_CONTROLS: { id: ShapeKey; label: string; step: number; unit: string }[] = [
+  { id: 'width', label: 'Stretch width', step: 1, unit: '%' },
+  { id: 'height', label: 'Stretch height', step: 1, unit: '%' },
+  { id: 'gap', label: 'Gap between letters', step: 1, unit: '' },
+  { id: 'slant', label: 'Angled (slant)', step: 1, unit: '°' },
+  { id: 'wave', label: 'Wavy', step: 1, unit: '' },
+  { id: 'waveLength', label: 'Waves per letter', step: 0.1, unit: '' },
+  { id: 'curve', label: 'Curved (arch / sag)', step: 1, unit: '' },
+  { id: 'bounce', label: 'Bounce', step: 1, unit: '' },
+];
+function glyphPath(g: GlyphModel): string {
+  let d = '';
+  for (const c of g.contours) {
+    d += `M${c.start.x} ${c.start.y}`;
+    for (const s of c.segments) {
+      d += s.kind === 'line' ? `L${s.to.x} ${s.to.y}` : `C${s.c1.x} ${s.c1.y} ${s.c2.x} ${s.c2.y} ${s.to.x} ${s.to.y}`;
+    }
+    d += 'Z';
+  }
+  return d;
+}
 const C = {
   bg: '#15111d',
   panel: '#211a2e',
@@ -103,11 +145,17 @@ function Glyph({
 export function Playground() {
   const [fontId, setFontId] = useState(STARTER_FONTS[0].id);
   const [model, setModel] = useState<FontModel | null>(null);
-  const [values, setValues] = useState<GroupValues>(ZERO_VALUES);
-  const [shape, setShape] = useState<ShapeValues>(SHAPE_DEFAULTS);
-  const [base, setBase] = useState<BaseValues>(BASE_DEFAULTS);
-  const [thinLimit, setThinLimit] = useState(20);
-  const [noThinLimit, setNoThinLimit] = useState(false);
+  const [style, setStyle] = useState<Style>(DEFAULT_STYLE);
+  const { base, thickness: values, shape } = style;
+  const noThinLimit = style.thinLimit === null;
+  const thinLimit = style.thinLimit ?? STYLE_RANGES.thinLimit.default;
+  const setBase = (b: Style['base']) => setStyle({ ...style, base: b });
+  const setValues = (t: Style['thickness']) => setStyle({ ...style, thickness: t });
+  const setShape = (sh: Style['shape']) => setStyle({ ...style, shape: sh });
+  const setThinLimit = (n: number) => setStyle({ ...style, thinLimit: n });
+  const setNoThinLimit = (off: boolean) =>
+    setStyle({ ...style, thinLimit: off ? null : STYLE_RANGES.thinLimit.default });
+  const [pasted, setPasted] = useState('');
   const [copied, setCopied] = useState('');
 
   // Spec 3 R9.1: copy the current starter font and style, for golden examples.
@@ -115,16 +163,35 @@ export function Playground() {
     const json = JSON.stringify({
       version: 1,
       starter: fontId,
-      base,
-      thickness: values,
-      shape,
-      thinLimit: noThinLimit ? null : thinLimit,
+      base: style.base,
+      thickness: style.thickness,
+      shape: style.shape,
+      thinLimit: style.thinLimit,
     });
     setCopied(json);
     navigator.clipboard.writeText(json).then(
       () => setMessage('Settings copied. Paste them to Kiro to save them as a golden example.'),
       () => setMessage('Could not copy automatically. Select the text below and copy it.'),
     );
+  };
+  // Paste settings copied earlier (or a golden style.json): choose its starter font and read the style.
+  const applyPasted = () => {
+    let json: unknown;
+    try {
+      json = JSON.parse(pasted);
+    } catch {
+      setMessage('Those settings are not valid JSON.');
+      return;
+    }
+    const r = readStyle(json);
+    if (!r.ok) {
+      setMessage(r.error);
+      return;
+    }
+    const id = (json as { starter?: unknown }).starter;
+    if (typeof id === 'string' && STARTER_FONTS.some((f) => f.id === id)) setFontId(id);
+    setStyle(r.style);
+    setMessage(r.warnings.length ? `Settings applied. ${r.warnings.join(' ')}` : 'Settings applied.');
   };
   const [highlight, setHighlight] = useState<GroupId | 'none'>('none');
   const [showOriginal, setShowOriginal] = useState(true);
@@ -145,13 +212,13 @@ export function Playground() {
   }, [starter]);
 
   const cap = useMemo(() => (model ? capHeight(model) : 0), [model]);
-  // Pipeline: starter font -> base shape -> thickness by group -> shape effects.
-  const baseModel = useMemo(() => (model ? applyBase(model, base, cap) : null), [model, base, cap]);
-  const edited = useMemo(
-    () => (baseModel ? applyShape(applyGroups(baseModel, values, noThinLimit ? 1 : thinLimit / 100), shape, cap) : null),
-    [baseModel, values, shape, cap, thinLimit, noThinLimit],
+  // Pipeline (engine): starter font -> base shape -> thickness by group -> warp -> placement.
+  const edited = useMemo(() => (model ? applyStyle(model, style) : null), [model, style]);
+  // The Base stage output, used to draw the highlighted edges of a group.
+  const baseModel = useMemo(
+    () => (model ? applyBase(tagModel(model), style.base, { cap, scale: model.metrics.unitsPerEm / 1000 }) : null),
+    [model, style.base, cap],
   );
-
   // Turn the edited model into a real .otf and use it for the typing test.
   useEffect(() => {
     if (!edited) return;
@@ -221,7 +288,7 @@ export function Playground() {
               </span>
               <span style={{ color: values[id] === 0 ? C.dim : C.accent }}>{values[id]}</span>
             </div>
-            <input type="range" min={MIN_VALUE} max={MAX_VALUE} step={1} value={values[id]}
+            <input type="range" min={STYLE_RANGES.thickness[id].min} max={STYLE_RANGES.thickness[id].max} step={1} value={values[id]}
               onChange={(e) => setValues({ ...values, [id]: Number(e.target.value) })}
               onFocus={() => setHighlight(id)} onBlur={() => setHighlight('none')}
               style={{ width: '100%', accentColor: C.accent }} />
@@ -229,13 +296,13 @@ export function Playground() {
         ))}
 
         <h2 style={{ fontSize: 14, margin: '20px 0 10px', color: C.accent }}>Shape</h2>
-        {SHAPE_CONTROLS.map(({ id, label, min, max, step, unit }) => (
+        {SHAPE_CONTROLS.map(({ id, label, step, unit }) => (
           <div key={id} style={{ marginBottom: 12 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
               <span>{label}</span>
-              <span style={{ color: shape[id] === SHAPE_DEFAULTS[id] ? C.dim : C.accent }}>{shape[id]}{unit}</span>
+              <span style={{ color: shape[id] === STYLE_RANGES.shape[id].default ? C.dim : C.accent }}>{shape[id]}{unit}</span>
             </div>
-            <input type="range" min={min} max={max} step={step} value={shape[id]}
+            <input type="range" min={STYLE_RANGES.shape[id].min} max={STYLE_RANGES.shape[id].max} step={step} value={shape[id]}
               onChange={(e) => setShape({ ...shape, [id]: Number(e.target.value) })}
               style={{ width: '100%', accentColor: C.accent }} />
           </div>
@@ -246,17 +313,21 @@ export function Playground() {
           How far thinning may cut into a stroke, as a share of its thickness at each point.
           Thinned from both sides, a stroke keeps 100% minus twice this.
         </div>
-        <Slider label="Thinning limit" unit={noThinLimit ? '' : '%'} min={5} max={50} step={1} value={thinLimit} neutral={20}
+        <Slider label="Thinning limit" unit={noThinLimit ? '' : '%'} min={STYLE_RANGES.thinLimit.min} max={STYLE_RANGES.thinLimit.max} step={1} value={thinLimit} neutral={STYLE_RANGES.thinLimit.default}
           disabled={noThinLimit} onChange={setThinLimit} />
         <label style={{ display: 'block', fontSize: 13, marginBottom: 12 }}>
           <input type="checkbox" checked={noThinLimit} onChange={(e) => setNoThinLimit(e.target.checked)} /> No limit (prototype behavior)
         </label>
 
         <div style={{ display: 'flex', gap: 6, marginBottom: 12 }}>
-          <button onClick={() => { setValues(ZERO_VALUES); setShape(SHAPE_DEFAULTS); setBase(BASE_DEFAULTS); }}
+          <button onClick={() => setStyle({ ...DEFAULT_STYLE, thinLimit: style.thinLimit })}
             style={{ padding: '6px 10px' }}>Reset all</button>
           <button onClick={copySettings} style={{ padding: '6px 10px' }}>Copy settings</button>
         </div>
+        <textarea value={pasted} rows={2} placeholder="Paste settings here" aria-label="Paste settings"
+          onChange={(e) => setPasted(e.target.value)}
+          style={{ width: '100%', boxSizing: 'border-box', fontSize: 10, marginBottom: 6, background: '#120e19', color: C.dim }} />
+        <button onClick={applyPasted} style={{ padding: '6px 10px', marginBottom: 12 }}>Apply pasted settings</button>
         {copied && (
           <textarea readOnly value={copied} rows={4} onFocus={(e) => e.currentTarget.select()}
             style={{ width: '100%', boxSizing: 'border-box', fontSize: 10, marginBottom: 12, background: '#120e19', color: C.dim }} />

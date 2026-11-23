@@ -5,7 +5,10 @@
 // bash.exe, since each shell is a launcher plus the real bash), Git Bash's
 // limit, and every command then failed with "too many consoles in use".
 //
-// Two modes:
+// Manual cleanup from PowerShell (works even when Git Bash is exhausted):
+//   Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -like '*\Git\usr\bin\*' -or $_.ExecutablePath -like '*\Git\bin\*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+//
+// Modes (see also --guard below):
 // - default (used by the SessionStart hook): COUNT ONLY. Prints a warning into
 //   the agent's context when the count gets close to the limit. Never kills.
 //   Killing automatically is unsafe: under Git Bash, a busy shell can look
@@ -21,8 +24,13 @@ import { fileURLToPath } from 'node:url';
 if (process.platform !== 'win32') process.exit(0);
 
 const CLEAN = process.argv.includes('--clean');
+// --guard (PreToolUse hook on shell commands): exit 2 to block the command
+// when the count is near the limit. The leak can happen inside one agent
+// session, so a check at session start is not enough (Day 2 finding).
+const GUARD = process.argv.includes('--guard');
 const LIMIT = 32;
 const WARN_AT = 24;
+const BLOCK_AT = 28;
 
 const logFile = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -61,6 +69,19 @@ try {
 
 const gitBash = procs.filter((p) => /\\Git\\/i.test(p.Path ?? ''));
 const shells = gitBash.filter((p) => /\\usr\\bin\\/i.test(p.Path ?? '')).length;
+
+if (GUARD) {
+  if (shells >= BLOCK_AT) {
+    log(`guard BLOCKED shells=${shells}`);
+    console.error(
+      `Blocked: ${shells} of ${LIMIT} Git Bash shells are open (leaked). At 32 every shell command fails. ` +
+        'Stop now and ask Ramsi to run the cleanup (PowerShell command in tools/reap-shells.mjs, or `npm run reap-shells` ' +
+        'when no agent is working), then retry.',
+    );
+    process.exit(2);
+  }
+  process.exit(0);
+}
 
 if (!CLEAN) {
   log(`count shells=${shells}`);

@@ -11,6 +11,7 @@ import { makePostScriptName } from '../naming';
 import type { FontModel } from '../types';
 import { capHeight, fitMetrics } from './metrics';
 import { applyStyle } from './pipeline';
+import { groupEdgeCounts } from './stroke';
 import { DEFAULT_STYLE, ENVELOPE_IDS, GROUP_IDS, HOLE_IDS, STYLE_RANGES, type Style } from './style';
 
 const models = new Map<string, FontModel>();
@@ -129,4 +130,19 @@ describe('applyStyle', () => {
       expect(capHeight(m)).toBeLessThan(m.metrics.unitsPerEm);
     }
   });
+  // Moved from the prototype tests. Regression: with any envelope on, Horizontal and
+  // Vertical did nothing, because bent pieces of straight edges were classified as Curves.
+  it.each(ids)('Horizontal and Vertical still move ink under any envelope (%s)', (id) => {
+    const m = models.get(id) as FontModel;
+    for (const envelope of ENVELOPE_IDS.filter((e) => e !== 'none')) {
+      const bentStyle: Style = { ...DEFAULT_STYLE, base: { ...DEFAULT_STYLE.base, envelope, strength: 60 } };
+      const bent = applyStyle(m, bentStyle);
+      for (const g of ['horizontal', 'vertical'] as const) {
+        if (groupEdgeCounts(m, capHeight(m))[g] === 0) continue; // the font has no such edges
+        const moved = applyStyle(m, { ...bentStyle, thickness: { ...DEFAULT_STYLE.thickness, [g]: 120 } });
+        expect(moved, `${id} ${envelope} ${g}`).not.toEqual(bent);
+      }
+    }
+  });
 });
+
