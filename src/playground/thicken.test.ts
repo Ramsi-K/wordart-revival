@@ -7,7 +7,8 @@ import { exportFont } from '../engine/export';
 import { loadFont } from '../engine/load';
 import { STARTER_FONTS } from '../fonts/catalog';
 import {
-  DEFAULT_THIN_LIMIT, GROUPS, MAX_VALUE, MIN_VALUE, ZERO_VALUES, applyGroups, capHeight, type GroupValues,
+  DEFAULT_THIN_LIMIT, GROUPS, MAX_VALUE, MIN_VALUE, ZERO_VALUES, applyGroups, capHeight, highlightEdges,
+  type GroupValues,
 } from './thicken';
 import { SHAPE_CONTROLS, SHAPE_DEFAULTS, applyShape, type ShapeValues } from './shape';
 import { BASE_DEFAULTS, ENVELOPES, HOLES, applyBase } from './base';
@@ -136,6 +137,26 @@ describe('playground thickness prototype', () => {
     const ms = performance.now() - t0;
     console.info(`creepster applyGroups: ${ms.toFixed(0)} ms`);
     expect(ms).toBeLessThan(500);
+  });
+
+  // Regression: with any envelope on, Horizontal and Vertical did nothing,
+  // because bent pieces of straight edges were classified as Curves.
+  it('every piece of a cut edge keeps its original group, for any envelope (P6)', () => {
+    for (const { s, m } of models) {
+      const cap = capHeight(m);
+      const edgesIn = (model: typeof m, g: 'horizontal' | 'vertical') =>
+        model.glyphs.reduce((n, gl) => n + highlightEdges(gl, g, cap).length, 0);
+      for (const envelope of ENVELOPES.map((e) => e.id).filter((e) => e !== 'none')) {
+        const bent = applyBase(m, { ...BASE_DEFAULTS, envelope, strength: 60 }, cap);
+        for (const g of ['horizontal', 'vertical'] as const) {
+          if (edgesIn(m, g) === 0) continue;
+          // Cut pieces mean more edges, never fewer.
+          expect(edgesIn(bent, g), `${s.id} ${envelope} ${g}`).toBeGreaterThanOrEqual(edgesIn(m, g));
+          const moved = applyGroups(bent, { ...ZERO_VALUES, [g]: 120 });
+          expect(moved, `${s.id} ${envelope} ${g} should move something`).not.toEqual(bent);
+        }
+      }
+    }
   });
 
   it('edits are not cumulative: the result depends only on the values', () => {

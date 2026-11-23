@@ -3,6 +3,7 @@
 // function. Wave and Curve bend straight edges, so edges are cut into short
 // pieces first, or a long straight stem would stay straight.
 import type { Contour, FontModel, GlyphModel, Point, Segment } from '../engine/types';
+import { dirOfSegment, type TaggedSegment } from './tags';
 
 export type ShapeValues = {
   width: number; // percent
@@ -46,16 +47,18 @@ export function subdivide(c: Contour, maxLen: number): Contour {
   const all: Segment[] = [...c.segments];
   const last = all[all.length - 1];
   if (last && (last.to.x !== c.start.x || last.to.y !== c.start.y)) all.push({ kind: 'line', to: c.start });
-  const out: Segment[] = [];
+  const out: TaggedSegment[] = [];
   let cur = c.start;
   for (const s of all) {
+    // Every piece keeps the direction group of the edge it was cut from (spec 3 R3.2).
+    const tag = dirOfSegment(cur, s);
     if (s.kind === 'line') {
       const n = Math.ceil(dist(cur, s.to) / maxLen);
-      if (n <= 1) out.push(s);
+      if (n <= 1) out.push({ ...s, tag });
       else
         for (let i = 0; i < n; i++) {
           const a = lerp(cur, s.to, i / n), b = lerp(cur, s.to, (i + 1) / n);
-          out.push({ kind: 'cubic', c1: lerp(a, b, 1 / 3), c2: lerp(a, b, 2 / 3), to: b });
+          out.push({ kind: 'cubic', c1: lerp(a, b, 1 / 3), c2: lerp(a, b, 2 / 3), to: b, tag });
         }
     } else {
       const approx = (dist(cur, s.c1) + dist(s.c1, s.c2) + dist(s.c2, s.to) + dist(cur, s.to)) / 2;
@@ -63,10 +66,10 @@ export function subdivide(c: Contour, maxLen: number): Contour {
       let rest: Cubic = { p0: cur, c1: s.c1, c2: s.c2, p3: s.to };
       for (let i = 0; i < n - 1; i++) {
         const [head, tail] = splitCubic(rest, 1 / (n - i));
-        out.push({ kind: 'cubic', c1: head.c1, c2: head.c2, to: head.p3 });
+        out.push({ kind: 'cubic', c1: head.c1, c2: head.c2, to: head.p3, tag });
         rest = tail;
       }
-      out.push({ kind: 'cubic', c1: rest.c1, c2: rest.c2, to: rest.p3 });
+      out.push({ kind: 'cubic', c1: rest.c1, c2: rest.c2, to: rest.p3, tag });
     }
     cur = s.to;
   }
@@ -75,9 +78,15 @@ export function subdivide(c: Contour, maxLen: number): Contour {
 
 export function warpContour(c: Contour, f: (p: Point) => Point): Contour {
   const start = f(c.start);
-  const segments: Segment[] = c.segments.map((s) =>
-    s.kind === 'line' ? { kind: 'line', to: f(s.to) } : { kind: 'cubic', c1: f(s.c1), c2: f(s.c2), to: f(s.to) },
-  );
+  // Warping keeps each segment's construction tag.
+  let cur = c.start;
+  const segments: TaggedSegment[] = c.segments.map((s) => {
+    const tag = dirOfSegment(cur, s);
+    cur = s.to;
+    return s.kind === 'line'
+      ? { kind: 'line', to: f(s.to), tag }
+      : { kind: 'cubic', c1: f(s.c1), c2: f(s.c2), to: f(s.to), tag };
+  });
   // Keep the model rule: no final line back to the start.
   const end = segments[segments.length - 1];
   if (end && end.kind === 'line' && end.to.x === start.x && end.to.y === start.y) segments.pop();

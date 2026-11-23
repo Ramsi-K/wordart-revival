@@ -2,6 +2,30 @@
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 
+## Day 2: Ramsi hit the envelope bug in the playground
+
+Ramsi reported that Horizontal and Vertical "aren't doing anything except
+encroaching on the inner holes". This was the bug the review had found and
+spec 3 R3.2 describes, but the fix had only been written into the spec, not
+into the playground. A measurement on Poppins with Horizontal +120:
+
+| Base shape                       | Letter outlines changed, before fix | After fix |
+| -------------------------------- | ----------------------------------- | --------- |
+| None                             | 26                                  | 26        |
+| Circle envelope 30%              | **0**                               | 25        |
+| Circle envelope 30% + star holes | **0**                               | 25        |
+
+Fix: a small `src/playground/tags.ts` module. Every segment can carry a
+construction tag (its direction group in the original letter). Cutting and
+warping copy the tag to every piece, and the thickness code reads the tag
+instead of re-classifying the bent shape. A new regression test checks every
+envelope on every font: Horizontal and Vertical keep at least as many edges
+and still move the letter. 106 tests pass.
+
+**Lesson:** a spec requirement does not fix the prototype the user is playing
+with. When a review finds a bug in code the user is actively using, fix it
+there too, or tell her it is still broken.
+
 ## Day 2: Spec 3 revised after review, and a guess replaced by a measurement
 
 An outside review of the spec 3 draft made six points. Before changing

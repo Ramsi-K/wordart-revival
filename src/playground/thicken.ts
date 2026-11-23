@@ -2,7 +2,8 @@
 // Moves every point of an outline by its own amount (thin-to-thick), so a
 // group can fade in and out along a stroke instead of jumping at an edge.
 import { flatten, signedArea } from '../engine/geometry';
-import type { Contour, FontModel, GlyphModel, Point, Segment } from '../engine/types';
+import type { Contour, FontModel, GlyphModel, Point } from '../engine/types';
+import { dirOfSegment, geometricDir, type Dir, type TaggedSegment } from './tags';
 
 export const GROUPS = [
   { id: 'horizontal', label: 'Horizontal strokes' },
@@ -23,8 +24,7 @@ export const ZERO_VALUES: GroupValues = {
   horizontal: 0, vertical: 0, diagonal: 0, curves: 0, bottom: 0, top: 0, inner: 0,
 };
 
-type Dir = 'horizontal' | 'vertical' | 'diagonal' | 'curves';
-type Edge = { kind: 'line' | 'cubic'; p0: Point; c1: Point; c2: Point; p3: Point; closing: boolean };
+type Edge = { kind: 'line' | 'cubic'; p0: Point; c1: Point; c2: Point; p3: Point; closing: boolean; tag: Dir };
 
 // ---------- vectors ----------
 const add = (a: Point, b: Point): Point => ({ x: a.x + b.x, y: a.y + b.y });
@@ -41,7 +41,6 @@ const dot = (a: Point, b: Point): number => a.x * b.x + a.y * b.y;
 const awayFromInk = (t: Point): Point => ({ x: -t.y, y: t.x });
 
 const SIN3 = Math.sin((3 * Math.PI) / 180);
-const SIN8 = Math.sin((8 * Math.PI) / 180);
 
 function intersect(p: Point, d: Point, q: Point, e: Point): Point | null {
   const den = cross(d, e);
@@ -54,24 +53,28 @@ function toEdges(c: Contour): Edge[] {
   const edges: Edge[] = [];
   let cur = c.start;
   for (const s of c.segments) {
+    const tag = dirOfSegment(cur, s);
     edges.push(
       s.kind === 'line'
-        ? { kind: 'line', p0: cur, c1: cur, c2: s.to, p3: s.to, closing: false }
-        : { kind: 'cubic', p0: cur, c1: s.c1, c2: s.c2, p3: s.to, closing: false },
+        ? { kind: 'line', p0: cur, c1: cur, c2: s.to, p3: s.to, closing: false, tag }
+        : { kind: 'cubic', p0: cur, c1: s.c1, c2: s.c2, p3: s.to, closing: false, tag },
     );
     cur = s.to;
   }
   if (cur.x !== c.start.x || cur.y !== c.start.y) {
-    edges.push({ kind: 'line', p0: cur, c1: cur, c2: c.start, p3: c.start, closing: true });
+    const tag = geometricDir(cur, { kind: 'line', to: c.start });
+    edges.push({ kind: 'line', p0: cur, c1: cur, c2: c.start, p3: c.start, closing: true, tag });
   }
   return edges;
 }
 
 function fromEdges(edges: Edge[]): Contour {
-  const segments: Segment[] = edges
+  const segments: TaggedSegment[] = edges
     .filter((e) => !e.closing)
     .map((e) =>
-      e.kind === 'line' ? { kind: 'line', to: e.p3 } : { kind: 'cubic', c1: e.c1, c2: e.c2, to: e.p3 },
+      e.kind === 'line'
+        ? { kind: 'line', to: e.p3, tag: e.tag }
+        : { kind: 'cubic', c1: e.c1, c2: e.c2, to: e.p3, tag: e.tag },
     );
   return { start: edges[0].p0, segments };
 }
@@ -94,12 +97,9 @@ function tangentEnd(e: Edge): Point {
   return { x: 1, y: 0 };
 }
 
+/** The edge's construction tag (spec 3 R3.2): its group in the original letter. */
 function dirOf(e: Edge): Dir {
-  if (e.kind === 'cubic') return 'curves';
-  const t = norm(sub(e.p3, e.p0));
-  if (Math.abs(t.y) < SIN8) return 'horizontal';
-  if (Math.abs(t.x) < SIN8) return 'vertical';
-  return 'diagonal';
+  return e.tag;
 }
 
 // ---------- weights ----------
