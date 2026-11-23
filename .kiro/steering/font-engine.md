@@ -34,7 +34,7 @@
   their parent's tag.
 - Every point moves by its own amount (tapers, not steps).
 - Golden examples in `.kiro/specs/style-engine/golden/` are Ramsi's approved
-  looks. Never update a reference without his approval.
+  looks. Never update a reference without her approval.
 
 ## Export checks
 

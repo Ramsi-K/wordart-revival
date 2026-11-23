@@ -86,7 +86,7 @@ it continued.
 
 - **Prototype first, spec second.** `.kiro/specs/style-engine/requirements.md`
   writes down the behavior Ramsi approved by using the playground, plus the
-  new effects he picked: 8 requirements, 10 named properties.
+  new effects she picked: 8 requirements, 10 named properties.
   - R1 a five-stage pipeline (Base, Stroke, Warp, Finish, Placement), so every
     control combines predictably, with a speed target for live sliders.
   - R2 base shapes, R3 thickness by group (replacing spec 2), R4 warp effects.
@@ -175,10 +175,10 @@ design or tasks came first. It is recorded here so the process stays honest.
 
 After the spec 2 risk check, I reported the findings as text and numbers
 ("1641 letter-settings with new problems", "midpoint rule", "miter limit").
-Ramsi's feedback was direct: the words were doing nothing for him, he could
-not tell what the tool was actually doing, and he asked for something on
-localhost he could see and play with. He also pushed back on three of my
-conclusions, and he was right on all three:
+Ramsi's feedback was direct: the words were doing nothing for her, she could
+not tell what the tool was actually doing, and she asked for something on
+localhost she could see and play with. She also pushed back on three of my
+conclusions, and she was right on all three:
 
 - **Closing holes is a user choice, not a bug.** I had counted overlapping
   ink (an R's leg growing into its stem, A's feet merging) as "broken". Fonts
@@ -214,7 +214,7 @@ conclusions, and he was right on all three:
 **How Ramsi reacted**
 
 "omg so cooooooool". That is the first time the project felt like WordArt.
-It also settled questions the risk check could not: he chose the taper over
+It also settled questions the risk check could not: she chose the taper over
 the step just by seeing it.
 
 **What this means for the specs**
