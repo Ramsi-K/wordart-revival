@@ -15,7 +15,7 @@ where a requirement says so (R2.6, R3.9 check, R5).
   - Tests: `tagModel` tags every segment of all six fonts; P6 for every envelope (using `subdivide` + `warpContour` directly).
   - _Requirements: R3.2_
 
-- [ ] 3. Base stage with the hole-overlap fix
+- [x] 3. Base stage with the hole-overlap fix
   - `src/engine/style/base.ts`: `applyBase`, envelopes and hole shapes. Holes check against already-placed new holes (design "Base").
   - Tests: defaults return the input object; P5 for every hole shape and size; named regression tests for the three B overlap cases.
   - _Requirements: R2_

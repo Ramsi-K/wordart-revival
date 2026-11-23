@@ -1,6 +1,41 @@
 # DevLog
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+
+
+## Day 2: Spec 3 task 3, Base stage with the hole-overlap fix
+- Done: `src/engine/style/base.ts` (`applyBase(model, base, ctx)`, envelopes
+  and hole shapes, ported from the playground prototype) and `context.ts`
+  (`StageContext = { cap, scale }`). The fix: a candidate hole is now checked
+  against the other holes' current outlines, already-replaced ones for earlier
+  holes and originals for later ones, in both directions (points inside, and
+  one hole swallowing another). Default settings return the very same input
+  object. 13 new tests in `base.test.ts` cover P5 for 6 fonts x 6 hole shapes
+  x 30/100/150% plus a fast-check property. Total: 199 tests and the build pass.
+- Kiro features: the **spec** was a big help again. Task 3 named the file, the
+  function, the tests and the three overlap cases (poppins circle, sourcesans3
+  circle, zillaslab diamond at 150%), so the coder never had to guess. Better
+  still, the coder ran those three regression tests against the old prototype
+  code: all 3 failed, and all 3 pass with the new code. That is proof the tests
+  catch the bug Ramsi saw. The **independent review** agent read the diff
+  against the design and approved it. It checked R2.5 to R2.8 point by point,
+  confirmed the playground, `tags.test.ts` and the golden references are
+  untouched, and judged the P5 checks independent of the implementation
+  (point containment, edge crossing, hole inside outer). It did not re-run the
+  tests, so the counts come from the coder. Having Kiro review Kiro's work
+  keeps paying off.
+- Spec question and choice: the design checks only vertices, but P5 found that
+  Abril Fatface triangle at 117% (A) and Zilla Slab triangle at 150% (A) had a
+  hole edge crossing the outer outline though every vertex was inside. R2.5
+  says holes stay inside the letter. Choice: also reject a candidate whose
+  edges cross the parent or another hole. This only adds a shrink step, and the
+  fallback to the original hole (R2.7) is unchanged. Two smaller choices:
+  `applyBase` takes a `StageContext` instead of the prototype's bare `cap`,
+  and strength and holeSize are ignored when envelope and hole are both
+  `none`, matching `isDefaultStyle`.
+- Surprised: vertex-only checks looked right in the design but the property
+  test over every font and shape found real crossings within minutes.
+- Next: task 4, the Stroke stage (group weights and the thinning limit).
 ## Day 2: Spec 3 task 2, Construction tags and contour operations
 - Done: `src/engine/style/tags.ts` (`Dir`, `TaggedSegment`, `geometricDir`,
   `dirOfSegment`, and a new `tagModel` that puts a construction tag on every
