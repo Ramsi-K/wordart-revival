@@ -20,7 +20,7 @@ where a requirement says so (R2.6, R3.9 check, R5).
   - Tests: defaults return the input object; P5 for every hole shape and size; named regression tests for the three B overlap cases.
   - _Requirements: R2_
 
-- [ ] 4. Stroke stage
+- [x] 4. Stroke stage
   - `src/engine/style/stroke.ts`: `applyStroke`, group weights, thinning limit with cache, `groupEdgeCounts`, `highlightEdges`.
   - Tests: defaults return the input; P4 (minimum stroke width); Creepster reports 2 horizontal edges; zero inside-out contours at -150 on every group in all six fonts with the default limit.
   - _Requirements: R3_
@@ -38,7 +38,7 @@ where a requirement says so (R2.6, R3.9 check, R5).
 
 - [ ] 7. Golden example test
   - `src/engine/style/golden.test.ts` as in the design (Hausdorff distance, 2 units).
-  - If a golden fails only because of the R2.6 hole fix, do not change the reference. Write both images to `scratch/golden-diff/` and stop with a clear message, so Ramsi can approve (R9.4).
+  - If a golden fails only because of the R2.6 hole fix or the R3.9 thinning-limit fix (task 4), do not change the reference. Write both images to `scratch/golden-diff/` and stop with a clear message, so Ramsi can approve (R9.4).
   - _Requirements: R9.3, R9.4, R6.4_
 
 - [ ] 8. Switch the playground to the engine

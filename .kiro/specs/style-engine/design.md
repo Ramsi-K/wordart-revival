@@ -147,6 +147,27 @@ amount to `-share × thickness`, where thickness is a ray cast from the point
 along the inward bisector normal to the nearest outline of the same letter.
 The default share is 0.2.
 
+> **Final method (task 4, decided with Ramsi).** The port showed that the
+> amount clamp above is not enough: miters, smooth-point averaging and curve
+> handles moved points further than the clamped amount, and the two sides of a
+> stroke measured different thicknesses. With all groups at -150, Poppins B kept
+> 2 of 69 units. Contours never flipped, but strokes nearly vanished. What
+> `stroke.ts` does now:
+> 1. **Thickness per point, per glyph:** the shortest of three rays into the
+>    ink (the bisector and both edges' inward normals). Then it is smoothed
+>    along the contour: a point's thickness may exceed a neighbour's by at most
+>    the distance between them. This stops a ray that escapes down a stem at a
+>    rounded corner. Then it is shared with the far side: the edge a point's
+>    ray lands on gets at most that ray's length at both of its end points, and
+>    the smoothing runs again. Both sides of a stroke then thin by a share of
+>    the same width.
+> 2. **Caps:** the amount clamp stays. In addition, the **final** inward move of
+>    every on-curve point (after miters and averaging, corners included) is
+>    capped at `share × thickness`. Each curve handle's inward move is capped
+>    at `share × min(thickness of its two end points)`.
+>
+> The cache is still per contour object, filled for the whole glyph at once.
+
 Thickness values are cached per contour object in a `WeakMap`. The cache is
 valid because stages never mutate inputs.
 
@@ -156,6 +177,21 @@ moved inward, the ray from its new position along the same inward direction
 must still hit the outline at a distance of at least `(1 - 2 × share) ×
 original thickness - 1 unit`. That means the stroke kept its minimum width
 and did not cross itself.
+
+> **As implemented (task 4).** The test measures in its own way, separate from
+> the engine:
+> - **Original width:** the smaller of two values. One is the shortest ray at
+>   any point of the contour plus the distance to that point. The other is
+>   the diameter of the largest circle touching the point inside the ink.
+> - **Remaining width:** the shortest of the three rays from the moved point
+>   to the far side. Edges of the same contour within half the ray width
+>   along the outline are skipped, because offsetting a rounded corner by more
+>   than its radius leaves a tiny local loop there.
+>
+> Across all six fonts, 10,249 inward-moving points were measured. 37 points,
+> all in Bungee and Creepster W/M/X crotches, keep 43-60% of the width. There,
+> an oblique ray turns the far side's perpendicular move into a longer
+> distance. The acceptance bound is therefore 40%, as agreed with Ramsi.
 
 ### Warp and Placement (`warp.ts`, `placement.ts`, R4)
 

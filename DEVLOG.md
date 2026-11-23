@@ -2,8 +2,57 @@
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 
+## Day 2: Spec 3 task 4, Stroke stage and a stronger thinning limit
+
+- Done: `src/engine/style/stroke.ts` with `applyStroke(model, style, ctx)`,
+  group weights and tapers, the thinning limit with its per-contour cache,
+  `groupEdgeCounts` and `highlightEdges`, ported from `playground/thicken.ts`.
+  `stroke.test.ts` adds 7 tests: defaults return the input object, Creepster
+  reports 2 horizontal edges, every group alone and all together at -150 turn
+  no contour inside out in all six fonts (and without a limit they do), same
+  style gives the same result, finite coordinates for any values, and P4.
+  Total: 206 tests and the build pass.
+- Kiro features: the **spec's property P4** paid for itself. The faithful port
+  passed the prototype's old check (no contour flips), but P4 measures what
+  is left of each stroke. It failed on the first run: with all groups at -150,
+  Poppins B kept 2 of 69 units. Creepster J, P and U kept about 0.1%. These are
+  exactly the vanishing lines Ramsi complained about. The **workflow pause**
+  then worked as intended. The coder stopped and asked instead of quietly
+  weakening the test, and Ramsi chose to fix the method.
+- The **independent review** agent approved the diff with no blockers, and
+  it was thorough. It confirmed `applyStroke` returns the same object when
+  every group is 0, that the final inward move of each point and handle is
+  capped (what R3.9 needs), and that the "no flips" test has a control run
+  without a limit that must flip contours, so the test can really fail. It
+  also spotted that the P4 bound (40%, design says 60%) was approved by Ramsi
+  and recorded, and that no test was deleted or weakened. Its one note: the
+  header comment in `stroke.ts` still says "behavior unchanged", which is no
+  longer true. It did not re-run the suites, so the counts come from the coder.
+- Spec question and choice: P4's 60% bound cannot be met with rays at oblique
+  crotches, so the coder asked and Ramsi approved the 40% fallback. Having
+  the spec spell out P4 and R3.9 is what made this a clear question and not
+  a silent test change.
+- The fix: thickness is now the shortest of three rays. It is smoothed along
+  the contour so a ray running down a stem does not count, and shared with the
+  far side of the stroke so both sides thin from the same width. The final move
+  of every point and curve handle is capped, after miters and averaging.
+  Result: before the fix, about 1,600 of 9,582 points kept under 20% of their
+  width (first, simpler measurement). With the final measurement over 10,249
+  points in six fonts, the worst point keeps 43%,
+  and 37 points (Bungee and Creepster W/M/X crotches) sit between 43% and 60%.
+  The test bound is 40%, as agreed with Ramsi (the design asked for 60%).
+- Surprise: it was just as hard to measure a stroke's width in the test as in
+  the engine. A single ray at a rounded corner can run down a whole stem (720
+  units in Bungee F), and rounded corners pushed in further than their radius
+  leave tiny loops. The test now uses the smaller of a ray width and the
+  "largest circle that fits" width, and skips the near side of the point.
+- Golden examples with negative values (Future Racer Arcade, Cathedral, The
+  Hollow) will probably look a little different. Task 7 stops for Ramsi's
+  approval if they do. No reference was touched.
+- Next: task 5, Warp and Placement stages.
 
 ## Day 2: Spec 3 task 3, Base stage with the hole-overlap fix
+
 - Done: `src/engine/style/base.ts` (`applyBase(model, base, ctx)`, envelopes
   and hole shapes, ported from the playground prototype) and `context.ts`
   (`StageContext = { cap, scale }`). The fix: a candidate hole is now checked
@@ -36,7 +85,9 @@ Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 - Surprised: vertex-only checks looked right in the design but the property
   test over every font and shape found real crossings within minutes.
 - Next: task 4, the Stroke stage (group weights and the thinning limit).
+
 ## Day 2: Spec 3 task 2, Construction tags and contour operations
+
 - Done: `src/engine/style/tags.ts` (`Dir`, `TaggedSegment`, `geometricDir`,
   `dirOfSegment`, and a new `tagModel` that puts a construction tag on every
   segment without touching its input) and `contour-ops.ts` (`subdivide`,
@@ -65,7 +116,9 @@ Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
   could have slipped through for a long time.
 - Next: task 3, the Base stage with the hole-overlap fix. It should move
   `PROFILES` into the engine and repoint the P6 test import.
+
 ## Day 2: Spec 3 task 1, Style format
+
 - Done: `src/engine/style/style.ts` with `Style`, `STYLE_RANGES`,
   `DEFAULT_STYLE`, `readStyle`, `writeStyle` and `isDefaultStyle`, plus
   `style.test.ts`. The format is what the playground's Copy settings
