@@ -1,0 +1,96 @@
+// Git Bash shell leak guard (Windows only).
+//
+// Why: every agent session (each workflow step) opens its own Git Bash shell
+// and keeps it after the step ends. Long workflows reached 32 shells (64
+// bash.exe, since each shell is a launcher plus the real bash), Git Bash's
+// limit, and every command then failed with "too many consoles in use".
+//
+// Two modes:
+// - default (used by the SessionStart hook): COUNT ONLY. Prints a warning into
+//   the agent's context when the count gets close to the limit. Never kills.
+//   Killing automatically is unsafe: under Git Bash, a busy shell can look
+//   idle (no child processes), so a hook could kill an agent mid-command.
+//   This was found the hard way on Day 2, see DEVLOG.
+// - --clean (run by hand when no agent or workflow is running):
+//   `npm run reap-shells` closes every Git Bash shell except this script's own.
+import { execFileSync } from 'node:child_process';
+import { appendFileSync, mkdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+if (process.platform !== 'win32') process.exit(0);
+
+const CLEAN = process.argv.includes('--clean');
+const LIMIT = 32;
+const WARN_AT = 24;
+
+const logFile = join(
+  dirname(fileURLToPath(import.meta.url)),
+  '..',
+  'scratch',
+  'reap-shells.log',
+);
+const log = (line) => {
+  try {
+    mkdirSync(dirname(logFile), { recursive: true });
+    appendFileSync(logFile, `${new Date().toISOString()} ${line}\n`);
+  } catch {
+    // best effort
+  }
+};
+
+let procs;
+try {
+  const ps =
+    'Get-CimInstance Win32_Process -Filter "Name=\'bash.exe\'" | ForEach-Object { ' +
+    '[pscustomobject]@{ Id = $_.ProcessId; Parent = $_.ParentProcessId; Path = $_.ExecutablePath } } | ConvertTo-Json -Compress';
+  const out = execFileSync(
+    'powershell.exe',
+    ['-NoProfile', '-NonInteractive', '-Command', ps],
+    {
+      encoding: 'utf8',
+      timeout: 30000,
+      windowsHide: true,
+    },
+  ).trim();
+  procs = out ? [].concat(JSON.parse(out)) : [];
+} catch (err) {
+  log(`could not list processes: ${err.message}`);
+  process.exit(0); // never block a session start
+}
+
+const gitBash = procs.filter((p) => /\\Git\\/i.test(p.Path ?? ''));
+const shells = gitBash.filter((p) => /\\usr\\bin\\/i.test(p.Path ?? '')).length;
+
+if (!CLEAN) {
+  log(`count shells=${shells}`);
+  if (shells >= WARN_AT) {
+    console.log(
+      `WARNING: ${shells} of ${LIMIT} Git Bash shells are open (leaked by finished agent sessions). ` +
+        'At 32 every shell command fails. Finish your current step, then stop and ask the user to run ' +
+        '`npm run reap-shells` (or the PowerShell cleanup in tools/reap-shells.mjs) before continuing.',
+    );
+  }
+  process.exit(0);
+}
+
+// --clean: close every Git Bash process except our own ancestors.
+const protectedIds = new Set();
+const parentOf = new Map(procs.map((p) => [p.Id, p.Parent]));
+for (let id = process.ppid, n = 0; id && n < 50; id = parentOf.get(id), n++)
+  protectedIds.add(id);
+
+let closed = 0;
+for (const p of gitBash) {
+  if (protectedIds.has(p.Id)) continue;
+  try {
+    process.kill(p.Id);
+    closed++;
+  } catch {
+    // already gone
+  }
+}
+log(`clean shells_before=${shells} closed_processes=${closed}`);
+console.log(
+  `Closed ${closed} Git Bash processes (${shells} shells were open). Your own shell was kept.`,
+);

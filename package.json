@@ -11,7 +11,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "export:starters": "vitest run --config tools/vitest.export.config.ts tools/export-starters.ts",
-    "golden": "vitest run --config tools/vitest.export.config.ts tools/make-golden.ts"
+    "golden": "vitest run --config tools/vitest.export.config.ts tools/make-golden.ts",
+    "reap-shells": "node tools/reap-shells.mjs --clean"
   },
   "dependencies": {
     "opentype.js": "^2.0.0",
