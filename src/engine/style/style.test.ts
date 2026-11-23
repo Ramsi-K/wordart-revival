@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import {
-  DEFAULT_STYLE, ENVELOPE_IDS, GROUP_IDS, HOLE_IDS, STYLE_RANGES, isDefaultStyle, readStyle, writeStyle,
+  DEFAULT_STYLE, ENVELOPE_IDS, FLIP_IDS, GROUP_IDS, HOLE_IDS, STYLE_RANGES, areEffectsOff, isDefaultStyle, readStyle, writeStyle,
   type Style,
 } from './style';
 
@@ -17,6 +17,20 @@ function ok(json: unknown) {
 
 const arbIn = (r: { min: number; max: number }) => fc.double({ min: r.min, max: r.max, noNaN: true }).map((n) => n + 0);
 
+const E = STYLE_RANGES.effects;
+const arbSeed = fc.integer({ min: 0, max: 2 ** 31 - 1 });
+const arbEffects: fc.Arbitrary<Style['effects']> = fc
+  .record({
+    melt: fc.record({ amount: arbIn(E.melt.amount), seed: arbSeed }),
+    twist: fc.record({ angle: arbIn(E.twist.angle) }),
+    rough: fc.record({ amount: arbIn(E.rough.amount), seed: arbSeed }),
+    pixel: fc.record({ grid: fc.oneof(fc.constant(0), arbIn(E.pixel.grid)) }),
+    flip: fc.constantFrom(...FLIP_IDS),
+    corners: fc.record({ radius: arbIn(E.corners.radius) }),
+    outline: fc.record({ on: fc.boolean(), wall: arbIn(E.outline.wall) }),
+    inline: fc.record({ on: fc.boolean(), width: arbIn(E.inline.width), inset: arbIn(E.inline.inset) }),
+  })
+  .map((e) => (e.outline.on && e.inline.on ? { ...e, inline: { ...e.inline, on: false } } : e));
 const arbStyle: fc.Arbitrary<Style> = fc.record({
   version: fc.constant(1 as const),
   base: fc.record({
@@ -30,6 +44,7 @@ const arbStyle: fc.Arbitrary<Style> = fc.record({
     (Object.keys(STYLE_RANGES.shape) as (keyof Style['shape'])[]).map((k) => [k, arbIn(STYLE_RANGES.shape[k])]),
   ) as Record<keyof Style['shape'], fc.Arbitrary<number>>),
   thinLimit: fc.oneof(fc.constant(null), arbIn(STYLE_RANGES.thinLimit)),
+  effects: arbEffects,
 });
 
 describe('golden styles', () => {
@@ -40,7 +55,8 @@ describe('golden styles', () => {
       const file = JSON.parse(readFileSync(join(GOLDEN_DIR, name, 'style.json'), 'utf8')) as { style: unknown };
       const r = ok(file.style);
       expect(r.warnings).toEqual([]);
-      expect(r.style).toEqual({ ...(file.style as object), starter: undefined });
+      expect(r.style).toEqual({ ...(file.style as object), starter: undefined, effects: DEFAULT_STYLE.effects });
+      expect(areEffectsOff(r.style.effects)).toBe(true);
       expect(ok(JSON.parse(writeStyle(r.style))).style).toEqual(r.style);
     });
   }
@@ -143,5 +159,59 @@ describe('P8 style JSON', () => {
       fc.record({ version: fc.anything(), base: fc.anything(), thickness: fc.anything(), shape: fc.anything(), thinLimit: fc.anything() }),
       (v) => { expect(() => readStyle(v)).not.toThrow(); },
     ));
+  });
+});
+
+describe('effects section (spec 4, rules 1 and 2)', () => {
+  it('reads a style with no effects section silently, with every effect off', () => {
+    const { effects: _drop, ...old } = DEFAULT_STYLE;
+    const r = ok(old);
+    expect(r.warnings).toEqual([]);
+    expect(r.style.effects).toEqual(DEFAULT_STYLE.effects);
+    expect(areEffectsOff(r.style.effects)).toBe(true);
+  });
+  it('fills missing effect fields and clamps out-of-range ones', () => {
+    const r = ok({ ...DEFAULT_STYLE, effects: { melt: { amount: 999 }, twist: { angle: -500 }, flip: 'sideways', pixel: { grid: 4 } } });
+    expect(r.style.effects.melt).toEqual({ amount: 300, seed: 0 });
+    expect(r.style.effects.twist.angle).toBe(-90);
+    expect(r.style.effects.flip).toBe('none');
+    expect(r.style.effects.pixel.grid).toBe(0);
+    expect(r.style.effects.outline).toEqual(DEFAULT_STYLE.effects.outline);
+  });
+  it('reads pixel grids from 10 up, clamps above 120, and whole-number seeds', () => {
+    const r = ok({ ...DEFAULT_STYLE, effects: { pixel: { grid: 500 }, melt: { amount: 10, seed: 7.6 }, rough: { amount: 1, seed: 2 ** 40 } } });
+    expect(r.style.effects.pixel.grid).toBe(120);
+    expect(r.style.effects.melt.seed).toBe(8);
+    expect(r.style.effects.rough.seed).toBe(2 ** 31 - 1);
+    expect(ok({ ...DEFAULT_STYLE, effects: { pixel: { grid: 10 } } }).style.effects.pixel.grid).toBe(10);
+  });
+  it('turns Inline off, with a warning, when Outline and Inline are both on', () => {
+    const r = ok({ ...DEFAULT_STYLE, effects: { outline: { on: true, wall: 50 }, inline: { on: true, width: 12, inset: 30 } } });
+    expect(r.style.effects.outline.on).toBe(true);
+    expect(r.style.effects.inline.on).toBe(false);
+    expect(r.style.effects.inline.width).toBe(12);
+    expect(r.warnings.some((w) => w.includes('Inline'))).toBe(true);
+  });
+  it('uses the default for non-boolean toggles', () => {
+    const r = ok({ ...DEFAULT_STYLE, effects: { outline: { on: 'yes' } } });
+    expect(r.style.effects.outline.on).toBe(false);
+  });
+  it('has every default from STYLE_RANGES and counts an effect as off only at its default', () => {
+    expect(DEFAULT_STYLE.effects.outline.wall).toBe(E.outline.wall.default);
+    expect(DEFAULT_STYLE.effects.inline.inset).toBe(E.inline.inset.default);
+    expect(isDefaultStyle(DEFAULT_STYLE)).toBe(true);
+    const withFx = (effects: Style['effects']) => isDefaultStyle({ ...DEFAULT_STYLE, effects });
+    const e = DEFAULT_STYLE.effects;
+    expect(withFx({ ...e, melt: { amount: 1, seed: 0 } })).toBe(false);
+    expect(withFx({ ...e, flip: 'mirror' })).toBe(false);
+    expect(withFx({ ...e, outline: { on: true, wall: 40 } })).toBe(false);
+    expect(withFx({ ...e, melt: { amount: 0, seed: 99 } })).toBe(true); // the seed only matters once melt is on
+  });
+  it('round-trips any in-range effects through JSON', () => {
+    fc.assert(fc.property(arbEffects, (effects) => {
+      const r = ok(JSON.parse(writeStyle({ ...DEFAULT_STYLE, effects })));
+      expect(r.style.effects).toEqual(effects);
+      expect(r.warnings).toEqual([]);
+    }));
   });
 });

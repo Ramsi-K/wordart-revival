@@ -1,6 +1,41 @@
 # DevLog
-
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+
+
+## Day 2: Spec 4 task 1, the effects format and the Finish stage
+- Built the foundation every effect will stand on: an `effects` section in the
+  style format (Melt, Twist, Flip, Rough, Pixel, Corners, Outline, Inline), a
+  new empty **Finish** stage, and empty effect hooks in Stroke and Warp. The
+  pipeline order is now Base, Stroke, Warp, Finish, Placement. Nothing visible
+  changes yet, on purpose: the default style still leaves every outline alone.
+- **Spec-driven development paid off again.** Because the requirements, design
+  and task list already existed, the task was one clear instruction with a test
+  list. Result: 256 tests in 17 files pass and `npm run build` is clean, and the
+  four golden examples Ramsi approved did not change by a single byte.
+- **The reviewer agent earned its keep.** It checked that old styles, including
+  all four golden `style.json` files, load with no warnings and every effect
+  off. It confirmed the one existing test assertion I had to touch (the golden
+  round trip now expects the default `effects` that `readStyle` always adds)
+  was adapted, not weakened. It also flagged two small things: a pixel grid
+  of 1 to 9 is silently read as 0, and `rng` and `inkBounds` have no direct
+  tests yet. Neither blocks, and the second is already covered by the tasks
+  that use them (Melt, Rough).
+- **Steering did real work.** The "winding after Outline and Inline" rule now
+  lives in `font-engine.md`: ink on the right of every contour, no
+  `normalizeWinding` after Stroke. That is the trap Kiro caught in the design
+  yesterday, now written where every later task will read it.
+- **Spec questions and choices**, all recorded in design.md: a missing
+  `effects` section fills defaults without a warning (the golden files have
+  none, and spec 3 demands zero warnings for them); an effect counts as "off"
+  at its main value (amount 0, grid 0, flip none) and ignores seeds while off;
+  Inline defaults to width 10 and inset 20; the Stroke and Warp hooks are
+  separate functions because `applyStroke` and `applyWarp` return early at
+  their own defaults.
+- **What went wrong:** a stray heredoc line launched a bare `python` in the
+  shell, which hung for 120 seconds until the timeout. No other processes were
+  killed. Shell hygiene is still a rough edge when many tasks run in a row.
+- Next: task 2, Melt, the Halloween demo moment.
+
 
 ## Day 2: Spec 4, the effects pack, specced
 

@@ -5,7 +5,7 @@ examples unchanged, and the playground working. Each effect task adds its
 playground control. Requirements refer to `requirements.md`, properties and
 methods to `design.md`.
 
-- [ ] 1. Effects format and Finish stage
+- [x] 1. Effects format and Finish stage
   - Add the `effects` section to `Style`, `STYLE_RANGES`, `DEFAULT_STYLE`, `readStyle`, `isDefaultStyle` (outline/inline mutual exclusion in `readStyle`).
   - Add `effects-util.ts` (`rng`, `inkBounds`, shared `smoothstep`), an empty `applyFinish` stage in `pipeline.ts`, and empty hooks in Stroke and Warp for the new effects.
   - Add the "Winding after Outline and Inline" rule to `.kiro/steering/font-engine.md`.

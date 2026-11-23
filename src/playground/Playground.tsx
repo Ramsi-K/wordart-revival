@@ -167,6 +167,7 @@ export function Playground() {
       thickness: style.thickness,
       shape: style.shape,
       thinLimit: style.thinLimit,
+      effects: style.effects,
     });
     setCopied(json);
     navigator.clipboard.writeText(json).then(
@@ -308,6 +309,10 @@ export function Playground() {
           </div>
         ))}
 
+        <h2 style={{ fontSize: 14, margin: '20px 0 10px', color: C.accent }}>Effects</h2>
+        <div style={{ fontSize: 11, color: C.dim, marginBottom: 8 }}>
+          Effects are added here one by one. All are off by default.
+        </div>
         <h2 style={{ fontSize: 14, margin: '20px 0 4px', color: C.accent }}>Tuning (temporary)</h2>
         <div style={{ fontSize: 11, color: C.dim, marginBottom: 8 }}>
           How far thinning may cut into a stroke, as a share of its thickness at each point.

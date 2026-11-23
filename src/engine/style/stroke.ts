@@ -9,7 +9,8 @@ import {
   add, cross, dirOf, dot, fromEdges, len, mul, norm, sub, tangentEnd, tangentStart, toEdges,
   type Edge,
 } from './contour-ops';
-import { GROUP_IDS, STYLE_RANGES, type GroupId, type Style } from './style';
+import { smoothstep } from './effects-util';
+import { GROUP_IDS, STYLE_RANGES, type Effects, type GroupId, type Style } from './style';
 import type { Dir } from './tags';
 
 export type GroupValues = Style['thickness'];
@@ -29,10 +30,7 @@ function intersect(p: Point, d: Point, q: Point, e: Point): Point | null {
 }
 
 // ---------- weights ----------
-const smooth = (t: number): number => {
-  const u = Math.min(1, Math.max(0, t));
-  return u * u * (3 - 2 * u);
-};
+const smooth = smoothstep;
 const clampValue = (v: number): number => Math.max(MIN_VALUE, Math.min(MAX_VALUE, v));
 
 /** How strongly group `g` affects point `p` of an edge, from 0 to 1. */
@@ -319,3 +317,8 @@ export function highlightEdges(g: GlyphModel, group: GroupId, cap: number): { d:
   return out;
 }
 
+
+/** Hook for Stroke stage effects (corner rounding, outline, inline). Empty until those tasks. */
+export function applyStrokeEffects(model: FontModel, _effects: Effects, _ctx: StageContext): FontModel {
+  return model;
+}

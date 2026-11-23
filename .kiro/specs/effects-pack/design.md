@@ -284,3 +284,10 @@ using the effects.
 | Periodic value noise for Rough                 | Per-point random jitter        | Smooth along the outline and seam-free                                         |
 | Melt as a displacement field                   | Adding new drip contours       | Drips stay connected and inherit the letter's outline                          |
 | Pixel re-tags edges from geometry              | Keep original tags             | A pixel step has no meaningful original direction                              |
+
+## Open questions and choices
+Smallest reasonable choices made while implementing, recorded as asked.
+- **Task 1, missing `effects` section:** `readStyle` fills it with defaults and adds no warning, because the golden `style.json` files have none and spec 3's test requires zero warnings for them. A present `effects` section with missing fields fills each field silently too; wrong types and out-of-range values warn.
+- **Task 1, what "default" means for `isDefaultStyle`:** an effect counts as off when its main value is at default (amount 0, angle 0, grid 0, radius 0, flip `none`, toggle off). Seeds, wall, width and inset are ignored while their effect is off, like `waveLength` in spec 3.
+- **Task 1, defaults for ranges the design left open:** `inline.width` default 10, `inline.inset` default 20, `melt.seed` and `rough.seed` default 0.
+- **Task 1, hooks:** `applyStrokeEffects` (stroke.ts) and `applyWarpEffects` (warp.ts) are separate functions called from `pipeline.ts`, not code inside `applyStroke` and `applyWarp`, because those two return early when their own controls are at default.

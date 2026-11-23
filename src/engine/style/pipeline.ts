@@ -1,13 +1,14 @@
-// The style pipeline (spec 3, R1): Base, Stroke, Warp, Placement, then metrics.
+// The style pipeline (spec 3, R1): Base, Stroke, Warp, Finish, Placement, then metrics.
 import type { FontModel } from '../types';
 import { applyBase } from './base';
 import type { StageContext } from './context';
 import { capHeight, fitMetrics } from './metrics';
 import { applyPlacement } from './placement';
-import { applyStroke } from './stroke';
+import { applyFinish } from './finish';
+import { applyStroke, applyStrokeEffects } from './stroke';
 import { isDefaultStyle, type Style } from './style';
 import { tagModel } from './tags';
-import { applyWarp } from './warp';
+import { applyWarp, applyWarpEffects } from './warp';
 
 /**
  * Apply a style to a starter font. Always starts from the starter (R1.4).
@@ -21,7 +22,9 @@ export function applyStyle(starter: FontModel, style: Style): FontModel {
   // As in the prototype, Bottom and Top tapers measure cap height on the Base
   // output (an Arch envelope makes H taller). Golden Cathedral depends on it.
   const stroked = applyStroke(based, style, { ...ctx, cap: capHeight(based) });
-  const warped = applyWarp(stroked, style.shape, ctx);
-  const placed = applyPlacement(warped, style.shape, ctx);
+  const strokeFx = applyStrokeEffects(stroked, style.effects, ctx);
+  const warped = applyWarpEffects(applyWarp(strokeFx, style.shape, ctx), style.effects, ctx);
+  const finished = applyFinish(warped, style.effects, ctx);
+  const placed = applyPlacement(finished, style.shape, ctx);
   return fitMetrics(placed, starter.metrics);
 }

@@ -3,6 +3,7 @@ export { applyStyle } from './pipeline';
 export { capHeight, fitMetrics } from './metrics';
 export { applyBase } from './base';
 export { applyStroke, groupEdgeCounts, highlightEdges } from './stroke';
+export { applyFinish } from './finish';
 export { applyWarp } from './warp';
 export { applyPlacement } from './placement';
 export { tagModel } from './tags';
@@ -12,4 +13,5 @@ export {
   DEFAULT_STYLE, ENVELOPE_IDS, GROUP_IDS, HOLE_IDS, STYLE_RANGES,
   isDefaultStyle, readStyle, writeStyle,
 } from './style';
-export type { EnvelopeId, GroupId, HoleId, Range, Style, StyleResult } from './style';
+export { FLIP_IDS, areEffectsOff } from './style';
+export type { Effects, EnvelopeId, FlipId, GroupId, HoleId, Range, Style, StyleResult } from './style';

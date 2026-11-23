@@ -36,6 +36,7 @@ const arbStyle: fc.Arbitrary<Style> = fc.record({
     (Object.keys(STYLE_RANGES.shape) as (keyof Style['shape'])[]).map((k) => [k, arbIn(STYLE_RANGES.shape[k])]),
   ) as Record<keyof Style['shape'], fc.Arbitrary<number>>),
   thinLimit: fc.oneof(fc.constant(null), arbIn(STYLE_RANGES.thinLimit)),
+  effects: fc.constant(DEFAULT_STYLE.effects), // the effect tasks widen this as each effect lands
 });
 
 const ids = STARTER_FONTS.map((f) => f.id);

@@ -36,6 +36,15 @@
 - Golden examples in `.kiro/specs/style-engine/golden/` are Ramsi's approved
   looks. Never update a reference without her approval.
 
+## Winding after Outline and Inline (spec 4, `.kiro/specs/effects-pack/`)
+
+- Outline and Inline add reversed offset contours on purpose, so after the Stroke
+  stage the nesting-depth rule no longer holds. The rule that still holds: **the
+  ink is on the right of every contour** (Y up).
+- After the Stroke stage nothing may call `normalizeWinding` and nothing may
+  classify holes by nesting depth. Use the contour's own signed area (positive =
+  a hole or an inner band edge). Flip reverses every contour instead.
+
 ## Export checks
 
 - Every export must re-parse with `opentype.js` and contain A-Z.
