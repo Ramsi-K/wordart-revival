@@ -2,6 +2,31 @@
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 
+## Day 2: Spec 4, the effects pack, specced
+
+- `.kiro/specs/effects-pack/`: requirements (9), design, and 11 tasks for
+  Melt, Twist, Flip, Rough, Pixel, Corner rounding, Outline, Inline, and a
+  new idea from Ramsi: **Surprise me**, a button that invents a whole new font
+  from a seed (2 to 4 effects at sensible strengths, repeatable, and a test
+  over 200 seeds that every letter stays visible and distinct).
+- Ramsi's decisions: drips hang from the bottoms of stems and bowls like real
+  paint; outline follows the thickened letter; Melt is built first because it
+  is the Halloween demo moment; six starter fonts are enough for now. She
+  also asked for the "reroll" button from the original idea list, so Melt and
+  Rough each get a Reroll button instead of a seed number.
+- **A trap caught in the design, before any code:** Outline and Inline hollow
+  letters by adding reversed copies of the outline inside them, which the
+  nonzero fill rule turns into a cut-out. Flip, as first designed, would then
+  have called spec 1's `normalizeWinding`, which decides direction by nesting
+  depth, and that would have quietly filled every hollow letter back in. Flip
+  now reverses every contour instead, and the design states the rule later
+  effects rely on: the ink is always on the right of every contour.
+- No new dependency: outline and inline reuse the tested thickness offset,
+  and the fill rule does the "subtraction".
+
+**Kiro features used:** spec-driven development (requirements, design, tasks),
+steering (`font-engine.md` gets the new winding rule in task 1).
+
 ## Day 2: Spec 3 complete. Ramsi installed her fonts
 
 **Task 9, dev-time validation**
