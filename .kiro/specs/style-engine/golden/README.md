@@ -30,3 +30,5 @@ Rules:
   (`scratch/golden-diff/`) and chose the new look for all three. Cosmic Candy has
   no negative groups, matched unchanged, and keeps its prototype reference.
   To rebuild only some folders: `GOLDEN_ONLY=name1,name2 npm run golden`.
+
+- 2026-11-23, task 9: Cosmic Candy reference.otf regenerated with the new engine. Outlines are identical (golden test passes, rendered image byte-identical), but the old prototype file had a Windows ascent (usWinAscent) of 699 under ink reaching 944, which could clip in Windows apps. The new file has 944. Covered by Ramsi's approval of the new engine's output for all fonts.
