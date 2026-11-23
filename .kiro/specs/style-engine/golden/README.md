@@ -19,5 +19,6 @@ Rules:
 - Expected one-time differences when the engine is rebuilt: B's holes no longer
   overlap (R2.6). Construction tags (R3.2) were already fixed in the prototype
   before these references were made.
-- Ramsi checked Future Racer Arcade, Cathedral, The Hollow and Cosmic Candy
-  against her playground screenshots on 2026-11-23.
+- Ramsi confirmed Future Racer Arcade matches the playground. For Cathedral,
+  The Hollow and Cosmic Candy, Kiro compared the reference with her screenshots
+  and they matched; she has not explicitly confirmed those three yet.

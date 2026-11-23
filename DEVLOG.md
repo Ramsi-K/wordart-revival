@@ -2,6 +2,23 @@
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 
+## Day 2: Spec 3 design and tasks
+
+- `design.md`: one entry point, `applyStyle(starter, style)`, built from four
+  pure stages in `src/engine/style/`. The style format is exactly what the
+  playground's Copy settings produces, so Ramsi's golden examples load with no
+  conversion. Golden examples are compared by Hausdorff distance (2 font units)
+  after both sides go through the same loader, which tolerates different point
+  counts and CFF rounding.
+- P4 was strengthened in the design: instead of counting whole contours that
+  flipped (the earlier measurement), it checks every thinned point still has
+  at least its minimum stroke width.
+- `tasks.md`: 9 tasks. Tasks 1-8 port the prototype faithfully, with the two
+  review fixes (holes never overlap, groups follow the original letter) and
+  the new no-clipping rule. Task 9 is manual validation with Ramsi.
+- A rule in the tasks: if a golden example changes only because of the hole
+  fix, the workflow must stop and ask Ramsi rather than update the reference.
+
 ## Day 2: Ramsi's first four fonts, saved as golden examples
 
 Ramsi designed four styles in the playground and named them. Each is now a
@@ -16,8 +33,9 @@ that font file (not from the playground's on-screen preview).
 | **The Hollow**          | Creepster  | Diamond envelope, star holes, wavy and arched, packed tight |
 | **Cosmic Candy**        | Zilla Slab | Circle envelope, heart holes, wobbly, bouncing letters      |
 
-Ramsi compared each reference image with her playground screenshot and
-confirmed Future Racer Arcade, and the others matched on every visible detail.
+Ramsi confirmed Future Racer Arcade matches what she saw. For the other three,
+Kiro compared each reference with Ramsi's playground screenshot and they
+matched; she has not explicitly confirmed those yet.
 Two new tools make this repeatable: `npm run golden` builds the reference
 fonts and `tools/render-golden.py` renders the images.
 
