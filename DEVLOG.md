@@ -1,5 +1,33 @@
 # DevLog
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 2: Spec 4 task 2, Melt
+- Added the first visible effect: **Melt**. The bottoms of the letters ooze
+  downwards like melting wax. For each letter it finds the lowest parts, picks
+  1 to 3 drips with a seed, and pulls points straight down by a smooth bump that
+  fades to zero at half the cap height. The playground has a Melt slider and a
+  "Reroll melt" button. Ramsi picked this one as the Kiroween demo moment.
+- **The spec made this a small, checkable job.** The design already named the
+  steps and the properties to test. Result: 30 new tests in `melt.test.ts`
+  pass, `npm test` passes (18 files, 286 tests, golden test unchanged) and
+  `npm run build` is clean. The four golden examples Ramsi approved are
+  untouched. The existing pipeline property tests now generate melt too, so the
+  "same style twice gives the same result" and "export has A-Z and finite
+  coordinates" checks cover it for free.
+- **The reviewer agent caught a test that over-promised.** The test titled
+  "drips stay connected... at most 100% of the amount" only checked contour
+  count and advance width, not the length bound its title claimed. It also
+  spotted that the playground still shows the "effects are added here one by
+  one" hint, and noted that holes and overlapping drips are reasoned about but
+  not tested. Verdict: approved, none of it blocking.
+- **What failed:** the first test run failed on a point-count mismatch. The
+  cause was `warpContour` dropping the closing line, not Melt. We fixed the
+  test comparison, not the code.
+- **Spec questions and choices**, recorded in design.md: if nothing sits below
+  0.15 cap (for example after another effect lifts the letter), Melt falls back
+  to the minima near the letter's own lowest point, so every letter still gets
+  a drip. Only clockwise outer contours are searched for feet.
+- Next: task 3, Twist.
+
 
 
 ## Day 2: Spec 4 task 1, the effects format and the Finish stage

@@ -13,7 +13,7 @@ methods to `design.md`.
   - Tests: golden `style.json` files load with every effect off; style round-trip with effects; `readStyle` turns off Inline when both are on; golden test unchanged.
   - _Requirements: rules 1, 2, 4_
 
-- [ ] 2. Melt
+- [x] 2. Melt
   - `melt.ts` as in the design (feet, seeded drips, displacement field). Playground: amount slider + Reroll.
   - Tests: P1, P4, P5; every letter of every font gets 1 to 3 drips at amount 200; drips stay connected (contour count unchanged); P2 subset with melt.
   - _Requirements: R1_

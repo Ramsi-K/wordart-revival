@@ -152,6 +152,7 @@ export function Playground() {
   const setBase = (b: Style['base']) => setStyle({ ...style, base: b });
   const setValues = (t: Style['thickness']) => setStyle({ ...style, thickness: t });
   const setShape = (sh: Style['shape']) => setStyle({ ...style, shape: sh });
+  const setEffects = (e: Style['effects']) => setStyle({ ...style, effects: e });
   const setThinLimit = (n: number) => setStyle({ ...style, thinLimit: n });
   const setNoThinLimit = (off: boolean) =>
     setStyle({ ...style, thinLimit: off ? null : STYLE_RANGES.thinLimit.default });
@@ -313,6 +314,13 @@ export function Playground() {
         <div style={{ fontSize: 11, color: C.dim, marginBottom: 8 }}>
           Effects are added here one by one. All are off by default.
         </div>
+        <Slider label="Melt" unit="" min={STYLE_RANGES.effects.melt.amount.min} max={STYLE_RANGES.effects.melt.amount.max} step={1}
+          value={style.effects.melt.amount} neutral={0}
+          onChange={(amount) => setEffects({ ...style.effects, melt: { ...style.effects.melt, amount } })} />
+        <button disabled={style.effects.melt.amount === 0} style={{ padding: '4px 10px', marginBottom: 12 }}
+          onClick={() => setEffects({ ...style.effects, melt: { ...style.effects.melt, seed: Math.floor(Math.random() * 2 ** 31) } })}>
+          Reroll melt
+        </button>
         <h2 style={{ fontSize: 14, margin: '20px 0 4px', color: C.accent }}>Tuning (temporary)</h2>
         <div style={{ fontSize: 11, color: C.dim, marginBottom: 8 }}>
           How far thinning may cut into a stroke, as a share of its thickness at each point.
