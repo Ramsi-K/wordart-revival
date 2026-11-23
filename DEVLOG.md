@@ -2,6 +2,85 @@
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 
+## Day 2: Off-spec detour, a live playground (and why it was worth it)
+
+**This work was done outside the spec process, on purpose.** No requirements,
+design or tasks came first. It is recorded here so the process stays honest.
+
+**Why we left the spec**
+
+After the spec 2 risk check, I reported the findings as text and numbers
+("1641 letter-settings with new problems", "midpoint rule", "miter limit").
+Ramsi's feedback was direct: the words were doing nothing for him, he could
+not tell what the tool was actually doing, and he asked for something on
+localhost he could see and play with. He also pushed back on three of my
+conclusions, and he was right on all three:
+
+- **Closing holes is a user choice, not a bug.** I had counted overlapping
+  ink (an R's leg growing into its stem, A's feet merging) as "broken". Fonts
+  fill outlines with the nonzero rule, so overlaps render as solid ink. The
+  only real glitch is a stroke so thin that it turns inside out.
+- **WordArt let you distort letters into nonsense, and that was the fun.**
+  The -40 to +80 range was far too timid for "make a new font". The playground
+  uses -150 to +200.
+- **Thickness should transition, not jump.** My prototype moved whole edges,
+  which made hard steps. Ramsi asked for a thin-to-thick transition managed at
+  the vertices. The playground moves every point by its own amount, so
+  "Bottom" fades from full at the baseline to nothing at 60% of cap height.
+
+**What was built**
+
+- `src/playground/` (prototype, clearly labeled, not the spec 2 implementation):
+  - `thicken.ts`: the 7 group sliders with per-point amounts, smooth points
+    moving along a shared normal, mitered corners with a limit, and a
+    variable-width curve offset.
+  - `shape.ts`: whole-letter effects Ramsi asked for after seeing it run:
+    stretch width and height, gap between letters, angled (slant), wavy,
+    curved (arch or sag) and bounce. Wave and curve cut edges into short pieces
+    first, so straight stems bend too.
+  - `Playground.tsx`: live A-Z grid, hover a group name to highlight its edges,
+    original outline overlay, a typing box that uses the **real exported .otf**
+    (rebuilt on every change and loaded with `FontFace`), and Download .otf.
+- `App.tsx` now shows the playground.
+- `thicken.test.ts`: 5 tests, including two `fast-check` properties that push
+  random combinations of all 15 sliders through the real exporter on all six
+  fonts (60 and 40 runs). Every result re-parses with A-Z and whole-number
+  advance widths. `npm test`: 100 tests pass. `npm run build` passes.
+
+**How Ramsi reacted**
+
+"omg so cooooooool". That is the first time the project felt like WordArt.
+It also settled questions the risk check could not: he chose the taper over
+the step just by seeing it.
+
+**What this means for the specs**
+
+- The playground is a prototype. Spec 2's requirements are still drafts and
+  must be updated to match what Ramsi approved here: per-point taper for zone
+  groups, the wider range, overlaps allowed and merged visually, and a per-edge
+  thinning limit so strokes stop vanishing (still visible in the playground on
+  thin fonts like Abril).
+- The shape effects (stretch, gap, slant, wave, curve, bounce) have no spec
+  yet. They need one before they become real features.
+- Open question for a future spec: a font that makes whole words wavy by
+  itself, using several shifted versions of each letter and OpenType
+  contextual rules. Not yet checked whether `opentype.js` can write those rules.
+
+**Kiro features used**
+
+- Hooks: `test-engine-on-save` does not watch `src/playground/`, so it did not
+  run here. Tests were run by hand.
+- Property-based testing: the playground got property tests even though it is
+  a prototype, because every slider combination has to produce a valid font.
+- Steering: `design.md` (dark theme, preview as the hero, always-visible
+  download button) shaped the playground layout without being asked.
+
+**Lesson**
+
+For a visual tool, a working page beats a written report. The spec process
+was right to measure first, but the right place to show the measurements was a
+screen, not a table. Next time the risk check should end with something to look at.
+
 ## Day 2: Spec 2 risk check, and FontForge MCP saved us from a bad design
 
 Spec 2 (edge groups) got its requirements, and then the kind of check that

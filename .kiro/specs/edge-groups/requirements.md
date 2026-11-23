@@ -1,8 +1,13 @@
 # Spec 2: Edge groups and group thickness
 
 Status: requirements draft, **not locked**. Risk check done (`research.md`).
-It found that the zone rule, the thinning range and the join rule need to
-change. Those changes wait for Ramsi's review of the research.
+
+**Out of date in places.** After the risk check, an off-spec prototype in
+`src/playground/` was built so Ramsi could see the behavior (see DEVLOG, "Off-spec
+detour"). Ramsi approved from it: a per-point taper for the Bottom and Top
+groups instead of a hard zone step, a range of -150 to +200, and overlaps as
+a user choice. These are not yet written into the requirements below. Update
+this file before the design.
 
 ## Purpose
 
