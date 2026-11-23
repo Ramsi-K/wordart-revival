@@ -1,0 +1,6 @@
+{
+  "name": "The Hollow",
+  "approvedBy": "Ramsi",
+  "approvedOn": "2026-11-23",
+  "style": {"version":1,"starter":"creepster","base":{"envelope":"diamond","strength":50,"hole":"star","holeSize":117},"thickness":{"horizontal":-7,"vertical":0,"diagonal":0,"curves":-55,"bottom":46,"top":0,"inner":-19},"shape":{"width":132,"height":86,"slant":0,"wave":35,"waveLength":1.1,"curve":250,"bounce":0,"gap":-111},"thinLimit":20}
+}

@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "export:starters": "vitest run --config tools/vitest.export.config.ts"
+    "export:starters": "vitest run --config tools/vitest.export.config.ts tools/export-starters.ts",
+    "golden": "vitest run --config tools/vitest.export.config.ts tools/make-golden.ts"
   },
   "dependencies": {
     "opentype.js": "^2.0.0",

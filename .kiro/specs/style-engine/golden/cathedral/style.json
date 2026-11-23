@@ -1,0 +1,6 @@
+{
+  "name": "Cathedral",
+  "approvedBy": "Ramsi",
+  "approvedOn": "2026-11-23",
+  "style": {"version":1,"starter":"bungee","base":{"envelope":"arch","strength":100,"hole":"heart","holeSize":113},"thickness":{"horizontal":-13,"vertical":-91,"diagonal":-35,"curves":0,"bottom":42,"top":0,"inner":0},"shape":{"width":100,"height":100,"slant":0,"wave":0,"waveLength":1.5,"curve":0,"bounce":0,"gap":0},"thinLimit":20}
+}

@@ -2,6 +2,40 @@
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 
+## Day 2: Ramsi's first four fonts, saved as golden examples
+
+Ramsi designed four styles in the playground and named them. Each is now a
+golden example in `.kiro/specs/style-engine/golden/`, with its exact settings,
+a reference `.otf` built by the prototype, and a reference image rendered from
+that font file (not from the playground's on-screen preview).
+
+| Name                    | Starter    | The look                                                    |
+| ----------------------- | ---------- | ----------------------------------------------------------- |
+| **Future Racer Arcade** | Poppins    | Square holes, every stroke group thickened, wide and squat  |
+| **Cathedral**           | Bungee     | Pointed arch tops, heart holes, thin stems, flared feet     |
+| **The Hollow**          | Creepster  | Diamond envelope, star holes, wavy and arched, packed tight |
+| **Cosmic Candy**        | Zilla Slab | Circle envelope, heart holes, wobbly, bouncing letters      |
+
+Ramsi compared each reference image with her playground screenshot and
+confirmed Future Racer Arcade, and the others matched on every visible detail.
+Two new tools make this repeatable: `npm run golden` builds the reference
+fonts and `tools/render-golden.py` renders the images.
+
+These four fonts are what spec 3 has to protect. The rebuilt engine will be
+tested against them, so the quirks Ramsi likes (The Hollow's spiky drips,
+Cathedral's candle-flame holes) cannot disappear in a cleanup.
+
+**Also:** the playground stopped responding once during this session. The dev
+server had been killed along with a command that hung. It was restarted
+detached from the shell so it survives future commands.
+
+**Kiro features used**
+
+- Spec-driven development: R9 (golden examples) turned "keep the fun" into
+  something a test can check.
+- The FontForge MCP's Python environment rendered every reference from the
+  real exported font.
+
 ## Day 2: Ramsi hit the envelope bug in the playground
 
 Ramsi reported that Horizontal and Vertical "aren't doing anything except

@@ -1,0 +1,6 @@
+{
+  "name": "Future Racer Arcade",
+  "approvedBy": "Ramsi",
+  "approvedOn": "2026-11-23",
+  "style": {"version":1,"starter":"poppins","base":{"envelope":"none","strength":100,"hole":"square","holeSize":100},"thickness":{"horizontal":110,"vertical":93,"diagonal":61,"curves":104,"bottom":-97,"top":57,"inner":-70},"shape":{"width":114,"height":75,"slant":0,"wave":0,"waveLength":0.5,"curve":-11,"bounce":0,"gap":0},"thinLimit":20}
+}
