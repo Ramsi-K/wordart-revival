@@ -5,7 +5,7 @@ working. Requirements refer to `requirements.md`, properties to `design.md`.
 Port behavior from `src/playground/` faithfully; do not "improve" it except
 where a requirement says so (R2.6, R3.9 check, R5).
 
-- [ ] 1. Style format
+- [x] 1. Style format
   - `src/engine/style/style.ts`: `Style` type, `STYLE_RANGES`, `DEFAULT_STYLE`, `readStyle`, `writeStyle`, `isDefaultStyle`.
   - Tests: each golden `style.json` reads with no errors; out-of-range and missing values; non-objects rejected; P8 with `fc.anything()`.
   - _Requirements: R1.1, R7_

@@ -1,6 +1,33 @@
 # DevLog
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 2: Spec 3 task 1, Style format
+- Done: `src/engine/style/style.ts` with `Style`, `STYLE_RANGES`,
+  `DEFAULT_STYLE`, `readStyle`, `writeStyle` and `isDefaultStyle`, plus
+  `style.test.ts`. The format is what the playground's Copy settings
+  produces, so all four of Ramsi's golden `style.json` files load with zero
+  warnings. `readStyle` never throws: it fills missing values, clamps
+  out-of-range ones and ignores unknown fields. 131 tests and the build pass.
+- Kiro features: the **spec** (requirements R1, R7 and the task list) told the
+  coder exactly what to build and which requirements to test against, so
+  nothing was invented. A separate **independent review** agent checked the
+  work against the spec and approved it. It confirmed no edits touched
+  `src/playground/` or the golden folder, and that the ranges match the
+  playground sliders. It also confirmed `readStyle` is guarded against every
+  non-object input, which the property test with `fc.anything()` backs up.
+  Having a second Kiro agent verify the claims, instead of trusting the
+  coder's own notes, is a real confidence boost. The review did not re-run the
+  tests, so the test numbers come from the coder.
+- Spec question and choice: the spec did not give a range for `thinLimit`.
+  The coder chose 5..50, default 20, copied from the playground slider, and
+  kept `null` as "no limit". Related choice: `isDefaultStyle` mirrors the
+  prototype's per-stage checks (Base idle when envelope and hole are both
+  `none`; `waveLength` and `thinLimit` ignored), so it can be true for styles
+  that are not deep-equal to `DEFAULT_STYLE`.
+- Surprises: none that failed. Small decisions worth remembering: `-0`
+  becomes `0` on read so JSON round trips compare equal, and NaN/Infinity
+  count as non-numbers (default plus warning).
+- Next: task 2 of the style-engine spec.
 
 ## Day 2: Spec 3 design and tasks
 
