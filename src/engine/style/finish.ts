@@ -2,8 +2,9 @@
 import type { FontModel } from '../types';
 import type { StageContext } from './context';
 import { applyMelt } from './melt';
+import { applyRough } from './rough';
 import type { Effects } from './style';
-/** Melt, then (later tasks) rough and pixel. Returns its input object while every Finish effect is off. */
+/** Melt, then rough, then (later task) pixel. Returns its input object while every Finish effect is off. */
 export function applyFinish(model: FontModel, effects: Effects, ctx: StageContext): FontModel {
-  return applyMelt(model, effects.melt, ctx);
+  return applyRough(applyMelt(model, effects.melt, ctx), effects.rough, ctx);
 }

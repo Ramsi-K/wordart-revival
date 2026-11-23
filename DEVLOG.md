@@ -1,6 +1,34 @@
 # DevLog
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 2: Spec 4 task 5, Rough
+- Added **Rough**: a wobbly, hand-drawn edge. Each contour is cut into pieces of
+  cap height / 40, then every on-curve point moves along its outward normal by
+  seeded noise. Handles travel with their node. The Finish stage runs it after
+  Melt. The playground has a Rough slider (0 to 40) and a **Reroll rough**
+  button that picks a new seed (disabled at amount 0).
+- **Spec-driven design paid off again.** design.md already said to use periodic
+  noise, so the first and last point of a contour share one value. The seam
+  property test (value at 0 equals value at length to 12 digits, across seeds,
+  letters and contours) passed without a single rewrite. No point moves more than
+  `amount x scale`, checked on all six starter fonts.
+- **Spec questions and choices:** the spec did not say which direction "away from
+  the ink" means at a corner or what a handle should do. We chose the bisector of
+  the averaged in and out tangents, so corners stay intact instead of tearing, and
+  handles reuse their node's displacement. Both are recorded in design.md under
+  "Task 5, Rough normals and handles".
+- **The reviewer agent approved, and still had useful notes.** It read the diff
+  against design.md and R3.1 to R3.3, confirmed the golden files are untouched and
+  no test was weakened or deleted. It flagged two non-blocking points: the
+  output-level seam test only compares displacement magnitudes against the largest
+  neighbouring step, so it would pass a modest jump (the noise-level test is the
+  strong one), and P1 for rough is tested only at amount 0, with the whole-style
+  case covered by the existing default-style pipeline tests.
+- **Surprise:** the seam test compares magnitudes, not directions, because the
+  direction legitimately jumps at outline corners. A direction-based test would
+  have failed on every letter with a corner.
+- `npm test`: 21 files, 372 tests pass. `npm run build` is clean. Golden test unchanged.
+- **Next:** task 6.
 
 ## Day 2: Spec 4 task 4, Flip
 

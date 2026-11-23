@@ -326,6 +326,13 @@ export function Playground() {
           onClick={() => setEffects({ ...style.effects, melt: { ...style.effects.melt, seed: Math.floor(Math.random() * 2 ** 31) } })}>
           Reroll melt
         </button>
+        <Slider label="Rough" unit="" min={STYLE_RANGES.effects.rough.amount.min} max={STYLE_RANGES.effects.rough.amount.max} step={1}
+          value={style.effects.rough.amount} neutral={0}
+          onChange={(amount) => setEffects({ ...style.effects, rough: { ...style.effects.rough, amount } })} />
+        <button disabled={style.effects.rough.amount === 0} style={{ padding: '4px 10px', marginBottom: 12 }}
+          onClick={() => setEffects({ ...style.effects, rough: { ...style.effects.rough, seed: Math.floor(Math.random() * 2 ** 31) } })}>
+          Reroll rough
+        </button>
         <Slider label="Twist" unit="°" min={STYLE_RANGES.effects.twist.angle.min} max={STYLE_RANGES.effects.twist.angle.max} step={1}
           value={style.effects.twist.angle} neutral={0}
           onChange={(angle) => setEffects({ ...style.effects, twist: { angle } })} />

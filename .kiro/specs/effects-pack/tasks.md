@@ -28,7 +28,7 @@ methods to `design.md`.
   - Tests: P1, P6; letters still sit on the baseline after Upside down; winding convention kept.
   - _Requirements: R5_
 
-- [ ] 5. Rough
+- [x] 5. Rough
   - `rough.ts` (periodic value noise along each contour). Playground: amount slider + Reroll.
   - Tests: P1, P5; no seam (first and last pieces of each contour move by matching amounts); points move at most the amount.
   - _Requirements: R3_
