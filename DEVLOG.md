@@ -1,6 +1,13 @@
 # DevLog
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 2: Spec 3 task 5, Warp and Placement stages
+- Done: `src/engine/style/warp.ts` (`applyWarp`: stretch, curve, wave, slant, in that order) and `placement.ts` (`applyPlacement`: bounce, gap), ported from the prototype's `applyShape`. `warp.test.ts` covers defaults identity in all 6 fonts, integer and non-negative advances after both stages at extreme settings, and wave and curve bending the Poppins I stem. Both stages return the input object at defaults. Total: 219 tests in 14 files and the build pass.
+- Kiro features: the **spec** (R4.3, integer widths after each stage, and the fixed stage order) told the coder exactly where the prototype's single step had to be split, so no design time was spent. The **independent review** (`scratch/style-engine/task-5/review.md`) re-checked the work from scratch: it confirmed the order matches the prototype, that bounce and gap are pure translations after slant, that the playground and golden files were untouched (only 3 new files), and that no test was weakened. It found no blockers, which is a real result: a second pair of eyes that checks the claims instead of trusting them.
+- Spec question and choice: the prototype computed `round(adv*sx + gap*k)` once. Split in two, Warp must hand over an integer width (R4.3), so Placement computes `round(round(adv*sx) + gap*k)`. This can differ by 1 unit from the prototype only when width is not 100, gap is not 0 and unitsPerEm/1000 is not an integer. Outlines are unaffected. We chose it over passing an unrounded width between stages, which would break "integer widths after each stage". The review accepted it.
+- Surprised/failed: nothing failed this round. The playground still uses the prototype `shape.ts`, so Ramsi will not see a change in the app yet.
+- Next: task 6, wire the stages into the pipeline. Ramsi's saved looks (Future Racer Arcade, Cathedral, The Hollow, Cosmic Candy) are the real test of Warp and Placement once the pipeline runs end to end.
+
 
 ## Day 2: Spec 3 task 4, Stroke stage and a stronger thinning limit
 

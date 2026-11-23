@@ -25,7 +25,7 @@ where a requirement says so (R2.6, R3.9 check, R5).
   - Tests: defaults return the input; P4 (minimum stroke width); Creepster reports 2 horizontal edges; zero inside-out contours at -150 on every group in all six fonts with the default limit.
   - _Requirements: R3_
 
-- [ ] 5. Warp and Placement stages
+- [x] 5. Warp and Placement stages
   - `src/engine/style/warp.ts` and `placement.ts`, split from the prototype's `applyShape` with the same order of operations.
   - Tests: each at defaults returns its input; integer, non-negative advance widths; wave and curve bend straight edges.
   - _Requirements: R4_
