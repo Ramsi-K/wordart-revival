@@ -5,6 +5,7 @@ import type { FontModel, GlyphModel, Point } from '../types';
 import type { StageContext } from './context';
 import { subdivide, warpContour } from './contour-ops';
 import type { Effects, Style } from './style';
+import { applyFlip } from './flip';
 import { applyTwist } from './twist';
 
 export type WarpValues = Pick<Style['shape'], 'width' | 'height' | 'slant' | 'wave' | 'waveLength' | 'curve'>;
@@ -44,7 +45,7 @@ export function applyWarp(model: FontModel, s: WarpValues, ctx: StageContext): F
   return { ...model, glyphs };
 }
 
-/** Warp stage effects, applied after the spec 3 warp: twist, then (later task) flip. */
+/** Warp stage effects, applied after the spec 3 warp: twist, then flip. */
 export function applyWarpEffects(model: FontModel, effects: Effects, ctx: StageContext): FontModel {
-  return applyTwist(model, effects.twist, ctx);
+  return applyFlip(applyTwist(model, effects.twist, ctx), effects.flip, ctx);
 }

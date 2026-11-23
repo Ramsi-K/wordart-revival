@@ -20,6 +20,11 @@ const GROUP_LABELS: Record<GroupId, string> = {
   inner: 'Inner shapes (holes)',
 };
 const GROUPS = GROUP_IDS.map((id) => ({ id, label: GROUP_LABELS[id] }));
+const FLIPS = [
+  { id: 'none', label: 'None' },
+  { id: 'mirror', label: 'Mirror' },
+  { id: 'upside', label: 'Upside down' },
+] as const;
 const ENVELOPES = [
   { id: 'none', label: 'None' },
   { id: 'circle', label: 'Circle' },
@@ -324,6 +329,8 @@ export function Playground() {
         <Slider label="Twist" unit="°" min={STYLE_RANGES.effects.twist.angle.min} max={STYLE_RANGES.effects.twist.angle.max} step={1}
           value={style.effects.twist.angle} neutral={0}
           onChange={(angle) => setEffects({ ...style.effects, twist: { angle } })} />
+        <div style={{ fontSize: 13, margin: '8px 0 6px' }}>Flip</div>
+        <Chips options={FLIPS} value={style.effects.flip} onChange={(flip) => setEffects({ ...style.effects, flip })} />
         <h2 style={{ fontSize: 14, margin: '20px 0 4px', color: C.accent }}>Tuning (temporary)</h2>
         <div style={{ fontSize: 11, color: C.dim, marginBottom: 8 }}>
           How far thinning may cut into a stroke, as a share of its thickness at each point.

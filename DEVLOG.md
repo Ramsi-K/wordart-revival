@@ -1,6 +1,32 @@
 # DevLog
+
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+
+## Day 2: Spec 4 task 4, Flip
+
+- Added **Flip**: Mirror (left-right) and Upside down. The playground has a
+  None / Mirror / Upside down chips row in the Effects section.
+- **The spec's warning paid off.** design.md says to reverse every contour
+  after the reflection and not to call `normalizeWinding`, which would undo
+  Outline and Inline later. Having that written down before coding meant the
+  winding was right the first time: every contour keeps its area sign in all
+  six fonts, both kinds.
+- **What surprised us:** the existing `reverseContour` drops construction tags,
+  so Flip got its own tag-keeping reversal. My first tests also miscounted
+  points (a closing segment that repeats the start) and failed in 10 of the per-font
+  cases. Both were test bugs. Noted in design.md.
+- **The reviewer agent earned its keep again.** It read the diff against the
+  spec and confirmed Flip never calls `normalizeWinding`, golden files are
+  untouched and no test was weakened. It also caught that this entry said
+  "five fonts" when the catalog has six (fixed above), and that the baseline
+  test skips overshoot letters like O and Q. Upside down swaps their overshoots
+  across the baseline and cap line. That choice is in design.md, and the
+  pipeline properties still cover those letters for finite coordinates.
+- `npm test`: 20 files, 347 tests pass. `npm run build` is clean. Golden test unchanged.
+- **Next:** task 5, Rough.
+
 ## Day 2: Spec 4 task 3, Twist
+
 - Added **Twist**: letters spiral, rotating more the higher the point. Each point
   turns around the letter's centre by the angle times a smooth 0-to-1 curve of
   its height, so the baseline stays put and the top gets the full angle. Edges
@@ -30,6 +56,7 @@ Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 - **Next:** task 4, Flip.
 
 ## Day 2: Spec 4 task 2, Melt
+
 - Added the first visible effect: **Melt**. The bottoms of the letters ooze
   downwards like melting wax. For each letter it finds the lowest parts, picks
   1 to 3 drips with a seed, and pulls points straight down by a smooth bump that
@@ -57,9 +84,8 @@ Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
   a drip. Only clockwise outer contours are searched for feet.
 - Next: task 3, Twist.
 
-
-
 ## Day 2: Spec 4 task 1, the effects format and the Finish stage
+
 - Built the foundation every effect will stand on: an `effects` section in the
   style format (Melt, Twist, Flip, Rough, Pixel, Corners, Outline, Inline), a
   new empty **Finish** stage, and empty effect hooks in Stroke and Warp. The
@@ -92,7 +118,6 @@ Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
   shell, which hung for 120 seconds until the timeout. No other processes were
   killed. Shell hygiene is still a rough edge when many tasks run in a row.
 - Next: task 2, Melt, the Halloween demo moment.
-
 
 ## Day 2: Spec 4, the effects pack, specced
 

@@ -23,7 +23,7 @@ methods to `design.md`.
   - Tests: P1, P5; baseline points unchanged; straight edges bend.
   - _Requirements: R2_
 
-- [ ] 4. Flip
+- [x] 4. Flip
   - `flip.ts` (reverse every contour, not `normalizeWinding`). Playground: None / Mirror / Upside down.
   - Tests: P1, P6; letters still sit on the baseline after Upside down; winding convention kept.
   - _Requirements: R5_
