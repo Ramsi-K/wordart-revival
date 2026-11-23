@@ -36,7 +36,7 @@ where a requirement says so (R2.6, R3.9 check, R5).
   - Tests: P1, P2, P3 (all six fonts), P7 (parse the export and check every glyph's bounds); performance test.
   - _Requirements: R1, R5, R6.1, R6.3_
 
-- [ ] 7. Golden example test
+- [x] 7. Golden example test
   - `src/engine/style/golden.test.ts` as in the design (Hausdorff distance, 2 units).
   - If a golden fails only because of the R2.6 hole fix or the R3.9 thinning-limit fix (task 4), do not change the reference. Write both images to `scratch/golden-diff/` and stop with a clear message, so Ramsi can approve (R9.4).
   - _Requirements: R9.3, R9.4, R6.4_

@@ -11,7 +11,9 @@ Ramsi's approved styles (spec 3 R9). The rebuilt engine must reproduce them.
 
 Each folder holds:
 - `style.json`: the exact settings, copied from the playground with "Copy settings".
-- `reference.otf`: built by the **prototype** engine (`npm run golden`).
+- `reference.otf`: built with `npm run golden`. Cosmic Candy's was built by the
+  **prototype** engine. Cathedral, The Hollow and Future Racer Arcade were
+  rebuilt by the **new engine** (`applyStyle`), see below.
 - `reference.png`: rendered from `reference.otf` (`python tools/render-golden.py`).
 
 Rules:
@@ -22,3 +24,9 @@ Rules:
 - Ramsi confirmed Future Racer Arcade matches the playground. For Cathedral,
   The Hollow and Cosmic Candy, Kiro compared the reference with her screenshots
   and they matched; she has not explicitly confirmed those three yet.
+- **2026-11-23, approved by Ramsi (R9.4):** Cathedral, The Hollow and Future
+  Racer Arcade were regenerated with the new engine after the R3.9 thinning
+  fix (spec 3 task 4) changed their look. She compared the old and new images
+  (`scratch/golden-diff/`) and chose the new look for all three. Cosmic Candy has
+  no negative groups, matched unchanged, and keeps its prototype reference.
+  To rebuild only some folders: `GOLDEN_ONLY=name1,name2 npm run golden`.

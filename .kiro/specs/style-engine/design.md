@@ -112,6 +112,13 @@ type TaggedSegment = Segment & { tag?: Dir };
 Shared context: `ctx = { cap, scale }`, where `cap = capHeight(starter)` (top
 of H, measured once on the starter) and `scale = unitsPerEm / 1000`.
 
+> **Exception (task 7, found by the golden test):** the Stroke stage gets
+> `cap = capHeight(Base output)`, as the prototype's `applyGroups` did. An
+> envelope can make H taller (Arch: Bungee 720 to about 1139), and the Bottom
+> and Top tapers follow that height. With the starter's cap, Cathedral's
+> bottoms differed by up to 72 units from the prototype. Base, Warp and
+> Placement keep the starter's cap.
+
 ### Base (`base.ts`, R2)
 
 Ported from the prototype with one fix.

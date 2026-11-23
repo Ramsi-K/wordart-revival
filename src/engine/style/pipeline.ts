@@ -18,7 +18,9 @@ export function applyStyle(starter: FontModel, style: Style): FontModel {
   const ctx: StageContext = { cap: capHeight(starter), scale: starter.metrics.unitsPerEm / 1000 };
   const tagged = tagModel(starter);
   const based = applyBase(tagged, style.base, ctx);
-  const stroked = applyStroke(based, style, ctx);
+  // As in the prototype, Bottom and Top tapers measure cap height on the Base
+  // output (an Arch envelope makes H taller). Golden Cathedral depends on it.
+  const stroked = applyStroke(based, style, { ...ctx, cap: capHeight(based) });
   const warped = applyWarp(stroked, style.shape, ctx);
   const placed = applyPlacement(warped, style.shape, ctx);
   return fitMetrics(placed, starter.metrics);
