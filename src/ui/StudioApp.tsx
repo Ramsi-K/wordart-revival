@@ -10,6 +10,8 @@ import { FileToolbar, OpenStyleInput } from './chrome/Toolbar';
 import { Toolbox } from './chrome/Toolbox';
 import { StatusBar } from './chrome/StatusBar';
 import { useShortcuts } from './chrome/useShortcuts';
+import { TitleBar } from './chrome/TitleBar';
+import { QuitScreen } from './chrome/QuitScreen';
 import { AlphabetWindow } from './panels/AlphabetWindow';
 import { Canvas } from './panels/Canvas';
 import { Palette } from './panels/Palette';
@@ -67,12 +69,11 @@ function Shell({ warning }: { warning?: string }) {
     return () => clearTimeout(t);
   }, [doc]);
 
+  if (state.view.quit) return <QuitScreen />;
   return (
     <>
       <div className="window studio" role="application" aria-label="WordArt Revival">
-        <div className="title-bar">
-          <div className="title-bar-text">{APP_TITLE}</div>
-        </div>
+        <TitleBar title={APP_TITLE} />
         <div className="window-body studio-body">
           <MenuBar />
           <FileToolbar />

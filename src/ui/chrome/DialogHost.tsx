@@ -61,6 +61,20 @@ export function DialogHost() {
   if (id === 'saveAs') return <SaveAsDialog />;
   if (id === 'share') return <ShareDialog />;
   if (id === 'nameFont' || id === 'nameFont:name') return <NameFontDialog download={id === 'nameFont'} />;
+  if (id === 'quit') {
+    return (
+      <MessageBox
+        title="WordArt Revival"
+        icon="question"
+        message="Are you sure you want to quit WordArt Revival?"
+        buttons={[
+          { label: 'Yes', value: 'yes' },
+          { label: 'No', value: 'no' },
+        ]}
+        onChoose={(v) => dispatch({ type: 'view', change: v === 'yes' ? { dialog: null, quit: true } : { dialog: null } })}
+      />
+    );
+  }
   const m = MESSAGE.exec(id);
   if (m) return <MessageBox title="WordArt Revival" icon={m[1] as MessageIcon} message={m[2]} onChoose={close} />;
   if (id.startsWith(PENDING_PREFIX)) {

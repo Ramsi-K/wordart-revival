@@ -58,7 +58,7 @@ are not changed. Requirements refer to `requirements.md`, design to `design.md`.
   - Tests: every preset passes `readStyle` with no warnings and has a unique shape; tiles render; layout properties; sticker crop includes depth and shadow.
   - Screenshot the gallery with Playwright for Ramsi.
   - _Requirements: R9, R9a, R12.2_
-- [ ] 11. Title bar buttons and app icon
+- [x] 11. Title bar buttons and app icon
   - Music (Web Audio loop), Fullscreen, Quit dialog and QuitScreen with Restart, app icon.
   - Ramsi (Day 3): every title-bar button must really work, including when the app is embedded on itch.io (fullscreen inside an iframe: handle a refused request with a clear message, and document that the itch.io page needs its fullscreen option enabled).
   - _Requirements: R1.3, R1.4_

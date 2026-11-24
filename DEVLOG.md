@@ -1,5 +1,30 @@
 # DevLog
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 4 (2026-11-24): Studio UI task 11, title bar buttons and app icon
+**What was done.** The title bar now has our own app icon (a purple tile with an "A",
+drawn as SVG) and three buttons that replace the old Windows ones: Music, Fullscreen
+and Quit. Music plays a 16-bar loop (square plus triangle waves, 110 bpm, volume 0.15)
+generated live with Web Audio, so no audio file ships. Quit opens a confirm dialog and
+then a "you can close this window" screen with a Restart button that brings the app
+back with the same state. Six new tests cover the bar. This is the itch.io-friendly
+idea Ramsi asked for: music is playful, and it is off until she clicks it.
+**Kiro features used.** The spec again carried the task: the requirements already
+named the three buttons, so the coder step only had to build them. The reviewer step
+came back APPROVED with zero findings. The steering rule for UI tasks 9-13 (skip the
+full suite) worked well: `npx vitest run src/ui src/engine/style/golden.test.ts`
+passed 23 files and 323 tests, golden unchanged, and `npm run build` passed, without
+the memory trouble of Day 3. The `check-kiro-not-ignored` script keeps `.kiro/` safe
+for the submission.
+**Spec ambiguity choices.** Buttons use text glyphs with aria-labels and aria-pressed.
+If Web Audio is missing, Music turns itself off and shows a status notice; a refused
+fullscreen request does the same. While the quit screen shows, the app (and music) is
+unmounted; Restart remounts it and music resumes if it was on. The icon is our own,
+not the Windows one and not the Kiro logo, since the Kiro icon is on hold.
+**What surprised us.** Browsers keep audio suspended until a user click, so the Music
+button click doubles as the unlock. Nothing failed this round. The full `npm test` was
+not run, per the rule; it runs in task 14.
+**What is next.** Task 12, then the full suite in task 14.
+
 ## Day 4 (2026-11-24): Studio UI task 10, sticker styles and the WordArt Gallery
 **What was done.** File → New now opens the WordArt Gallery: a Blank tile plus 12
 presets (the 4 golden examples and Ramsi's 8), each drawn live by the engine and the

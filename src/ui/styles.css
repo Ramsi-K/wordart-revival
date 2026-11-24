@@ -700,3 +700,37 @@ input[type='checkbox'] + label::before {
   min-height: 14px;
   padding: 0;
 }
+
+/* Title bar: app icon and the three working buttons (R1.3, R1.4) */
+.studio > .title-bar {
+  align-items: center;
+  gap: 6px;
+}
+.studio > .title-bar .app-icon {
+  flex: none;
+}
+.studio > .title-bar .title-bar-text {
+  flex: 1;
+}
+.title-buttons button {
+  min-width: 34px;
+  min-height: 26px;
+  padding: 0 6px;
+  line-height: 1;
+}
+.title-buttons button[aria-pressed='true'] {
+  box-shadow: inset -1px -1px #fff, inset 1px 1px #0a0a0a, inset -2px -2px #dfdfdf, inset 2px 2px grey;
+}
+.quit-screen {
+  position: fixed;
+  inset: 0;
+  background: #000;
+  color: #ff9a1f;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  font-size: 28px;
+  font-family: 'Courier New', monospace;
+}
