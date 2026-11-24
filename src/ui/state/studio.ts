@@ -1,0 +1,100 @@
+// Studio state: the undoable Doc, the non-undoable View and one reducer (design: State).
+import { DEFAULT_STYLE } from '../../engine/style/style';
+import type { Style } from '../../engine/style/style';
+import * as H from './history';
+import type { History } from './history';
+
+export type Doc = {
+  starter: string; // catalog id
+  style: Style;
+  text: string;
+  colors: { primary: string; secondary: string };
+  box: { x: number; y: number; w: number; h: number }; // canvas units
+};
+
+export type Tool = 'select' | 'text' | 'hand' | 'zoom';
+export type DialogId = string;
+
+export type View = {
+  tool: Tool;
+  zoom: number;
+  pan: { x: number; y: number };
+  openPopout: string | null; // effect group id
+  pinned: { id: string; x: number; y: number }[];
+  alphabet: { open: boolean; x: number; y: number };
+  showOriginal: boolean;
+  statusBar: boolean;
+  hover: string | null;
+  dialog: DialogId | null;
+  music: boolean;
+  quit: boolean;
+};
+
+export type StudioState = { history: History<Doc>; view: View };
+
+export const CANVAS_SIZE = { w: 1200, h: 700 } as const;
+
+export const DEFAULT_DOC: Doc = {
+  starter: 'bungee',
+  style: DEFAULT_STYLE,
+  text: 'MAKE SOME MISCHIEF',
+  colors: { primary: '#7a1fa2', secondary: '#ffffff' },
+  box: { x: 100, y: 200, w: 1000, h: 300 },
+};
+
+export const DEFAULT_VIEW: View = {
+  tool: 'select',
+  zoom: 1,
+  pan: { x: 0, y: 0 },
+  openPopout: null,
+  pinned: [],
+  alphabet: { open: false, x: 40, y: 40 },
+  showOriginal: false,
+  statusBar: true,
+  hover: null,
+  dialog: null,
+  music: false,
+  quit: false,
+};
+
+export type Action =
+  /** Change part of the Doc. `commit` (default) is one undo step; `preview` has none (mid-drag). */
+  | { type: 'doc'; change: Partial<Doc>; mode?: 'commit' | 'preview' }
+  /** Replace the whole Doc as one undo step (gallery, open file). */
+  | { type: 'replaceDoc'; doc: Doc }
+  | { type: 'begin' }
+  | { type: 'end' }
+  | { type: 'undo' }
+  | { type: 'redo' }
+  | { type: 'view'; change: Partial<View> };
+
+export function initialState(doc: Doc = DEFAULT_DOC): StudioState {
+  return { history: H.createHistory(doc), view: DEFAULT_VIEW };
+}
+
+export function reducer(state: StudioState, action: Action): StudioState {
+  const { history, view } = state;
+  switch (action.type) {
+    case 'doc': {
+      const keys = Object.keys(action.change) as (keyof Doc)[];
+      if (keys.every((k) => Object.is(action.change[k], history.present[k]))) return state;
+      const next: Doc = { ...history.present, ...action.change };
+      const h = action.mode === 'preview' ? H.preview(history, next) : H.commit(history, next);
+      return h === history ? state : { history: h, view };
+    }
+    case 'replaceDoc': {
+      const h = H.commit(history, action.doc);
+      return h === history ? state : { history: h, view };
+    }
+    case 'begin':
+      return { history: H.begin(history), view };
+    case 'end':
+      return { history: H.end(history), view };
+    case 'undo':
+      return { history: H.undo(history), view };
+    case 'redo':
+      return { history: H.redo(history), view };
+    case 'view':
+      return { history, view: { ...view, ...action.change } };
+  }
+}

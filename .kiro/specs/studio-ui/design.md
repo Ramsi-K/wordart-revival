@@ -40,20 +40,28 @@ src/ui/
 ### State (`state/studio.ts`)
 
 ```ts
-type Doc = {                 // everything undoable (R10.1)
-  starter: string;           // catalog id, default 'bungee'
+type Doc = {
+  // everything undoable (R10.1)
+  starter: string; // catalog id, default 'bungee'
   style: Style;
-  text: string;              // default 'MAKE SOME MISCHIEF'
+  text: string; // default 'MAKE SOME MISCHIEF'
   colors: { primary: string; secondary: string }; // default purple #7a1fa2, white
   box: { x: number; y: number; w: number; h: number }; // canvas units
 };
-type View = {                // not undoable
+type View = {
+  // not undoable
   tool: 'select' | 'text' | 'hand' | 'zoom';
-  zoom: number; pan: { x: number; y: number };
-  openPopout: GroupId | null; pinned: { id: GroupId; x: number; y: number }[];
+  zoom: number;
+  pan: { x: number; y: number };
+  openPopout: GroupId | null;
+  pinned: { id: GroupId; x: number; y: number }[];
   alphabet: { open: boolean; x: number; y: number };
-  showOriginal: boolean; statusBar: boolean; hover: string | null;
-  dialog: DialogId | null; music: boolean; quit: boolean;
+  showOriginal: boolean;
+  statusBar: boolean;
+  hover: string | null;
+  dialog: DialogId | null;
+  music: boolean;
+  quit: boolean;
 };
 ```
 
@@ -95,7 +103,7 @@ entries (R10.1). Actions:
   98.css scroll bars.
 - `TextBox`: an absolutely positioned div at `box`, with 8 handles. The text
   is drawn in the live font family, colour `primary`, `text-transform:
-  uppercase` (the font has capitals only). Font size is fitted to the box by
+uppercase` (the font has capitals only). Font size is fitted to the box by
   binary search on `scrollHeight`/`scrollWidth`, with word wrapping.
 - Pointer events with the Select tool: drag the body to move, drag a handle to
   resize, keep the box inside the canvas (R6.4). Each drag is one undo step.
@@ -113,10 +121,12 @@ the Effects menu and the pop-outs:
 
 ```ts
 type Group = {
-  id: string; label: string; hint: string;      // tooltip and status bar text
-  demo: (s: Style) => Style;                    // icon demo strength
-  fields: Field[];                              // what the pop-out shows
-  isActive: (s: Style) => boolean;              // for the "on" dot
+  id: string;
+  label: string;
+  hint: string; // tooltip and status bar text
+  demo: (s: Style) => Style; // icon demo strength
+  fields: Field[]; // what the pop-out shows
+  isActive: (s: Style) => boolean; // for the "on" dot
   reset: (s: Style) => Style;
 };
 ```
@@ -258,15 +268,16 @@ Ignored while typing in a text field, except Escape.
 ## Implementation notes
 
 - Task 1: 98.css 0.1.21 contains `@media (not(hover))`, which the default CSS minifier in Vite 8 (lightningcss) rejects, so `vite.config.ts` sets `build.cssMinify: false` (the stylesheet is about 28 kB). Component tests (`*.test.tsx`) pick jsdom with a `// @vitest-environment jsdom` comment; the default test environment stays node. `?playground` is checked with `URLSearchParams` in `App.tsx`. `src/fonts/url.ts` builds starter font URLs from `BASE_URL`.
+- Task 2: `History<T>` has a fourth field `tx` (the value at `begin()`, or null) so `end()` knows the transaction start; committing or previewing an identical value (same reference) is a no-op, and `undo` closes an open drag first. The style file and share link also carry `box` (an addition to R11.1) so a share link restores the whole Doc and the round-trip property is exact; readers fall back to the default box when it is missing or invalid. Unknown starter ids, bad colours and a missing text give a warning and a default (`docFromFile` in `persist.ts`). A damaged `#s=` link falls back to autosave and shows its message in the status bar until task 4 adds MessageBox. The `#s=` hash is removed with `history.replaceState` once loaded. `View.openPopout` and `View.pinned` use plain string ids because the effect group list arrives in task 6. Test generators never turn Outline and Inline on together, because `readStyle` turns Inline off in that case (kept as a named test).
 
 ## Decisions and alternatives
 
-| Decision | Alternative | Why |
-|---|---|---|
-| 98.css + own React components | React95 | Lighter, plain CSS, no styling system to learn |
-| Own menu bar | A menu library | 98.css has none; a table-driven menu keeps every item tested |
-| Canvas text via live FontFace | SVG paths | What you see is the real downloaded font (R6.1) |
-| Alphabet and tiles via SVG paths | FontFace per tile | No font loading per tile; edge highlighting works |
-| `useReducer` + context | Redux/Zustand | Small state, one place, no dependency |
-| Web Audio chiptune | Audio file | Nothing to license or download |
-| Worker only if measured too slow | Worker from the start | Simpler first; R15 decides |
+| Decision                         | Alternative           | Why                                                          |
+| -------------------------------- | --------------------- | ------------------------------------------------------------ |
+| 98.css + own React components    | React95               | Lighter, plain CSS, no styling system to learn               |
+| Own menu bar                     | A menu library        | 98.css has none; a table-driven menu keeps every item tested |
+| Canvas text via live FontFace    | SVG paths             | What you see is the real downloaded font (R6.1)              |
+| Alphabet and tiles via SVG paths | FontFace per tile     | No font loading per tile; edge highlighting works            |
+| `useReducer` + context           | Redux/Zustand         | Small state, one place, no dependency                        |
+| Web Audio chiptune               | Audio file            | Nothing to license or download                               |
+| Worker only if measured too slow | Worker from the start | Simpler first; R15 decides                                   |

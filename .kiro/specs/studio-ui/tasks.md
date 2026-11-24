@@ -10,7 +10,7 @@ are not changed. Requirements refer to `requirements.md`, design to `design.md`.
   - Tests: app renders; playground still reachable; build output loads fonts with relative paths.
   - _Requirements: R1.1, R1.2, R1.5, R16.1_
 
-- [ ] 2. State, undo/redo, persistence
+- [x] 2. State, undo/redo, persistence
   - `state/studio.ts`, `state/history.ts`, `state/persist.ts` as in the design; autosave and `#s=` loading wired into `StudioApp`.
   - Tests: pure reducer, history and persistence tests, including the two properties.
   - _Requirements: R10, R11.3, R11.4_

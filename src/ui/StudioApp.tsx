@@ -1,32 +1,74 @@
+import { useEffect, useMemo, useReducer } from 'react';
 import './styles.css';
+import { StudioContext } from './state/StudioContext';
+import { chooseStartDoc, saveAutosave, sharePayload } from './state/persist';
+import type { StartDoc } from './state/persist';
+import { initialState, reducer } from './state/studio';
 
 export const APP_TITLE = 'WordArt Revival — Font Playground';
+export const AUTOSAVE_DELAY_MS = 500;
+
+function readStart(): StartDoc {
+  let storage: Storage | null = null;
+  try {
+    storage = window.localStorage;
+  } catch {
+    storage = null;
+  }
+  return chooseStartDoc(window.location.hash, storage);
+}
 
 /** Outer Windows 98 style program window. Panels are filled in by later tasks. */
 export function StudioApp() {
+  const start = useMemo(readStart, []);
+  const [state, dispatch] = useReducer(reducer, start.doc, initialState);
+  const ctx = useMemo(() => ({ state, dispatch }), [state]);
+  const doc = state.history.present;
+
+  // A loaded share link is removed from the address bar so later edits do not leave a stale link.
+  useEffect(() => {
+    if (sharePayload(window.location.hash) !== null) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }, []);
+
+  // Autosave, debounced (R11.4).
+  useEffect(() => {
+    const t = setTimeout(() => {
+      try {
+        saveAutosave(doc, window.localStorage);
+      } catch {
+        // localStorage unavailable
+      }
+    }, AUTOSAVE_DELAY_MS);
+    return () => clearTimeout(t);
+  }, [doc]);
+
   return (
-    <div className="window studio" role="application" aria-label="WordArt Revival">
-      <div className="title-bar">
-        <div className="title-bar-text">{APP_TITLE}</div>
+    <StudioContext.Provider value={ctx}>
+      <div className="window studio" role="application" aria-label="WordArt Revival">
+        <div className="title-bar">
+          <div className="title-bar-text">{APP_TITLE}</div>
+        </div>
+        <div className="window-body studio-body">
+          <div className="studio-menubar" role="menubar" aria-label="Menu bar" />
+          <div className="studio-toolbar" role="toolbar" aria-label="File toolbar" />
+          <div className="studio-toolbar" role="toolbar" aria-label="Effects toolbar" />
+          <div className="studio-main">
+            <aside className="studio-toolbox" aria-label="Toolbox" />
+            <main className="studio-canvas" aria-label="Canvas" />
+          </div>
+          <div className="studio-bottom">
+            <div className="studio-palette" role="group" aria-label="Colour palette" />
+            <button type="button" disabled>
+              Download font
+            </button>
+          </div>
+          <div className="status-bar" role="status">
+            <p className="status-bar-field">{start.warnings[0] ?? 'Ready'}</p>
+          </div>
+        </div>
       </div>
-      <div className="window-body studio-body">
-        <div className="studio-menubar" role="menubar" aria-label="Menu bar" />
-        <div className="studio-toolbar" role="toolbar" aria-label="File toolbar" />
-        <div className="studio-toolbar" role="toolbar" aria-label="Effects toolbar" />
-        <div className="studio-main">
-          <aside className="studio-toolbox" aria-label="Toolbox" />
-          <main className="studio-canvas" aria-label="Canvas" />
-        </div>
-        <div className="studio-bottom">
-          <div className="studio-palette" role="group" aria-label="Colour palette" />
-          <button type="button" disabled>
-            Download font
-          </button>
-        </div>
-        <div className="status-bar" role="status">
-          <p className="status-bar-field">Ready</p>
-        </div>
-      </div>
-    </div>
+    </StudioContext.Provider>
   );
 }

@@ -2,6 +2,51 @@
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 
+## Day 4 (2026-11-24): Studio UI task 2, state, undo/redo and persistence
+**What was done.** The Studio now has a real document model. `src/ui/state/`
+holds a history (undo/redo, capped at 100 steps), a reducer for the document
+(starter font, style, text, colours, box) and persistence. A slider drag is one
+undo step (begin, preview, end). The document autosaves to localStorage 500 ms
+after the last change and restores on load. A share link (`#s=`) wins over the
+autosave, the hash is cleared after loading, and a damaged link falls back to
+the autosave and shows its message in the status bar. Tests: 33 in `src/ui` and
+`App.test.tsx`, and the full `npm test` passed with 29 files and 482 tests. The
+golden test was untouched. `npm run build` passed.
+**Kiro features used.**
+- *Spec (studio-ui).* Requirements R10.1, R10.2, R11.3 and R11.4 named the
+  exact behaviours (100-step cap, one step per drag, link beats autosave, 500 ms
+  debounce). The coder step had a checklist to build and test against, so there
+  were no design debates.
+- *Workflow steps with an independent review.* A separate Kiro review step
+  checked each requirement against the code and returned APPROVED with no
+  blockers. It also spotted a real edge case: if a commit happens while a drag
+  is open, `end` pushes the start state twice and creates a duplicate undo
+  entry. No caller does that today, so it is parked for task 6, when sliders get
+  wired in. Finding a latent bug before any UI could trigger it was a great catch.
+- *Property tests (fast-check).* Two properties carry the task: `past.length`
+  never exceeds 100 over random action sequences of up to 400 actions, and a
+  document survives share-link and file round trips (200 runs). A named
+  counterexample test sits next to them.
+- *Steering.* The engine and golden directory stayed untouched, and the review
+  confirmed it from `git status` without being asked.
+**Spec ambiguity choices.**
+- `History` got a `tx` field to hold the open drag transaction.
+- `box` is also saved in files and share links, not only in the autosave, so
+  the round trip is exact. This is documented in design.md.
+- Outline and Inline are never both on in generated styles. `readStyle` turns
+  Inline off.
+**What failed or surprised us.**
+- The full test run took about 22 minutes because the engine tests are slow. An
+  earlier run with a 600 s timeout was cut off inside `pipeline.test.ts`. That was
+  the timeout, not a failing test.
+- The session-start hook warned that 25 of 32 Git Bash shells were open. The
+  shell guard did its job, but it means we must run `npm run reap-shells` between
+  steps.
+- Prettier reformatted `design.md` (a table and spacing) beyond the Task 2 note.
+  It adds diff noise and no content change.
+**What is next.** Task 3. Watch the duplicate-undo case when sliders arrive in
+task 6.
+
 ## Day 3: The test suite gets 3.5 times faster, and a coverage gap closes
 
 Ramsi noticed spec 5 was slow. Measuring with Vitest's JSON reporter showed
