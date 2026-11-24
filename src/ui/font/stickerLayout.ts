@@ -49,7 +49,9 @@ const TAU = Math.PI * 2;
  * a shorter line sits centred on the same path, so all lines of a block follow parallel copies of
  * one shape instead of each line being bent on its own (Ramsi, Day 4: scattered Wave tiles).
  */
-export function shapeLine(shape: StickerShape, advances: readonly number[], m: LineMetrics, span?: number): LetterPlacement[] {
+export function shapeLine(
+  shape: StickerShape, advances: readonly number[], m: LineMetrics, span?: number, aspect = 1,
+): LetterPlacement[] {
   const n = advances.length;
   const own = advances.reduce((a, b) => a + b, 0) || 1;
   const total = Math.max(span ?? own, own);
@@ -93,9 +95,12 @@ export function shapeLine(shape: StickerShape, advances: readonly number[], m: L
         break;
       }
       case 'circle': {
-        const theta = u * TAU;
-        const r = total / TAU;
-        p = { x: r * Math.sin(theta), y: -r * Math.cos(theta), angle: theta, sx: 1, sy: 1 };
+        // An oval as wide as `aspect` times its height (1 = a circle), letters evenly spaced along it.
+        // The text covers CIRCLE_SWEEP of the ring with its middle at the top, so it reads left to right
+        // over the top and leaves a gap at the bottom instead of upside-down letters (Ramsi, Day 4).
+        const v = (((u - 0.5) * CIRCLE_SWEEP) % 1 + 1) % 1;
+        const e = ellipseAt(v, aspect, total / CIRCLE_SWEEP);
+        p = { x: e.x, y: e.y, angle: e.angle, sx: 1, sy: 1 };
         break;
       }
       case 'wave':
@@ -137,14 +142,14 @@ export function shapeLine(shape: StickerShape, advances: readonly number[], m: L
   }
   // The four shapes that change the step between letters.
   const stepped =
-    shape === 'cascadeUp' ? scaled((u) => 0.5 + 0.9 * u)
+    shape === 'cascadeUp' ? scaled((u) => 0.65 + 0.6 * u)
     : shape === 'inflate' ? scaled((u) => 0.5 + 0.6 * Math.sin(Math.PI * u))
-    : shape === 'deflate' ? scaled((u) => 1.1 - 0.6 * Math.sin(Math.PI * u))
+    : shape === 'deflate' ? scaled((u) => 1.05 - 0.4 * Math.sin(Math.PI * u))
     : shape === 'fadeRight' ? scaled((u) => 1 - 0.3 * u, (u) => 1 - 0.6 * u)
     : null;
   if (stepped) {
     stepped.forEach((s, i) => {
-      const slope = 0.3;
+      const slope = shape === 'cascadeUp' ? 0.18 : 0.3;
       out[i] =
         shape === 'cascadeUp'
           ? { x: s.x, y: -slope * s.x, angle: -Math.atan(slope), sx: s.sx, sy: s.sy, t: us[i] }
@@ -152,6 +157,30 @@ export function shapeLine(shape: StickerShape, advances: readonly number[], m: L
     });
   }
   return out;
+}
+const ELLIPSE_STEPS = 720;
+/** Share of the ring the Circle text covers (300 degrees). */
+const CIRCLE_SWEEP = 300 / 360;
+/** Point and tangent angle at share `u` of the way round an oval whose perimeter is `perimeter`, starting at the top, clockwise. */
+function ellipseAt(u: number, aspect: number, perimeter: number): { x: number; y: number; angle: number } {
+  const a = Math.max(1, aspect);
+  const pt = (phi: number) => [a * Math.sin(phi), -Math.cos(phi)] as const;
+  const cum: number[] = [0];
+  let [px, py] = pt(0);
+  for (let i = 1; i <= ELLIPSE_STEPS; i++) {
+    const [x, y] = pt((i / ELLIPSE_STEPS) * TAU);
+    cum.push(cum[i - 1] + Math.hypot(x - px, y - py));
+    px = x; py = y;
+  }
+  const len = cum[ELLIPSE_STEPS];
+  const target = Math.min(Math.max(u, 0), 1) * len;
+  let i = 1;
+  while (i < ELLIPSE_STEPS && cum[i] < target) i++;
+  const f = (target - cum[i - 1]) / Math.max(cum[i] - cum[i - 1], 1e-12);
+  const phi = ((i - 1 + f) / ELLIPSE_STEPS) * TAU;
+  const ry = perimeter / len;
+  const [x, y] = pt(phi);
+  return { x: x * ry, y: y * ry, angle: Math.atan2(Math.sin(phi), a * Math.cos(phi)) };
 }
 /** The four corners of a letter's cell after its placement, in box units. */
 function cellCorners(p: LetterPlacement, advance: number, m: LineMetrics): [number, number][] {
@@ -175,7 +204,24 @@ function grow(r: Rect, x: number, y: number): void {
  * is scaled evenly (up or down) and centred.
  */
 export function layoutShaped(model: FontModel, text: string, box: { w: number; h: number }, shape: StickerShape): ShapedLayout {
-  const plain = layoutSticker(model, text, box.w, box.h);
+  if (shape === 'straight') return layoutShapedWrapped(model, text, box, shape, box);
+  // A shape changes the block's proportions, so the text box's own line breaks are often not the
+  // best ones (two slanted lines end up tiny). Try a few wrap widths and keep the layout that draws
+  // the letters biggest (Ramsi, Day 4: tiny gallery tiles).
+  let best: ShapedLayout | null = null;
+  for (const k of WRAP_TRIES) {
+    const l = layoutShapedWrapped(model, text, box, shape, { w: box.w * k, h: box.h });
+    if (!best || l.size * l.fit > best.size * best.fit + EPS_SIZE) best = l;
+  }
+  return best!;
+}
+/** Wrap widths tried for shaped text, as multiples of the box width. 1 comes first so it wins ties. */
+const WRAP_TRIES = [1, 0.6, 0.8, 1.3, 1.7, 2.2, 3] as const;
+const EPS_SIZE = 1e-6;
+function layoutShapedWrapped(
+  model: FontModel, text: string, box: { w: number; h: number }, shape: StickerShape, wrapBox: { w: number; h: number },
+): ShapedLayout {
+  const plain = layoutSticker(model, text, wrapBox.w, wrapBox.h);
   const upm = model.metrics.unitsPerEm;
   const k0 = plain.size / upm;
   const mid = (-(model.metrics.ascender + model.metrics.descender) / 2) * k0;
@@ -201,7 +247,8 @@ export function layoutShaped(model: FontModel, text: string, box: { w: number; h
     }
     // Waves read best when every line makes its own whole wave; the other shapes share one path.
     const wavy = shape === 'wave' || shape === 'doubleWave';
-    const placed = shapeLine(shape, line.glyphs.map((g) => g.advanceWidth * k0), m, wavy ? undefined : span);
+    const aspect = shape === 'circle' ? Math.min(Math.max(box.w / Math.max(box.h, 1e-6), 1), 2) : 1;
+    const placed = shapeLine(shape, line.glyphs.map((g) => g.advanceWidth * k0), m, wavy ? undefined : span, aspect);
     return line.glyphs.map((glyph, i) => ({ glyph, p: placed[i] }));
   });
   let fit = 1;

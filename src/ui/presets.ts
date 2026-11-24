@@ -58,7 +58,8 @@ export const PRESETS: readonly Preset[] = [
   },
   {
     name: 'The Hollow', starter: theHollow.style.starter, style: theHollow.style,
-    sticker: { shape: 'deflate', fill: { kind: 'gradient', from: '#ff9a00', to: '#5a1a80', direction: 'diagonal' }, outline: { on: true, color: '#000000', width: 6 }, depth: DEFAULT_STICKER.depth, shadow: { on: true, dx: 6, dy: 6, blur: 10, color: '#000000' } },
+    // The Creepster letters are spooky already, so the sticker only adds a pumpkin glow (Ramsi, Day 4: the gradient and black outline made it unreadable).
+    sticker: { shape: 'deflate', fill: DEFAULT_STICKER.fill, outline: DEFAULT_STICKER.outline, depth: DEFAULT_STICKER.depth, shadow: { on: true, dx: 0, dy: 0, blur: 16, color: '#ff6a00' } },
     textColor: '#ff9a00', background: '#14001f', sample: 'THE HOLLOW',
   },
   {
