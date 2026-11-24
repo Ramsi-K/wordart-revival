@@ -8,7 +8,8 @@ import { DEFAULT_STYLE, type Style } from './style';
 
 // R1.6 in Node, with a loose bound for slow CI machines (design "Testing strategy").
 // The real check is in the browser on Ramsi's laptop, recorded in the DevLog.
-// Own file so it runs in a fresh worker, not after the heavy property tests.
+// Run with `npm run test:perf`, alone. Excluded from `npm test`, where the
+// parallel 200-seed surprise test made it fail at 1348 ms while it passes alone.
 it('performance: a non-trivial style on Poppins and Creepster stays under 500 ms', () => {
   const style: Style = {
     ...DEFAULT_STYLE,

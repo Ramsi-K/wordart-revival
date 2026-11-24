@@ -1,6 +1,52 @@
 # DevLog
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+
+## Day 3: Spec 4 done, all eight effects plus Surprise me
+
+**The workflow:** 10 tasks, 30 agent steps (coder, independent reviewer,
+finalizer per task), run across a night and a morning while Ramsi slept. Eight
+of ten tasks passed review on the first pass. Two went round twice, and both
+second passes were real catches:
+
+- **Pixel:** the reviewer found the "flipped contours are dropped" test only
+  ever exercised a contour collapsing, never one turning inside out. The fix
+  added a named test with a contour that snaps inside out (area -400 to +2500).
+- **Surprise me:** the reviewer found the 200-seed test never checked
+  clipping or compared the export with the edited font, and that the
+  "readability example" asserted a constant. All fixed; all 200 seeds pass.
+
+**What Surprise me caught by itself:** its readability test rolled 200 random
+fonts and found one (seed 601845) where two letters became near-identical at
+envelope strength 76. The random envelope range went from 30-80% to 30-70%.
+
+**Ramsi's decision: per-font Pixel limits.** At big grids, thin letters do not
+get blocky, they vanish: Source Sans 3's T goes blank at grid 89, Poppins
+first loses a letter at 112, the other four fonts are safe at 120. The
+workflow had capped everyone at 80. Ramsi chose per-font maximums instead
+(80, 110 and 120), so chunky fonts get the really blocky look and no letter
+ever vanishes. A test walks every whole grid up to each font's maximum.
+
+**FontForge MCP validation (task 11, Kiro's half):** `npm run export:effects`
+writes 31 fonts (each effect on Poppins, Bungee and Creepster, plus four
+surprises). FontForge: no open contours, no wrong-direction contours, no
+blank letters in any of them. A proof sheet rendered with FreeType confirms
+Outline letters are hollow and Inline has its line, so the "reversed inner
+contour + nonzero fill" design from the spec works in a real renderer.
+
+**A flaky test, fixed honestly:** the performance test failed at 1348 ms in
+the full suite and passed alone, because the 200-seed surprise test saturates
+the CPU in parallel. It now runs alone with `npm run test:perf`. The browser
+timing on Ramsi's laptop remains the real check.
+
+**Shell guard:** blocked the workflow three more times (28, 30, 28 shells).
+Kiro cleaned up with the pause-file override each time, with no lost work and
+without waking Ramsi.
+
+**Numbers:** 446 tests (up from 248 after spec 3), 8 effects, Surprise me,
+four golden examples unchanged throughout.
+
+**Still open in task 11:** Ramsi makes new favourites with the effects.
 ## Day 3: Surprise me, a random font and look in one click (spec 4 task 10)
 **What was done.** `surprise.ts` turns a seed into a starter font plus a style: 2 to 4 families from eleven (Envelope, Holes, Thickness, Warp, Melt, Twist, Rough, Pixel, Flip, Outline or Inline, Corners), each inside the sub-range table from the design. Pixel never meets Rough, Melt, Outline or Inline. Flip is drawn at weight 0.3. The playground has a **Surprise me** button that shows the seed it used, plus a seed input and a "Use seed" button so Ramsi can bring back a look she liked. With this, the playground has controls for all eight effects, Reroll buttons for Melt and Rough, and Surprise me.
 **Kiro features used.** The spec made this task mostly a transcription. The design held the sub-range table, the conflict rules and even the definition of "near-identical" (symmetric Hausdorff under 0.03 in a unit box), so the readability test was written straight from it. That test ran 200 seeds through the whole pipeline, export and re-parse, and found a real problem on its own: seed 601845 (Heart envelope at strength 76 plus Square holes on Zilla Slab) made O and Q near-identical at 0.0294. The design says to tighten the sub-range and not the check, so envelope strength went from 30..80 to 30..70 and all 200 seeds pass. A named example test now runs that exact look at 76 and asserts it fails, so the check is shown to bite. Kiro's reviewer agent approved the task. It also noted that the 200-seed test takes about 85 s and lengthens every `npm test`, and that the playground's random seeds are not covered by the 200 fixed ones. Both are accepted and written down. The reviewer also confirmed that no existing test was weakened and the golden directory is unchanged. In a second round the reviewer's findings led to three more assertions: no clipping inside the ascender and descender, agreement with the edited font (glyph count plus `.notdef`, metrics, advance widths), and the seed entry box.

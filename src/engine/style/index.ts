@@ -17,3 +17,4 @@ export { FLIP_IDS, areEffectsOff } from './style';
 export type { Effects, EnvelopeId, FlipId, GroupId, HoleId, Range, Style, StyleResult } from './style';
 export { surprise, SURPRISE_RANGES } from './surprise';
 export type { Surprise } from './surprise';
+export { PIXEL_MAX_BY_STARTER, PIXEL_MAX_DEFAULT, pixelMaxFor } from './pixel';

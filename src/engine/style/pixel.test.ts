@@ -7,7 +7,7 @@ import { flatten, signedArea } from '../geometry';
 import { loadFont } from '../load';
 import type { FontModel } from '../types';
 import { capHeight } from './metrics';
-import { applyPixel } from './pixel';
+import { PIXEL_MAX_BY_STARTER, applyPixel, pixelMaxFor } from './pixel';
 import { STYLE_RANGES } from './style';
 
 const models = new Map<string, FontModel>();
@@ -32,7 +32,7 @@ describe('applyPixel', () => {
     const ctx = ctxOf(m);
     fc.assert(
       fc.property(gridArb, (grid) => {
-        const g = grid * ctx.scale;
+        const g = Math.min(grid, pixelMaxFor(id)) * ctx.scale; // the grid actually used on this font
         const out = applyPixel(m, { grid }, ctx);
         expect(applyPixel(m, { grid }, ctx)).toEqual(out);
         for (const gl of out.glyphs) {
@@ -82,14 +82,25 @@ describe('applyPixel', () => {
     }
   });
 
-  it.each(ids)('no letter A-Z goes blank at any whole grid in the allowed range (%s)', (id) => {
+  it.each(ids)("no letter A-Z goes blank at any whole grid up to the font's own maximum (%s)", (id) => {
     const m = models.get(id) as FontModel;
     const ctx = ctxOf(m);
-    for (let grid = STYLE_RANGES.effects.pixel.grid.min; grid <= STYLE_RANGES.effects.pixel.grid.max; grid++) {
+    expect(pixelMaxFor(id)).toBeLessThanOrEqual(STYLE_RANGES.effects.pixel.grid.max);
+    for (let grid = STYLE_RANGES.effects.pixel.grid.min; grid <= pixelMaxFor(id); grid++) {
       const out = applyPixel(m, { grid }, ctx);
       const blank = out.glyphs.filter((g, i) => m.glyphs[i].contours.length > 0 && g.contours.length === 0).map((g) => g.char);
       expect(blank, `grid ${grid}`).toEqual([]);
     }
+  });
+
+  it("clamps the grid to the font's own maximum, so a style at 120 is safe on every font", () => {
+    for (const id of Object.keys(PIXEL_MAX_BY_STARTER)) {
+      const m = models.get(id) as FontModel;
+      const ctx = ctxOf(m);
+      expect(applyPixel(m, { grid: STYLE_RANGES.effects.pixel.grid.max }, ctx)).toEqual(applyPixel(m, { grid: pixelMaxFor(id) }, ctx));
+    }
+    // Every catalog font either has a measured lower maximum or is safe at the global maximum (checked above).
+    for (const id of Object.keys(PIXEL_MAX_BY_STARTER)) expect(ids).toContain(id);
   });
 
   it('drops a contour that snapping would turn inside out, and one that collapses to nothing', () => {

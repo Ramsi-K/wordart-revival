@@ -82,7 +82,7 @@ never bent afterwards.
 
 **User story:** As a user, I want a blocky 8-bit look.
 
-1. Control: grid size 0 (off) or 10 to 120 per 1000 em.
+1. Control: grid size 0 (off) or 10 up to the starter font's own maximum, at most 120 per 1000 em. Each font's maximum is the largest multiple of 10 at which no letter A-Z goes blank (decided with Ramsi, Day 3): Source Sans 3 80, Poppins 110, the other four 120. A style asking for more is clamped to the font's maximum.
 2. Curves SHALL become straight pieces, then every point SHALL snap to the grid.
 3. Zero-length pieces, repeated points, and contours left with no area SHALL be removed.
 4. Every remaining contour SHALL keep the winding convention. Holes that collapse at a coarse grid are allowed to disappear.

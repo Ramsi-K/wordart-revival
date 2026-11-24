@@ -70,7 +70,7 @@ export const STYLE_RANGES = {
     melt: { amount: { min: 0, max: 300, default: 0 }, seed: { min: 0, max: 2 ** 31 - 1, default: 0 } },
     twist: { angle: { min: -90, max: 90, default: 0 } },
     rough: { amount: { min: 0, max: 40, default: 0 }, seed: { min: 0, max: 2 ** 31 - 1, default: 0 } },
-    pixel: { grid: { min: 10, max: 80, default: 0 } }, // below 10 reads as 0 (off)
+    pixel: { grid: { min: 10, max: 120, default: 0 } }, // below 10 reads as 0 (off); each starter has its own lower max, see pixelMaxFor
     corners: { radius: { min: 0, max: 100, default: 0 } },
     outline: { wall: { min: 10, max: 120, default: 40 } },
     inline: { width: { min: 5, max: 40, default: 10 }, inset: { min: 10, max: 80, default: 20 } },

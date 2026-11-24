@@ -6,7 +6,7 @@ import { resolveFamilyName } from '../engine/naming';
 import type { FontModel, GlyphModel } from '../engine/types';
 import { STARTER_FONTS } from '../fonts/catalog';
 import {
-  DEFAULT_STYLE, GROUP_IDS, STYLE_RANGES, applyBase, applyStyle, capHeight, highlightEdges, readStyle, surprise, tagModel,
+  DEFAULT_STYLE, GROUP_IDS, STYLE_RANGES, applyBase, applyStyle, capHeight, highlightEdges, pixelMaxFor, readStyle, surprise, tagModel,
   type GroupId, type Style,
 } from '../engine/style';
 
@@ -360,8 +360,8 @@ export function Playground() {
         <Slider label="Twist" unit="°" min={STYLE_RANGES.effects.twist.angle.min} max={STYLE_RANGES.effects.twist.angle.max} step={1}
           value={style.effects.twist.angle} neutral={0}
           onChange={(angle) => setEffects({ ...style.effects, twist: { angle } })} />
-        <Slider label="Pixel grid (0 = off)" unit="" min={0} max={STYLE_RANGES.effects.pixel.grid.max} step={10}
-          value={style.effects.pixel.grid} neutral={0}
+        <Slider label="Pixel grid (0 = off)" unit="" min={0} max={pixelMaxFor(fontId)} step={10}
+          value={Math.min(style.effects.pixel.grid, pixelMaxFor(fontId))} neutral={0}
           onChange={(grid) => setEffects({ ...style.effects, pixel: { grid } })} />
         <Slider label="Corner radius" unit="" min={STYLE_RANGES.effects.corners.radius.min} max={STYLE_RANGES.effects.corners.radius.max} step={1}
           value={style.effects.corners.radius} neutral={0}

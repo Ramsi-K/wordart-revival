@@ -1,0 +1,268 @@
+# Design: Studio UI
+
+Implements `requirements.md`. Uses the engine as is: `applyStyle`,
+`readStyle`, `STYLE_RANGES`, `surprise`, `highlightEdges` from
+`src/engine/style/`, `loadFont`, `exportFont`, `resolveFamilyName` from
+`src/engine/`, and `STARTER_FONTS` from `src/fonts/catalog.ts`. Visual rules:
+`.kiro/steering/design.md`.
+
+## Architecture
+
+```
+src/ui/
+  StudioApp.tsx          outer program window, title bar, layout grid
+  state/
+    studio.ts            state type, reducer, actions (pure, tested)
+    history.ts           undo/redo with transactions (pure, tested)
+    persist.ts           localStorage autosave, share-link encode/decode, style files (pure, tested)
+  font/
+    useStarter.ts        fetch + loadFont per starter, cached
+    useEditedFont.ts     applyStyle + exportFont + FontFace, debounced
+    icons.ts             live "A" icons per effect, cached per starter
+  chrome/
+    TitleBar.tsx  MenuBar.tsx  Toolbar.tsx  Toolbox.tsx  StatusBar.tsx
+    Popout.tsx  FloatingWindow.tsx  Dialog.tsx  MessageBox.tsx
+  panels/
+    Canvas.tsx  TextBox.tsx  AlphabetWindow.tsx  Palette.tsx
+    GalleryDialog.tsx  NameFontDialog.tsx  HelpDialogs.tsx  QuitScreen.tsx
+  controls/
+    effectGroups.ts      one entry per control group: id, label, icon demo style, pop-out fields
+    Field.tsx            slider + number spinner, chips, toggle, reroll
+  presets.ts             golden examples + 8 starter presets
+  music.ts               Web Audio chiptune loop
+  shortcuts.ts           keyboard shortcuts
+  styles.css             98.css import + app layout and tweaks
+```
+
+`App.tsx` renders `StudioApp`. The playground stays available at
+`?playground` as a developer tool (no link to it in the UI).
+
+### State (`state/studio.ts`)
+
+```ts
+type Doc = {                 // everything undoable (R10.1)
+  starter: string;           // catalog id, default 'bungee'
+  style: Style;
+  text: string;              // default 'MAKE SOME MISCHIEF'
+  colors: { primary: string; secondary: string }; // default purple #7a1fa2, white
+  box: { x: number; y: number; w: number; h: number }; // canvas units
+};
+type View = {                // not undoable
+  tool: 'select' | 'text' | 'hand' | 'zoom';
+  zoom: number; pan: { x: number; y: number };
+  openPopout: GroupId | null; pinned: { id: GroupId; x: number; y: number }[];
+  alphabet: { open: boolean; x: number; y: number };
+  showOriginal: boolean; statusBar: boolean; hover: string | null;
+  dialog: DialogId | null; music: boolean; quit: boolean;
+};
+```
+
+One `useReducer` over `{ history: History<Doc>, view: View }`. Components get
+state and `dispatch` through one React context. No state library.
+
+### Undo and redo (`state/history.ts`)
+
+`History<T> = { past: T[]; present: T; future: T[] }`, capped at 100 past
+entries (R10.1). Actions:
+
+- `commit(next)`: push `present` to `past`, clear `future`.
+- `preview(next)`: replace `present` without touching `past` (used while a
+  slider is being dragged).
+- `begin()` / `end()`: `begin` remembers the current `present` as the
+  transaction start; `end` pushes that start to `past` once if `present`
+  changed. Sliders call `begin` on pointer down and `end` on pointer up, so a
+  drag is one undo step (R10.2). Keyboard changes to a slider commit directly.
+
+### Live font (`font/useEditedFont.ts`)
+
+1. `useStarter(id)` fetches `${import.meta.env.BASE_URL}fonts/<id>/<file>`
+   (relative base, R16) and runs `loadFont`, cached in a module-level `Map`.
+2. `useMemo(() => applyStyle(starter, style))` gives the edited model, used
+   directly by the Alphabet window (SVG paths, like the playground).
+3. An effect, debounced with `requestAnimationFrame` plus 80 ms, runs
+   `exportFont` and loads the bytes as a `FontFace` named
+   `WRLive<counter>`, then deletes the previous face. The canvas uses that
+   family (R6.1). While a new face loads, the old one stays on screen, so
+   dragging never flickers.
+4. If R15 targets are missed for Creepster with heavy effects, move steps 2-3
+   into a Web Worker (`font/worker.ts`). Decide in task 3 by measuring, record
+   in the DevLog.
+
+### Canvas and text box (R6)
+
+- Canvas: a cream (`#fffbe8`) area of fixed logical size 1200 × 700 units,
+  scaled by `zoom` and offset by `pan`, inside a scrollable viewport with
+  98.css scroll bars.
+- `TextBox`: an absolutely positioned div at `box`, with 8 handles. The text
+  is drawn in the live font family, colour `primary`, `text-transform:
+  uppercase` (the font has capitals only). Font size is fitted to the box by
+  binary search on `scrollHeight`/`scrollWidth`, with word wrapping.
+- Pointer events with the Select tool: drag the body to move, drag a handle to
+  resize, keep the box inside the canvas (R6.4). Each drag is one undo step.
+- Text tool: the box becomes `contentEditable` (plain text only); Escape or a
+  click outside ends editing and commits.
+- Hand tool: drag pans. Zoom tool: click zooms in around the pointer,
+  Shift+click zooms out. Zoom steps: 25, 50, 75, 100, 150, 200, 300, 400%.
+- Show original outline: the same text rendered behind, in the starter font
+  (loaded once as its own `FontFace`), in light grey.
+
+### Toolbars, pop-outs and live icons (R3, R4)
+
+`controls/effectGroups.ts` is the single list that drives the Effects toolbar,
+the Effects menu and the pop-outs:
+
+```ts
+type Group = {
+  id: string; label: string; hint: string;      // tooltip and status bar text
+  demo: (s: Style) => Style;                    // icon demo strength
+  fields: Field[];                              // what the pop-out shows
+  isActive: (s: Style) => boolean;              // for the "on" dot
+  reset: (s: Style) => Style;
+};
+```
+
+Groups: Base shapes, Hole shapes, Thickness groups, Stretch (width, height),
+Slant, Wave (amount, waves per letter), Curve, Bounce, Gap, Melt, Twist,
+Rough, Pixel, Flip, Corners, Outline, Inline, plus Surprise me (an action, no
+pop-out). Field ranges come from `STYLE_RANGES`, except Pixel's max, which
+comes from the engine's per-font limit.
+
+**Live icons:** `icons.ts` renders, for each group, the glyph "A" from
+`applyStyle(starter, group.demo(DEFAULT_STYLE))` as an SVG path in a 24 × 24
+viewBox. Results are cached per starter id, computed lazily in idle time
+(`requestIdleCallback`, with a `setTimeout` fallback) so opening the app
+never stalls (R15.2). The first paint shows a plain "A" until each icon is ready.
+
+**Pop-out:** a 98.css window without a title bar, anchored under its icon. It
+contains the group's fields, a "Reset" link and a pin button. Pinning turns
+it into a `FloatingWindow` (draggable title bar with the group's name and a
+close button). Escape and outside clicks close only unpinned pop-outs (R4.3).
+
+**Field controls:** slider (`input type=range`, styled by 98.css) next to a
+number box with up/down buttons; chips for choices; a checkbox-style toggle;
+a "🎲 Reroll" button for seeds. Envelope and hole chips show small SVG
+pictures of the shape.
+
+### Toolbox (R5)
+
+Seven buttons in a two-column 98.css group: Select, Text, Hand, Zoom, Shapes,
+Holes, Surprise. Shapes and Holes open a small grid dropdown (like Paint's
+shape tool) of the envelope or hole shapes, drawn as SVG.
+
+### Menus and dialogs (R2, R13)
+
+- `MenuBar`: own component styled to match 98.css (98.css has no menu bar).
+  Items come from one table, so menus, toolbar buttons and shortcuts call
+  the same action functions. Keyboard: Alt focuses the bar, Left/Right
+  move between menus, Up/Down within a menu, Enter activates, Escape closes.
+  Disabled items are greyed (R2.8).
+- `Dialog`: a 98.css window, centred, modal (focus trapped, Escape closes).
+  `MessageBox` is a Dialog with an icon, text and OK / Yes-No buttons.
+- Help dialogs: How to use, Install your font (Windows and macOS steps),
+  Keyboard shortcuts (generated from `shortcuts.ts`), About (credits from
+  `STARTER_FONTS`, 98.css, and "Made with Kiro for Kiroween 2026").
+
+### Colours (R8)
+
+28 colours in two rows (the classic Paint palette values), plus the
+primary/secondary swatch pair. Left click sets primary, right click sets
+secondary (`contextmenu` prevented on the palette only).
+
+### Gallery and presets (R9)
+
+`presets.ts` exports `{ name, starter, style, sample }[]`:
+
+- The four golden examples, imported as JSON from
+  `.kiro/specs/style-engine/golden/*/style.json` (Vite JSON import), so the
+  gallery and the golden tests use the same files.
+- 8 starter presets designed by Kiro with the effects, Halloween-flavoured:
+  Melting Candle (Creepster, melt), Haunted Arcade (Poppins, pixel), Ghost
+  Outline (Bungee, outline), Witch's Brew (Abril, wave + curve + corners),
+  Spellbook (Zilla Slab, inline), Pumpkin Patch (Bungee, circle envelope +
+  thickness), Skeleton Key (Source Sans 3, thin + twist), Static TV (Poppins,
+  rough + slant). Ramsi can replace them.
+
+`GalleryDialog` shows 3 × 4 tiles plus a Blank tile. Each tile renders its
+preset's name in its own style as SVG paths (no FontFace per tile), cached.
+Choosing a tile is one undoable `commit` of starter + style.
+
+### Persistence and sharing (R11)
+
+- Style file: `{ app: 'wordart-revival', version: 1, starter, style, text, colors }`.
+  Open uses `readStyle` on `style`; unknown starter ids fall back to Bungee
+  with a warning in a MessageBox.
+- Share link: `#s=` + base64url of the same JSON. On start, a `#s=` hash wins
+  over localStorage. The hash is cleared after loading so later edits do not
+  keep an old link in the address bar.
+- Autosave: the `Doc` is saved to localStorage under `wordart-revival:doc`,
+  debounced 500 ms, and restored on start.
+
+### Downloads (R12)
+
+- Font: `NameFontDialog` runs `resolveFamilyName` as the user types and shows
+  its message; OK runs `exportFont` and downloads `<postScriptName>.otf`.
+- Sticker: an offscreen `<canvas>` at 2× the box size. Draw the text with
+  the live font family: first a stroke in `secondary` with width 12% of the
+  font size, `lineJoin = 'round'` (the rounded border), then the fill in
+  `primary`. Transparent background. Download as PNG via `toBlob`.
+
+### Title bar buttons (requirements Decision 1)
+
+- 🎵 Music: `music.ts` plays a 16-bar square-wave loop scheduled with the Web
+  Audio API (melody and bass, about 110 bpm, volume 0.15). Toggle starts and
+  stops it. No audio files. Off by default.
+- ⛶ Fullscreen: `document.documentElement.requestFullscreen()`; the icon
+  toggles back with `exitFullscreen()`.
+- ✕ Quit: MessageBox "Are you sure you want to quit WordArt Revival?" Yes
+  shows `QuitScreen`: black background, orange text "It is now safe to close
+  this tab.", and a Restart button that returns to the app with its state.
+- App icon: a small SVG "A" in the title bar, drawn in-app.
+
+### Shortcuts (R14.3)
+
+Ctrl+Z, Ctrl+Y / Ctrl+Shift+Z, Ctrl+S, Ctrl+O, Ctrl+E, Escape, + and -.
+Ignored while typing in a text field, except Escape.
+
+### Publishing (R16)
+
+- `vite.config.ts`: `base: './'`. Fonts are fetched through
+  `import.meta.env.BASE_URL`, so the build works in any folder.
+- `npm run zip:itch`: builds, then zips `dist/` into `wordart-revival-itch.zip`
+  with `fflate` (MIT, dev dependency). Upload to itch.io as an HTML5 project
+  ("This file will be played in the browser").
+- GitHub Pages: `.github/workflows/pages.yml` builds and deploys `dist/` with
+  the official Pages actions on every push to `main`. Ramsi enables Pages
+  (Settings → Pages → Source: GitHub Actions) once.
+- README: links to the itch.io page and the Pages URL.
+
+## Testing strategy
+
+- **Pure state tests** (Vitest): reducer actions; history (`commit`,
+  `preview`, `begin/end` gives one step per drag, 100-step cap, redo cleared
+  by a new commit); persistence (style file and share link round-trip,
+  broken input gives a message and not a crash, `#s=` beats localStorage).
+  Property tests with `fast-check`: any `Doc` survives share-link and file
+  round-trips; any action sequence keeps `past.length <= 100`.
+- **Component tests** (Vitest + jsdom + Testing Library, new dev
+  dependencies): menu keyboard navigation; pop-out open, pin and Escape;
+  every menu item and toolbar button dispatches an action (a table-driven
+  test that fails if any item is decorative, R2.8 and R1.3); greyed items.
+- **Effect groups table test:** every engine control in `STYLE_RANGES` is
+  reachable from exactly one group, so no control is missing from the UI.
+- **Browser checks** (task 14): with the Playwright MCP if Ramsi adds it to
+  Kiro, otherwise by hand: open the app, apply each golden preset, drag a
+  slider, undo, download a font, export a sticker, open a share link,
+  timings for R15.
+- Existing engine tests and the golden test stay unchanged.
+
+## Decisions and alternatives
+
+| Decision | Alternative | Why |
+|---|---|---|
+| 98.css + own React components | React95 | Lighter, plain CSS, no styling system to learn |
+| Own menu bar | A menu library | 98.css has none; a table-driven menu keeps every item tested |
+| Canvas text via live FontFace | SVG paths | What you see is the real downloaded font (R6.1) |
+| Alphabet and tiles via SVG paths | FontFace per tile | No font loading per tile; edge highlighting works |
+| `useReducer` + context | Redux/Zustand | Small state, one place, no dependency |
+| Web Audio chiptune | Audio file | Nothing to license or download |
+| Worker only if measured too slow | Worker from the start | Simpler first; R15 decides |

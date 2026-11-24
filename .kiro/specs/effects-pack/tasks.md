@@ -59,6 +59,6 @@ methods to `design.md`.
   - _Requirements: R9_
 
 - [ ] 11. Dev-time validation and new golden examples (manual)
-  - FontForge `ff_validate` on one export per effect.
-  - Ramsi tries every effect in the playground and saves new favourites as golden examples.
+  - [x] FontForge `ff_validate` on one export per effect (`npm run export:effects`): 31 fonts, all clean (Day 3).
+  - [ ] Ramsi tries every effect in the playground and saves new favourites as golden examples.
   - _Requirements: P3, spec 3 R9_
