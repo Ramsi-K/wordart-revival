@@ -64,7 +64,7 @@ describe('Title bar (R1.3, R1.4)', () => {
   it('shows the app icon and three named buttons', () => {
     setup();
     const bar = document.querySelector('.title-bar');
-    expect(bar?.querySelector('svg.app-icon')).not.toBeNull();
+    expect(bar?.querySelector('img.app-icon')?.getAttribute('src')).toBe('./favicon.svg');
     for (const name of ['Music', 'Fullscreen', 'Quit']) expect(screen.getByRole('button', { name })).toBeTruthy();
   });
 
