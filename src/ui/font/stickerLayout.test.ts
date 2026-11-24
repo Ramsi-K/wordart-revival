@@ -109,6 +109,17 @@ describe('layoutShaped on a real font (R9a.1, R9a.9)', () => {
       seen.add(sig);
     }
   });
+  it('Circle puts the whole text on one ring, even when it wraps onto several lines (Ramsi, Day 4)', () => {
+    const l = layoutShaped(bungee, 'COSMIC CANDY', { w: 220, h: 90 }, 'circle');
+    expect(new Set(l.letters.map((p) => p.line))).toEqual(new Set([0]));
+    expect(l.lineBounds.length).toBe(1);
+  });
+  it('Wave and Double Wave keep letters upright', () => {
+    for (const shape of ['wave', 'doubleWave'] as const) {
+      const l = layoutShaped(bungee, 'PHANTOM WIRE', { w: 220, h: 90 }, shape);
+      expect(l.letters.every((p) => p.angle === 0)).toBe(true);
+    }
+  });
   it('empty text gives an empty layout', () => {
     const l = layoutShaped(bungee, '', { w: 300, h: 100 }, 'circle');
     expect(l.letters).toEqual([]);

@@ -45,14 +45,19 @@ const TAU = Math.PI * 2;
 /**
  * Placements of one line in a local frame: x runs from 0 along the line, the baseline of the straight
  * line is y = 0. `advances` are the letter widths in box units, `m` the vertical metrics.
+ * `span` is the length of the shape's path (the longest line of the block, default this line):
+ * a shorter line sits centred on the same path, so all lines of a block follow parallel copies of
+ * one shape instead of each line being bent on its own (Ramsi, Day 4: scattered Wave tiles).
  */
-export function shapeLine(shape: StickerShape, advances: readonly number[], m: LineMetrics): LetterPlacement[] {
+export function shapeLine(shape: StickerShape, advances: readonly number[], m: LineMetrics, span?: number): LetterPlacement[] {
   const n = advances.length;
-  const total = advances.reduce((a, b) => a + b, 0) || 1;
+  const own = advances.reduce((a, b) => a + b, 0) || 1;
+  const total = Math.max(span ?? own, own);
+  const offset = (total - own) / 2;
   const h = m.size * LINE_HEIGHT;
   const out: LetterPlacement[] = [];
-  let cum = 0;
-  // Positions along the unscaled line.
+  let cum = offset;
+  // Positions along the unscaled path.
   const us = advances.map((a) => {
     const u = (cum + a / 2) / total;
     cum += a;
@@ -96,9 +101,12 @@ export function shapeLine(shape: StickerShape, advances: readonly number[], m: L
       case 'wave':
       case 'doubleWave': {
         const periods = shape === 'wave' ? 1 : 2;
-        const amp = (shape === 'wave' ? 0.5 : 0.35) * h;
+        // The wave height follows the path length, so short lines get a gentle wave, not a zigzag.
+        const amp = Math.min((shape === 'wave' ? 0.5 : 0.35) * h, (shape === 'wave' ? 0.12 : 0.07) * total);
         const w = TAU * periods;
-        p = { x, y: -amp * Math.sin(w * u), angle: Math.atan((-amp * w * Math.cos(w * u)) / total), sx: 1, sy: 1 };
+        // Letters stay upright and ride the wave, as in WordArt's Wave shapes. Rotating them to the
+        // slope made neighbours on short lines crash into each other (Ramsi, Day 4).
+        p = { x, y: -amp * Math.sin(w * u), angle: 0, sx: 1, sy: 1 };
         break;
       }
       case 'slantUp': {
@@ -173,7 +181,15 @@ export function layoutShaped(model: FontModel, text: string, box: { w: number; h
   const mid = (-(model.metrics.ascender + model.metrics.descender) / 2) * k0;
   const m: LineMetrics = { size: plain.size, mid };
   type Local = { glyph: GlyphModel; p: LetterPlacement }[];
-  const lines: Local[] = plain.lines.map((line) => {
+  // Circle puts the whole text on one ring, like WordArt; wrapped lines are joined with a space.
+  const space: GlyphModel = model.glyphs.find((g) => g.char === ' ') ?? { char: ' ', unicode: 32, advanceWidth: upm / 4, contours: [] };
+  const sourceLines =
+    shape === 'circle' && plain.lines.length > 1
+      ? [{ ...plain.lines[0], glyphs: plain.lines.flatMap((l, i) => (i === 0 ? l.glyphs : [space, ...l.glyphs])) }]
+      : plain.lines;
+  const widths = sourceLines.map((l) => l.glyphs.reduce((n, g) => n + g.advanceWidth * k0, 0));
+  const span = Math.max(1e-6, ...widths);
+  const lines: Local[] = sourceLines.map((line) => {
     if (shape === 'straight') {
       let pen = line.x;
       return line.glyphs.map((glyph) => {
@@ -183,7 +199,9 @@ export function layoutShaped(model: FontModel, text: string, box: { w: number; h
         return { glyph, p };
       });
     }
-    const placed = shapeLine(shape, line.glyphs.map((g) => g.advanceWidth * k0), m);
+    // Waves read best when every line makes its own whole wave; the other shapes share one path.
+    const wavy = shape === 'wave' || shape === 'doubleWave';
+    const placed = shapeLine(shape, line.glyphs.map((g) => g.advanceWidth * k0), m, wavy ? undefined : span);
     return line.glyphs.map((glyph, i) => ({ glyph, p: placed[i] }));
   });
   let fit = 1;
