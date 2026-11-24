@@ -10,6 +10,7 @@ import { stepZoom, zoomPan } from '../panels/boxes';
 import { buildSticker } from '../font/build';
 import { docToJson } from '../state/persist';
 import { downloadBlob } from './download';
+import { EFFECT_GROUPS, findGroup, resetGroup } from '../controls/effectGroups';
 export type ActionCtx = { state: StudioState; dispatch: Dispatch<Action> };
 export type ActionDef = {
   id: string;
@@ -37,16 +38,16 @@ const zoomBy = (c: ActionCtx, dir: 1 | -1) => {
 };
 export const isDefaultStyle = (s: StudioState): boolean =>
   JSON.stringify(s.history.present.style) === JSON.stringify(DEFAULT_STYLE);
-/** Effects menu entries (R2.6). Greyed until task 6 builds the pop-outs; task 6's effect group list replaces them. */
-export const EFFECT_ENTRIES: readonly { id: string; label: string }[] = [
-  { id: 'base', label: 'Base shapes' }, { id: 'holes', label: 'Hole shapes' },
-  { id: 'thickness', label: 'Thickness groups' }, { id: 'stretch', label: 'Stretch' },
-  { id: 'slant', label: 'Slant' }, { id: 'wave', label: 'Wave' }, { id: 'curve', label: 'Curve' },
-  { id: 'bounce', label: 'Bounce' }, { id: 'gap', label: 'Gap' }, { id: 'melt', label: 'Melt' },
-  { id: 'twist', label: 'Twist' }, { id: 'rough', label: 'Rough' }, { id: 'pixel', label: 'Pixel' },
-  { id: 'flip', label: 'Flip' }, { id: 'corners', label: 'Corners' }, { id: 'outline', label: 'Outline' },
-  { id: 'inline', label: 'Inline' },
-];
+/** Opens the pop-out of an effect group. A group that is pinned is closed instead (its window is already open). */
+export function openGroup(c: ActionCtx, id: string): void {
+  if (c.state.view.pinned.some((p) => p.id === id)) view(c, { pinned: c.state.view.pinned.filter((p) => p.id !== id) });
+  else view(c, { openPopout: id });
+}
+/** Toolbar icon click: opens the pop-out, or closes it when it is already open. */
+export function togglePopout(c: ActionCtx, id: string): void {
+  if (c.state.view.openPopout === id) view(c, { openPopout: null });
+  else openGroup(c, id);
+}
 let surpriseCounter = 0;
 /** Message box dialog ids: `error:<text>`, `warning:<text>`, `info:<text>` (DialogHost). */
 export const messageDialog = (icon: 'error' | 'warning' | 'info', text: string): string => `${icon}:${text}`;
@@ -97,7 +98,14 @@ const ACTION_LIST: ActionDef[] = [
     id: 'edit.text', label: 'Edit preview text', hint: 'Type your own words on the canvas.',
     run: (c) => view(c, { tool: 'text' }),
   },
-  pending('edit.resetEffect', 'Reset selected effect', 'Put the open effect back to its default.', (s) => s.view.openPopout !== null),
+  {
+    id: 'edit.resetEffect', label: 'Reset selected effect', hint: 'Put the open effect back to its default.',
+    run: (c) => {
+      const g = findGroup(c.state.view.openPopout);
+      if (g) c.dispatch({ type: 'doc', change: { style: resetGroup(g, c.state.history.present.style) } });
+    },
+    enabled: (s) => findGroup(s.view.openPopout) !== undefined,
+  },
   {
     id: 'edit.resetAll', label: 'Reset all', hint: 'Put every effect back to its default.',
     run: (c) => c.dispatch({ type: 'doc', change: { style: DEFAULT_STYLE } }),
@@ -143,11 +151,10 @@ const ACTION_LIST: ActionDef[] = [
     id: 'font.info', label: 'Font information and credits', hint: 'Who made the starter fonts and under which license.',
     run: (c) => view(c, { dialog: 'about' }),
   },
-  ...EFFECT_ENTRIES.map(
-    (e): ActionDef => ({
-      id: 'effects.' + e.id, label: e.label, hint: `Open the ${e.label} controls.`,
-      run: (c) => view(c, { openPopout: e.id }),
-      enabled: () => false, // no pop-out exists yet (task 6), so choosing one would show nothing
+  ...EFFECT_GROUPS.map(
+    (g): ActionDef => ({
+      id: 'effects.' + g.id, label: g.label, hint: g.hint,
+      run: (c) => openGroup(c, g.id),
     }),
   ),
   {

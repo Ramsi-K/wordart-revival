@@ -6,7 +6,8 @@ import { DEFAULT_STYLE } from '../../engine/style/style';
 import { STARTER_FONTS } from '../../fonts/catalog';
 import { reducer, initialState, DEFAULT_DOC } from '../state/studio';
 import type { Action, StudioState } from '../state/studio';
-import { ACTIONS, EFFECT_ENTRIES, isEnabled, runAction } from './actions';
+import { EFFECT_GROUPS } from '../controls/effectGroups';
+import { ACTIONS, isEnabled, runAction } from './actions';
 import { DialogHost } from './DialogHost';
 import { MenuBar } from './MenuBar';
 import { MENUS } from './menus';
@@ -38,14 +39,14 @@ const setup = (start?: StudioState) => {
   return { probe, user };
 };
 /** A state where undo, redo, Reset all and Reset selected effect are all available. */
-function busyState(starter: string): StudioState {
+function busyState(starter: string, popout = 'slant'): StudioState {
   let s = initialState({ ...DEFAULT_DOC, starter });
   const act = (a: Action) => (s = reducer(s, a));
   act({ type: 'doc', change: { text: 'ONE' } });
   act({ type: 'doc', change: { style: { ...DEFAULT_STYLE, shape: { ...DEFAULT_STYLE.shape, slant: 10 } } } });
   act({ type: 'doc', change: { text: 'TWO' } });
   act({ type: 'undo' });
-  act({ type: 'view', change: { openPopout: 'some-effect' } });
+  act({ type: 'view', change: { openPopout: popout } });
   return s;
 }
 const menuItem = (name: string | RegExp): HTMLElement => {
@@ -87,14 +88,14 @@ describe('menu table (R2)', () => {
     }
   });
 });
-/** Effects entries stay greyed until task 6 builds the pop-outs; no other item may be greyed in a busy state. */
+/** In a busy state no item may be greyed, so none is silently dead. */
 const allItems = MENUS.flatMap((m) => m.items.flatMap((i) => (i === 'separator' ? [] : [{ menu: m.label, action: i.action }])));
-const GREYED_UNTIL_TASK_6 = new Set(EFFECT_ENTRIES.map((e) => 'effects.' + e.id));
 describe('every item does something (R2.8, table-driven)', () => {
-  const items = allItems.filter((i) => !GREYED_UNTIL_TASK_6.has(i.action));
+  const items = allItems;
   const snapshot = (s: StudioState) => JSON.stringify(s);
   // Choosing the font already in use is a no-op by nature, so each item gets two starting states.
-  const starts = () => [busyState('poppins'), busyState('bungee')];
+  // A different pop-out is open in each, so every Effects item opens something in one of them.
+  const starts = () => [busyState('poppins'), busyState('bungee', 'wave')];
   it.each(items)('action $action changes the state when enabled', ({ action }) => {
     const changed = starts().some((s) => {
       const sent: Action[] = [];
@@ -120,19 +121,16 @@ describe('every item does something (R2.8, table-driven)', () => {
   });
 });
 describe('greyed items (R2.8)', () => {
-  it.each([...GREYED_UNTIL_TASK_6])('%s is greyed, does nothing and opens nothing', async (action) => {
-    expect(isEnabled(action, busyState('bungee'))).toBe(false);
-    const sent: Action[] = [];
-    expect(runAction(action, { state: busyState('bungee'), dispatch: (a) => void sent.push(a) })).toBe(false);
-    expect(sent).toEqual([]);
-    const { user } = setup();
+  it('Effects items open their pop-out', async () => {
+    const { probe, user } = setup(busyState('bungee'));
     await user.click(screen.getByRole('menuitem', { name: 'Effects' }));
-    expect(document.querySelector(`[data-action="${action}"]`)!.getAttribute('aria-disabled')).toBe('true');
+    for (const g of EFFECT_GROUPS) expect(document.querySelector(`[data-action="effects.${g.id}"]`)!.getAttribute('aria-disabled')).toBe('false');
+    await user.click(document.querySelector<HTMLElement>('[data-action="effects.melt"]')!);
+    expect(probe.current!.view.openPopout).toBe('melt');
   });
-  it('only the Effects entries are greyed in a busy state, so no other item is silently dead', () => {
+  it('no item is greyed in a busy state, so no item is silently dead', () => {
     const s = busyState('bungee');
-    const greyed = allItems.filter((i) => !isEnabled(i.action, s)).map((i) => i.action);
-    expect(new Set(greyed)).toEqual(GREYED_UNTIL_TASK_6);
+    expect(allItems.filter((i) => !isEnabled(i.action, s))).toEqual([]);
   });
   it('shows Undo, Redo, Reset selected effect and Reset all greyed on a fresh state, and clicking does nothing', async () => {
     const { probe, user } = setup();

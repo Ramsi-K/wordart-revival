@@ -30,7 +30,7 @@ are not changed. Requirements refer to `requirements.md`, design to `design.md`.
   - Tests: file round-trip through the UI; name dialog shows reserved-name messages; sticker export produces a PNG blob with transparent background.
   - _Requirements: R3.1, R11.1, R11.2, R12_
 
-- [ ] 6. Effects toolbar, live icons and pop-outs
+- [x] 6. Effects toolbar, live icons and pop-outs
   - `effectGroups.ts`, `icons.ts`, `Popout`, `FloatingWindow` pinning, `Field` controls with one undo step per drag, Reset per effect, Effects menu.
   - Tests: groups table covers every `STYLE_RANGES` control; pop-out open/pin/Escape; a drag is one undo step.
   - _Requirements: R2.6, R3.2-R3.5, R4_

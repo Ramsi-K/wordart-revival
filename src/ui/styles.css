@@ -325,3 +325,107 @@ body {
 .name-ok {
   color: #000;
 }
+/* Effects toolbar, pop-outs, pinned windows (task 6) */
+.effect-slot {
+  position: relative;
+}
+.effect-button {
+  position: relative;
+  min-width: 32px;
+  min-height: 32px;
+}
+.effect-button[aria-pressed='true'] {
+  box-shadow: inset -1px -1px #fff, inset 1px 1px #808080;
+  background: repeating-conic-gradient(#c0c0c0 0% 25%, #fff 0% 50%) 0 0 / 2px 2px;
+}
+.effect-dot {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #000080;
+}
+.popout,
+.floating-window {
+  background: silver;
+  box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf, inset -2px -2px #808080, inset 2px 2px #fff;
+}
+.popout {
+  position: absolute;
+  top: 100%;
+  z-index: 20;
+  width: 260px;
+  padding: 6px;
+  box-sizing: border-box;
+}
+.popout-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.pin-button {
+  min-width: 0;
+  padding: 0 4px;
+  min-height: 20px;
+}
+.floating-window {
+  position: fixed;
+  z-index: 30;
+  width: 260px;
+}
+.floating-window .title-bar {
+  touch-action: none;
+  cursor: move;
+}
+.effect-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.field-row input[type='range'] {
+  flex: 1;
+  min-width: 0;
+}
+.field-number {
+  width: 56px;
+}
+.field-unit {
+  width: 14px;
+}
+.field-toggle {
+  display: flex;
+  align-items: center;
+}
+.field-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.chip {
+  min-width: 26px;
+  min-height: 26px;
+  padding: 2px;
+}
+.chip[aria-pressed='true'] {
+  box-shadow: inset -1px -1px #fff, inset 1px 1px #808080;
+  background: #fff;
+}
+.reset-link {
+  align-self: flex-start;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+  color: #0000ee;
+  text-decoration: underline;
+}

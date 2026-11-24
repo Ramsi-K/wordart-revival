@@ -1,5 +1,5 @@
 // The six menus, from one table (R2). Items name actions from actions.ts.
-import { EFFECT_ENTRIES } from './actions';
+import { EFFECT_GROUPS } from '../controls/effectGroups';
 import { STARTER_FONTS } from '../../fonts/catalog';
 export type MenuItem = { action: string } | 'separator';
 export type Menu = { id: string; label: string; items: readonly MenuItem[] };
@@ -30,7 +30,7 @@ export const MENUS: readonly Menu[] = [
   },
   {
     id: 'effects', label: 'Effects',
-    items: [...EFFECT_ENTRIES.map((e) => a('effects.' + e.id)), 'separator', a('effects.surprise')],
+    items: [...EFFECT_GROUPS.map((e) => a('effects.' + e.id)), 'separator', a('effects.surprise')],
   },
   {
     id: 'help', label: 'Help',

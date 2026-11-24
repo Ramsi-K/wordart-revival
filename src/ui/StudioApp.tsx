@@ -3,6 +3,9 @@ import './styles.css';
 import { DialogHost } from './chrome/DialogHost';
 import { MenuBar } from './chrome/MenuBar';
 import { runAction } from './chrome/actions';
+import { EffectsToolbar } from './chrome/EffectsToolbar';
+import { PinnedWindows } from './chrome/Popout';
+import { EFFECT_GROUPS } from './controls/effectGroups';
 import { FileToolbar, OpenStyleInput } from './chrome/Toolbar';
 import { StatusBar } from './chrome/StatusBar';
 import { useShortcuts } from './chrome/useShortcuts';
@@ -70,7 +73,7 @@ function Shell({ warning }: { warning?: string }) {
         <div className="window-body studio-body">
           <MenuBar />
           <FileToolbar />
-          <div className="studio-toolbar" role="toolbar" aria-label="Effects toolbar" />
+          <EffectsToolbar />
           <div className="studio-main">
             <aside className="studio-toolbox" aria-label="Toolbox" />
             <main className="studio-canvas" aria-label="Canvas">
@@ -86,6 +89,7 @@ function Shell({ warning }: { warning?: string }) {
           <StatusBar fallback={warning} />
         </div>
       </div>
+      <PinnedWindows groups={EFFECT_GROUPS} />
       <DialogHost />
       <OpenStyleInput />
     </>

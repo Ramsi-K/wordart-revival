@@ -1,5 +1,51 @@
 # DevLog
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 4 (2026-11-24): Studio UI task 6, effects toolbar, live icons and pop-outs
+**What was done.** The Effects toolbar is real. Seventeen effect groups sit in
+one table (`controls/effectGroups.ts`), and the toolbar icons, the Effects menu
+and the actions all read it. Each icon is a live picture: it draws the "A" of
+the current starter font with that group's effect turned up, one icon per idle
+period and cached per starter and group, with a grey "A" until it is ready. Click
+an icon and a pop-out opens under it with sliders and number boxes, chips,
+toggles and Reroll buttons. Pin turns the pop-out into a draggable floating
+window, and several can be pinned. Escape, an outside click or the icon again
+closes an unpinned one. Each group has a Reset link, and Edit → Reset selected
+effect does the same thing. A slider drag is one undo step. All 29 style ranges
+have a control. Pixel goes from 0 (off) to the starter font's own maximum, as
+Ramsi chose. Tests: a table test that covers all 29 ranges exactly once, a
+check that each icon demo differs from the plain "A" and lights only its own
+group, open/pin/Escape tests, a drag test (5 changes, 1 undo step), and a
+property test that Reset leaves other groups alone. Final checks: `timeout 3000
+npm test` 45 files, 698 tests passed (golden test unchanged), `npm run build`
+passed.
+**Kiro features used.**
+- *Spec (studio-ui).* R2.6, R3 and R4 gave the group order, the icon behaviour
+  and the pop-out rules, so the tests came straight from the requirements.
+- *Steering (testing.md and font-engine.md).* The "icons draw the real glyph"
+  approach reuses `applyStyle`, so an icon can never disagree with the exported
+  font.
+- *Workflow steps with an independent review.* The reviewer checked R2.6 to R4.5
+  line by line against the code and returned APPROVED on the first round with
+  no findings. It also confirmed that the only existing test touched was
+  `MenuBar.test.tsx`, where the "greyed until task 6" cases became "enabled and
+  opens", and nothing was weakened. Last round's review had found 17 dead menu
+  items. This task is where those items were made real, and the "every item does
+  something" test now covers them with no filter.
+**Spec ambiguity choices.** Recorded in design.md. Pixel values below 10 become
+0, as `readStyle` does. Quiet fields (seeds, wave length, melt width, outline
+wall, inline width and inset, thinnest allowed) do not light the "in use" dot,
+but Reset still resets them. Turning Outline on turns Inline off and the other
+way round. Thinning limit is the last slider of the Thickness groups, and the
+two seeds are the Reroll buttons of Melt and Rough. A pinned group has no
+pop-out, its icon shows pressed, and clicking it or choosing it in the menu
+closes its window. A click in the menu bar does not close a pop-out, so Reset
+selected effect can act on it. The pop-out slides left if it would leave the
+window. Hovering a thickness group to highlight edges waits for the Alphabet
+window in task 8.
+**What did not work.** Three test-side mistakes showed up in the first run of
+the new tests and were fixed in one pass. Nothing was checked in a real browser
+yet (task 14).
+**Next.** Task 7.
 ## Day 4 (2026-11-24): Studio UI task 5, file actions and downloads
 **What was done.** Every File item is real now. A File toolbar row (New, Open,
 Save, Undo, Redo, Download font) shares the action table with the menus and
