@@ -3,15 +3,16 @@ import { useId } from 'react';
 import type { ChangeEvent } from 'react';
 import { useHint } from '../chrome/StatusBar';
 import { useStudio } from '../state/StudioContext';
-import { getAt, setField } from './effectGroups';
+import { armedId, readField, writeField } from './effectGroups';
 import type { Field as FieldDef, SliderField } from './effectGroups';
 import { ShapePicture } from './shapePictures';
 const RANDOM_SEED_LIMIT = 2 ** 31;
 function SliderControl({ field }: { field: SliderField }) {
   const { state, dispatch } = useStudio();
   const id = useId();
-  const { style, starter } = state.history.present;
-  const value = getAt(style, field.path) as number;
+  const doc = state.history.present;
+  const { starter } = doc;
+  const value = readField(doc, field) as number;
   const max = field.max(starter);
   // A drag, or a run of arrow-key presses, is one transaction: previews while it lasts, one undo step at the end.
   const change = (raw: number) => {
@@ -19,7 +20,7 @@ function SliderControl({ field }: { field: SliderField }) {
     const clamped = Math.min(max, Math.max(field.min, raw));
     const v = field.snap ? field.snap(clamped) : clamped;
     dispatch({ type: 'begin' });
-    dispatch({ type: 'doc', mode: 'preview', change: { style: setField(style, field, v) } });
+    dispatch({ type: 'doc', mode: 'preview', change: writeField(doc, field, v) });
   };
   const end = () => dispatch({ type: 'end' });
   // Thickness rows light up their edges in the Alphabet window (R7.3).
@@ -72,12 +73,12 @@ function SliderControl({ field }: { field: SliderField }) {
 }
 export function Field({ field }: { field: FieldDef }) {
   const { state, dispatch } = useStudio();
-  const style = state.history.present.style;
+  const doc = state.history.present;
   const hint = useHint(field.label);
-  const set = (v: unknown) => dispatch({ type: 'doc', change: { style: setField(style, field, v) } });
+  const set = (v: unknown) => dispatch({ type: 'doc', change: writeField(doc, field, v) });
   if (field.kind === 'slider') return <SliderControl field={field} />;
   if (field.kind === 'chips') {
-    const value = getAt(style, field.path);
+    const value = readField(doc, field);
     return (
       <div className="field" role="group" aria-label={field.label}>
         <div className="field-chips">
@@ -103,11 +104,30 @@ export function Field({ field }: { field: FieldDef }) {
       <div className="field field-toggle">
         <input
           type="checkbox"
-          id={`${field.path}`}
-          checked={getAt(style, field.path) === true}
+          id={`${armedId(field)}`}
+          checked={readField(doc, field) === true}
           onChange={(e) => set(e.target.checked)}
         />
-        <label htmlFor={`${field.path}`}>{field.label}</label>
+        <label htmlFor={`${armedId(field)}`}>{field.label}</label>
+      </div>
+    );
+  }
+  if (field.kind === 'colour') {
+    const armed = state.view.armedColour === armedId(field);
+    const value = String(readField(doc, field));
+    return (
+      <div className="field field-colour">
+        <span id={`${armedId(field)}-label`}>{field.label}</span>
+        <button
+          type="button"
+          className="colour-swatch"
+          aria-labelledby={`${armedId(field)}-label`}
+          aria-pressed={armed}
+          title={`${field.label}: click, then click a palette colour`}
+          style={{ background: value }}
+          onClick={() => dispatch({ type: 'view', change: { armedColour: armed ? null : armedId(field) } })}
+        />
+        <span className="field-unit">{armed ? 'now click a palette colour' : value}</span>
       </div>
     );
   }

@@ -5,6 +5,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EFFECT_GROUPS } from '../controls/effectGroups';
+import { STICKER_GROUPS } from '../controls/stickerGroups';
 import { canUndo } from '../state/history';
 import { StudioApp } from '../StudioApp';
 import { DEFAULT_DOC, initialState, reducer } from '../state/studio';
@@ -49,12 +50,12 @@ describe('Effects toolbar (R3.2 to R3.4)', () => {
     const bar = screen.getByRole('toolbar', { name: 'Effects toolbar' });
     for (const g of EFFECT_GROUPS) expect(within(bar).getByRole('button', { name: g.label }).getAttribute('title')).toContain(g.label);
     expect(within(bar).getByRole('button', { name: 'Surprise me' })).toBeTruthy();
-    expect(within(bar).getAllByRole('button')).toHaveLength(EFFECT_GROUPS.length + 1);
+    expect(within(bar).getAllByRole('button')).toHaveLength(EFFECT_GROUPS.length + STICKER_GROUPS.length + 1);
   });
   it('shows a live "A" path once the starter font has loaded', async () => {
     render(<StudioApp />);
     const bar = screen.getByRole('toolbar', { name: 'Effects toolbar' });
-    await vi.waitFor(() => expect(bar.querySelectorAll('svg path').length).toBe(EFFECT_GROUPS.length), { timeout: 20000 });
+    await vi.waitFor(() => expect(bar.querySelectorAll('.effect-slot:not([data-sticker]) svg path').length).toBe(EFFECT_GROUPS.length), { timeout: 20000 });
   });
   it('Surprise me changes the style as one undo step', async () => {
     const { probe, user } = setup();

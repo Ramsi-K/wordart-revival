@@ -8,7 +8,7 @@ import { StudioContext } from '../state/StudioContext';
 import { DEFAULT_DOC, DEFAULT_VIEW, initialState, reducer } from '../state/studio';
 import type { Action, Doc, StudioState } from '../state/studio';
 import { StudioApp } from '../StudioApp';
-import { Canvas, CAPTION } from './Canvas';
+import { Canvas } from './Canvas';
 // Only the network is mocked: the font bytes come from public/fonts.
 beforeEach(() => {
   window.localStorage.clear();
@@ -42,15 +42,14 @@ function Harness({ doc = DEFAULT_DOC, view = {} }: { doc?: Doc; view?: Partial<t
 }
 const box = () => screen.getByTestId('textbox');
 describe('Canvas and text box (R6)', () => {
-  it('shows the default text and the caption in the studio at / (R6.2, R6.7)', () => {
+  it('shows the default text in the studio at / (R6.2)', () => {
     render(<StudioApp />);
     expect(screen.getByRole('textbox', { name: 'Preview text' }).textContent).toBe('MAKE SOME MISCHIEF');
-    expect(screen.getByText(CAPTION)).toBeTruthy();
   });
-  it('draws the text in the text colour (black by default) on a white background, with 8 handles (R6.3, R6.5)', () => {
+  it('draws the text in the text colour (white by default) on the Kiro purple background, with 8 handles (R6.3, R6.5)', () => {
     render(<Harness />);
-    expect(screen.getByRole('textbox', { name: 'Preview text' }).style.color).toBe('rgb(0, 0, 0)');
-    expect(screen.getByTestId('canvas-stage').style.background).toBe('rgb(255, 255, 255)');
+    expect(screen.getByRole('textbox', { name: 'Preview text' }).style.color).toBe('rgb(255, 255, 255)');
+    expect(screen.getByTestId('canvas-stage').style.background).toBe('rgb(122, 31, 162)');
     expect(box().querySelectorAll('.handle').length).toBe(8);
   });
   it('dragging the body moves the box as one undo step, inside the canvas (R6.3, R6.4)', () => {

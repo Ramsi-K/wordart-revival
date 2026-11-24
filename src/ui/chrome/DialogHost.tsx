@@ -5,6 +5,7 @@ import { ACTIONS, PENDING_PREFIX } from './actions';
 import { Dialog } from './Dialog';
 import { MessageBox } from './MessageBox';
 import type { MessageIcon } from './MessageBox';
+import { GalleryDialog } from './GalleryDialog';
 import { SaveAsDialog, ShareDialog } from './FileDialogs';
 import { NameFontDialog } from '../panels/NameFontDialog';
 
@@ -56,6 +57,7 @@ export function DialogHost() {
       </Dialog>
     );
   }
+  if (id === 'gallery') return <GalleryDialog />;
   if (id === 'saveAs') return <SaveAsDialog />;
   if (id === 'share') return <ShareDialog />;
   if (id === 'nameFont' || id === 'nameFont:name') return <NameFontDialog download={id === 'nameFont'} />;

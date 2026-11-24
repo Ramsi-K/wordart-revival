@@ -1,5 +1,8 @@
 import { useEffect, useReducer } from 'react';
 import { EFFECT_GROUPS, isGroupActive } from '../controls/effectGroups';
+import { STICKER_GROUPS } from '../controls/stickerGroups';
+import { StickerArt } from '../font/stickerSvg';
+import { DEFAULT_STICKER } from '../font/stickerStyle';
 import type { EffectGroup } from '../controls/effectGroups';
 import { cachedIcon, computeIconsLazily } from '../font/icons';
 import { useStarter } from '../font/useStarter';
@@ -24,6 +27,16 @@ function EffectIcon({ group, starter }: { group: EffectGroup; starter: string })
     </svg>
   );
 }
+/** Icon of a sticker group: the letters "AB" with only that sticker effect on, in the current starter font. */
+function StickerIcon({ group, starter }: { group: EffectGroup; starter: string }) {
+  const { starter: loaded } = useStarter(starter);
+  if (!loaded || !group.stickerDemo) return <EffectIcon group={group} starter={starter} />;
+  return (
+    <span className="sticker-icon" aria-hidden="true">
+      <StickerArt model={loaded.model} text="AB" box={{ w: 72, h: 48 }} margin={8} sticker={group.stickerDemo(DEFAULT_STICKER)} textColor="#000000" />
+    </span>
+  );
+}
 function EffectButton({ group }: { group: EffectGroup }) {
   const studio = useStudio();
   const { state } = studio;
@@ -31,9 +44,9 @@ function EffectButton({ group }: { group: EffectGroup }) {
   const hint = useHint(`${group.label}: ${group.hint}`);
   const open = state.view.openPopout === group.id;
   const pinned = state.view.pinned.some((p) => p.id === group.id);
-  const on = isGroupActive(group, state.history.present.style);
+  const on = isGroupActive(group, state.history.present.style, state.history.present.sticker);
   return (
-    <div className={`effect-slot${open ? ' open' : ''}`} data-group={group.id}>
+    <div className={`effect-slot${open ? ' open' : ''}`} data-group={group.id} data-sticker={group.stickerDemo ? 'true' : undefined}>
       <button
         type="button"
         className="tool-button effect-button"
@@ -46,7 +59,7 @@ function EffectButton({ group }: { group: EffectGroup }) {
         onClick={() => togglePopout(studio, group.id)}
         {...hint}
       >
-        <EffectIcon group={group} starter={starter} />
+        {group.stickerDemo ? <StickerIcon group={group} starter={starter} /> : <EffectIcon group={group} starter={starter} />}
         {on && <span className="effect-dot" role="img" aria-label="in use" />}
       </button>
       {open && <Popout group={group} />}
@@ -69,8 +82,8 @@ export function EffectsToolbar() {
     if (open === null) return;
     const onDown = (e: Event) => {
       const t = e.target as Element | null;
-      // The menu bar counts as inside, so Edit → Reset selected effect still has its pop-out.
-      if (t?.closest?.('.effect-slot.open, .studio-menubar')) return;
+      // The menu bar counts as inside, so Edit → Reset selected effect still has its pop-out. So does the palette, which gives colours to the pop-out's swatches.
+      if (t?.closest?.('.effect-slot.open, .studio-menubar, .palette')) return;
       dispatch({ type: 'view', change: { openPopout: null } });
     };
     document.addEventListener('pointerdown', onDown);
@@ -81,6 +94,11 @@ export function EffectsToolbar() {
       {EFFECT_GROUPS.map((g) => (
         <EffectButton key={g.id} group={g} />
       ))}
+      <span className="toolbar-separator" role="separator" aria-orientation="vertical" />
+      {STICKER_GROUPS.map((g) => (
+        <EffectButton key={g.id} group={g} />
+      ))}
+      <span className="toolbar-separator" role="separator" aria-orientation="vertical" />
       <button
         type="button"
         className="tool-button"

@@ -30,7 +30,7 @@ Out of scope: lowercase and digits (spec 6), colour inside the font file.
 ## Glossary
 
 - **Primary colour / secondary colour:** the two swatches left of the palette, as in Paint. The Fill tool pours the primary colour (left click) or secondary colour (right click). Secondary also colours the sticker border.
-- **Text colour / background colour:** the colours the Fill tool has poured onto the letters and onto the canvas background. Defaults: black letters, white background.
+- **Text colour / background colour:** the colours the Fill tool has poured onto the letters and onto the canvas background. Defaults: white letters on Kiro purple (#7a1fa2), to match the Kiro icon (Ramsi, Day 4).
 - **Pop-out:** the small panel that opens under a toolbar icon with that effect's sliders, as in the mockup.
 - **Pinned pop-out:** a pop-out kept open as a small floating window.
 - **Preset:** a named, saved style with its starter font (spec 3 R7 style file plus a starter id).
@@ -97,7 +97,7 @@ Out of scope: lowercase and digits (spec 6), colour inside the font file.
 4. The box SHALL stay inside the canvas.
 5. The text SHALL be drawn in the text colour on the background colour (R8). **Show original outline** (View) SHALL draw the starter font's outline behind it.
 6. Zoom: 25% to 400%, with Fit canvas. Pan with the Hand tool or the scroll bars.
-7. A short caption under the box SHALL read **YOUR LETTERS. YOUR FONT.**, as in the mockup.
+7. ~~Caption under the box~~ Removed (Ramsi, Day 4: distracting). The canvas shows only the text box.
 
 ### R7. Alphabet window
 
@@ -110,7 +110,7 @@ Out of scope: lowercase and digits (spec 6), colour inside the font file.
 1. The palette SHALL show 28 colours in two rows, as in Paint. Left click sets the primary colour, right click sets the secondary colour.
 2. Clicking a palette colour SHALL also switch to the Fill tool, and the cursor SHALL become a paint can over the canvas.
 3. With the Fill tool, clicking the letters SHALL set the text colour and clicking anywhere else on the canvas SHALL set the background colour. Left click pours the primary colour, right click the secondary colour. Each pour is one undo step and is saved with the document.
-4. The sticker PNG SHALL use the text colour for the letters. Its background SHALL be transparent while the background colour is the default white, and the background colour once one has been poured.
+4. The sticker PNG SHALL use the text colour for the letters. Its background SHALL be transparent until a background colour has been poured, and that colour afterwards.
 5. Colours affect only the canvas, Alphabet window and sticker. The downloaded font has no colour (fonts cannot hold it), and Help → How to use SHALL say so in one sentence.
 
 ### R9. WordArt Gallery (presets)

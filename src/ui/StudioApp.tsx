@@ -5,7 +5,7 @@ import { MenuBar } from './chrome/MenuBar';
 import { runAction } from './chrome/actions';
 import { EffectsToolbar } from './chrome/EffectsToolbar';
 import { PinnedWindows } from './chrome/Popout';
-import { EFFECT_GROUPS } from './controls/effectGroups';
+import { ALL_GROUPS } from './controls/effectGroups';
 import { FileToolbar, OpenStyleInput } from './chrome/Toolbar';
 import { Toolbox } from './chrome/Toolbox';
 import { StatusBar } from './chrome/StatusBar';
@@ -92,12 +92,15 @@ function Shell({ warning }: { warning?: string }) {
             <button type="button" className="download-button" onClick={() => runAction('file.download', studio)}>
               Download font
             </button>
+            <button type="button" className="download-button sticker-download" onClick={() => runAction('file.sticker', studio)}>
+              Download sticker (.png)
+            </button>
           </div>
           <StatusBar fallback={warning} />
         </div>
       </div>
       <AlphabetWindow />
-      <PinnedWindows groups={EFFECT_GROUPS} />
+      <PinnedWindows groups={ALL_GROUPS} />
       <DialogHost />
       <OpenStyleInput />
     </>

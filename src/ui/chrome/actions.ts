@@ -1,7 +1,6 @@
 // The action table: menus, shortcuts (and later toolbar buttons) all call these (design: Menus and dialogs).
 import type { Dispatch } from 'react';
 import { canRedo, canUndo } from '../state/history';
-import { DEFAULT_DOC } from '../state/studio';
 import type { Action, StudioState } from '../state/studio';
 import { DEFAULT_STYLE } from '../../engine/style/style';
 import { surprise } from '../../engine/style/surprise';
@@ -10,7 +9,7 @@ import { stepZoom, zoomPan } from '../panels/boxes';
 import { buildSticker } from '../font/build';
 import { docToJson } from '../state/persist';
 import { downloadBlob } from './download';
-import { EFFECT_GROUPS, findGroup, resetGroup } from '../controls/effectGroups';
+import { EFFECT_GROUPS, findGroup, resetGroupDoc } from '../controls/effectGroups';
 export type ActionCtx = { state: StudioState; dispatch: Dispatch<Action> };
 export type ActionDef = {
   id: string;
@@ -71,8 +70,8 @@ function exportSticker(c: ActionCtx): void {
 }
 const ACTION_LIST: ActionDef[] = [
   {
-    id: 'file.new', label: 'New', hint: 'Start again from the plain starter font.',
-    run: (c) => c.dispatch({ type: 'replaceDoc', doc: { ...DEFAULT_DOC, starter: c.state.history.present.starter } }),
+    id: 'file.new', label: 'New', hint: 'Open the WordArt Gallery and start from a look.',
+    run: (c) => view(c, { dialog: 'gallery' }),
   },
   {
     id: 'file.open', label: 'Open style…', hint: 'Open a saved style file.',
@@ -102,7 +101,7 @@ const ACTION_LIST: ActionDef[] = [
     id: 'edit.resetEffect', label: 'Reset selected effect', hint: 'Put the open effect back to its default.',
     run: (c) => {
       const g = findGroup(c.state.view.openPopout);
-      if (g) c.dispatch({ type: 'doc', change: { style: resetGroup(g, c.state.history.present.style) } });
+      if (g) c.dispatch({ type: 'doc', change: resetGroupDoc(g, c.state.history.present) });
     },
     enabled: (s) => findGroup(s.view.openPopout) !== undefined,
   },

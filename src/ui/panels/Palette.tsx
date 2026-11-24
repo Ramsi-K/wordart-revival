@@ -1,6 +1,7 @@
 // Colour palette (R8.1, R8.2): 28 classic Paint colours in two rows of 14 (top row first). Left
 // click sets the primary colour, right click the secondary colour; either also picks the Fill tool.
 // Each colour change is one undo step.
+import { setArmedColour } from '../controls/effectGroups';
 import { useStudio } from '../state/StudioContext';
 import type { Colors } from '../state/studio';
 
@@ -24,6 +25,14 @@ export const PALETTE: readonly { name: string; hex: string }[] = [
 export function Palette() {
   const { state, dispatch } = useStudio();
   const { colors } = state.history.present;
+  const armed = state.view.armedColour;
+  // A sticker colour swatch that is waiting gets the next palette click (R9a.6).
+  const give = (hexColour: string): boolean => {
+    if (armed === null) return false;
+    dispatch({ type: 'doc', change: setArmedColour(state.history.present, armed, hexColour) });
+    dispatch({ type: 'view', change: { armedColour: null } });
+    return true;
+  };
   const pick = (next: Colors) => {
     dispatch({ type: 'doc', change: { colors: next } });
     dispatch({ type: 'view', change: { tool: 'fill' } });
@@ -43,10 +52,10 @@ export function Palette() {
             aria-label={c.name}
             title={`${c.name}: left click for the first colour, right click for the second colour`}
             style={{ background: c.hex }}
-            onClick={() => pick({ ...colors, primary: c.hex })}
+            onClick={() => give(c.hex) || pick({ ...colors, primary: c.hex })}
             onContextMenu={(e) => {
               e.preventDefault();
-              pick({ ...colors, secondary: c.hex });
+              give(c.hex) || pick({ ...colors, secondary: c.hex });
             }}
           />
         ))}

@@ -1,5 +1,6 @@
 // Style files, share links and autosave (design: Persistence and sharing, R11). Pure apart from the
 // storage object that callers pass in.
+import { readSticker } from '../font/stickerStyle';
 import { readStyle } from '../../engine/style/style';
 import { STARTER_FONTS } from '../../fonts/catalog';
 import { DEFAULT_DOC } from './studio';
@@ -20,7 +21,7 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
 /** The JSON object saved in style files and share links. `box` is an addition to R11.1 (see design.md). */
 export function docToFile(doc: Doc): Record<string, unknown> {
   return {
-    app: APP_ID, version: 1, starter: doc.starter, style: doc.style,
+    app: APP_ID, version: 1, starter: doc.starter, style: doc.style, sticker: doc.sticker,
     text: doc.text, colors: doc.colors, box: doc.box,
   };
 }
@@ -50,6 +51,7 @@ export function docFromFile(json: unknown): DocResult {
   if (!style.ok) return { ok: false, error: style.error };
   warnings.push(...style.warnings);
 
+  const sticker = readSticker(json.sticker, warnings);
   let starter = DEFAULT_DOC.starter;
   if (typeof json.starter === 'string' && STARTER_FONTS.some((f) => f.id === json.starter)) {
     starter = json.starter;
@@ -79,7 +81,7 @@ export function docFromFile(json: unknown): DocResult {
     warnings.push('The colours are missing or not valid, using the default colours.');
   }
 
-  return { ok: true, doc: { starter, style: style.style, text, colors, box: readBox(json.box, warnings) }, warnings };
+  return { ok: true, doc: { starter, style: style.style, sticker, text, colors, box: readBox(json.box, warnings) }, warnings };
 }
 
 export function parseDocJson(text: string): DocResult {

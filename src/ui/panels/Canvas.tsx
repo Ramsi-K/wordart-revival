@@ -6,11 +6,10 @@ import { useStudio } from '../state/StudioContext';
 import { CANVAS_SIZE, DEFAULT_BACKGROUND } from '../state/studio';
 import { clampZoom, fitZoom, stepZoom, zoomPan } from './boxes';
 import { TextBox } from './TextBox';
-export const CAPTION = 'YOUR LETTERS. YOUR FONT.';
-/** Canvas area: the cream canvas, text box, caption, zoom and pan (R6). */
+/** Canvas area: the cream canvas, text box, zoom and pan (R6). */
 export function Canvas() {
   const { state, dispatch } = useStudio();
-  const { starter, style, box, text, colors } = state.history.present;
+  const { starter, style, box, text, colors, sticker } = state.history.present;
   const { tool, zoom, pan, showOriginal, fitTick } = state.view;
   const { model, family, originalFamily } = useEditedFont(starter, style);
   const viewport = useRef<HTMLDivElement>(null);
@@ -59,10 +58,14 @@ export function Canvas() {
     if (x < 0 || y < 0 || x > CANVAS_SIZE.w || y > CANVAS_SIZE.h) return;
     const bx = x - box.x, by = y - box.y;
     const inBox = bx >= 0 && by >= 0 && bx <= box.w && by <= box.h;
-    const onLetters = inBox && (model ? letterAt(model, text, box, bx, by) : true);
+    const onLetters = inBox && (model ? letterAt(model, text, box, bx, by, sticker.shape) : true);
     const colour = e.button === 2 ? colors.secondary : colors.primary;
     const next = onLetters ? { ...colors, text: colour } : { ...colors, background: colour };
-    if (next.text !== colors.text || next.background !== colors.background) dispatch({ type: 'doc', change: { colors: next } });
+    // Pouring on the letters makes the fill solid in that colour (R9a.7).
+    const solid = onLetters && sticker.fill.kind !== 'solid' ? { ...sticker, fill: { ...sticker.fill, kind: 'solid' as const } } : sticker;
+    if (next.text !== colors.text || next.background !== colors.background || solid !== sticker) {
+      dispatch({ type: 'doc', change: { colors: next, sticker: solid } });
+    }
   };
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (tool === 'fill') {
@@ -89,7 +92,6 @@ export function Canvas() {
   const onPointerUp = () => {
     handDrag.current = null;
   };
-  const captionTop = Math.min(box.y + box.h + 8, CANVAS_SIZE.h - 32);
   return (
     <div className="canvas-area">
       <div className="canvas-viewbar" role="toolbar" aria-label="View">
@@ -135,13 +137,7 @@ export function Canvas() {
             data-testid="canvas-stage"
             data-letters={model ? 'outlines' : 'box'}
           >
-            <TextBox family={family} originalFamily={originalFamily} />
-            <div
-              className="canvas-caption"
-              style={{ left: box.x, top: captionTop, width: box.w, color: '#555' }}
-            >
-              {CAPTION}
-            </div>
+            <TextBox family={family} originalFamily={originalFamily} model={model} />
           </div>
         </div>
       </div>

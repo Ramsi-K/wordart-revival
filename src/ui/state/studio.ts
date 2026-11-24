@@ -1,12 +1,16 @@
 // Studio state: the undoable Doc, the non-undoable View and one reducer (design: State).
 import { DEFAULT_STYLE } from '../../engine/style/style';
 import type { Style } from '../../engine/style/style';
+import { DEFAULT_STICKER } from '../font/stickerStyle';
+import type { StickerStyle } from '../font/stickerStyle';
 import * as H from './history';
 import type { History } from './history';
 
 export type Doc = {
   starter: string; // catalog id
   style: Style;
+  /** Sticker style (R9a): canvas and sticker image only, never the font file. */
+  sticker: StickerStyle;
   text: string;
   /** Palette swatches (primary, secondary) and the poured colours (R8). `background` is null until one is poured. */
   colors: Colors;
@@ -14,8 +18,8 @@ export type Doc = {
 };
 
 export type Colors = { primary: string; secondary: string; text: string; background: string | null };
-/** Background shown while none has been poured (R8.4). */
-export const DEFAULT_BACKGROUND = '#ffffff';
+/** Background shown while none has been poured (R8.4): Kiro purple, to match the Kiro icon. */
+export const DEFAULT_BACKGROUND = '#7a1fa2';
 export type Tool = 'select' | 'text' | 'hand' | 'zoom' | 'fill';
 export type DialogId = string;
 
@@ -37,6 +41,7 @@ export type View = {
   openTick: number; // incremented by File → Open; the file picker opens when it changes
   fileName: string; // style file name without .json (Save, Save as)
   fontName: string; // font family name typed in the name dialog; empty until chosen
+  armedColour: string | null; // sticker colour field waiting for a palette click (R9a.6)
   notice: string | null; // short result line for the status bar (Saved…, Downloaded…); not undoable
 };
 
@@ -47,8 +52,9 @@ export const CANVAS_SIZE = { w: 1200, h: 700 } as const;
 export const DEFAULT_DOC: Doc = {
   starter: 'bungee',
   style: DEFAULT_STYLE,
+  sticker: DEFAULT_STICKER,
   text: 'MAKE SOME MISCHIEF',
-  colors: { primary: '#7a1fa2', secondary: '#ffffff', text: '#000000', background: null },
+  colors: { primary: '#7a1fa2', secondary: '#ffffff', text: '#ffffff', background: null },
   box: { x: 100, y: 200, w: 1000, h: 300 },
 };
 
@@ -70,6 +76,7 @@ export const DEFAULT_VIEW: View = {
   openTick: 0,
   fileName: 'wordart-style',
   fontName: '',
+  armedColour: null,
   notice: null,
 };
 
@@ -111,6 +118,13 @@ export function reducer(state: StudioState, action: Action): StudioState {
     case 'redo':
       return { history: H.redo(history), view };
     case 'view':
-      return { history, view: { ...view, ...action.change } };
+      // Changing the open pop-out drops a sticker colour swatch that was waiting for a palette click.
+      return {
+        history,
+        view: {
+          ...view, ...action.change,
+          ...('openPopout' in action.change && action.change.openPopout !== view.openPopout && !('armedColour' in action.change) ? { armedColour: null } : {}),
+        },
+      };
   }
 }

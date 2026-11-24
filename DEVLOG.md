@@ -1,5 +1,38 @@
 # DevLog
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 4 (2026-11-24): Studio UI task 10, sticker styles and the WordArt Gallery
+**What was done.** File → New now opens the WordArt Gallery: a Blank tile plus 12
+presets (the 4 golden examples and Ramsi's 8), each drawn live by the engine and the
+sticker renderer. Behind it is a new sticker style (13 shapes, solid or gradient
+fill, outline, 3D depth, shadow) saved in the doc, style file and share link, a pure
+multi-line shape layout with property tests, five Sticker pop-outs on the Effects
+toolbar with live icons, and a Download sticker (.png) button. The PNG uses the full
+sticker style and is cropped to include the 3D side and the shadow.
+**Kiro features used.** The spec (requirements, design, tasks) carried the whole
+task, and it paid off: the tile rules, the 12-preset shape table and the property
+list were settled before any code, so the coder step never had to guess which
+shape belongs to which preset. The reviewer step came back APPROVED with zero
+findings on a change that touches 40 files, and that is because every requirement
+(R9, R9a, R12.2) had a test written against it: 317 UI tests passed, and the golden
+test stayed green, which proves the engine was not touched. The steering rule that
+the 4 golden JSON files are read only meant the presets import them and never edit
+them. The shell-leak guard hook stopped one command at 28 of 32 open shells before
+the machine hit its limit. That did not help the pace (cleanup took a minute), but
+it stopped a repeat of the Day 3 crash.
+**Spec ambiguity choices.** Each preset gets its own shape, per the R9.5 table.
+The sticker looks (fill, outline, depth, shadow) of the presets are proposals by Kiro,
+since the spec gave only shapes. Blank tile = plain starter font plus the default
+sticker. The palette counts as "inside" for the pop-out outside-click rule, so a
+click on a swatch colours the waiting swatch and does not close the pop-out. The
+text box draws the SVG renderer only for a non-default sticker. Old style files
+load with the default sticker and no warning. Ramsi's UI tweaks stay: no caption,
+bigger palette, Fill icon, white letters on purple.
+**What surprised us.** The Circle, Wave and Double Wave tiles look small and
+scattered with two-word names, because long text sits on a short box. We accepted
+that for now.
+**Checks.** `npx tsc --noEmit` clean, `npx vitest run src/ui src/engine/style/golden.test.ts`
+22 files, 317 tests passed (golden unchanged), `npm run build` passed.
+**Next.** Ramsi approves or changes the sticker look of each preset in task 14.
 ## Day 4 (2026-11-24): Studio UI task 9, the Colour palette and Fill tool
 **What was done.** The Paint-style palette is real: 28 classic colours in a
 14 x 2 grid (`src/ui/panels/Palette.tsx`) with the primary/secondary swatch

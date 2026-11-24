@@ -6,7 +6,7 @@ import type { FontModel } from '../../engine/types';
 import { STARTER_FONTS } from '../../fonts/catalog';
 import type { StarterFont } from '../../fonts/catalog';
 import type { Doc } from '../state/studio';
-import { encodePng, renderSticker } from './sticker';
+import { STICKER_SCALE, encodePng, renderSticker } from './sticker';
 import { loadStarter } from './useStarter';
 
 export function starterInfo(id: string): StarterFont {
@@ -27,5 +27,5 @@ export async function buildFontFile(doc: Pick<Doc, 'starter' | 'style'>, names: 
 }
 
 export async function buildSticker(doc: Doc): Promise<Blob> {
-  return encodePng(renderSticker(await editedModel(doc), doc.text, doc.box, doc.colors));
+  return encodePng(renderSticker(await editedModel(doc), doc.text, doc.box, doc.colors, STICKER_SCALE, doc.sticker));
 }

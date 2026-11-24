@@ -1,16 +1,19 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
+import { StickerArt } from '../font/stickerSvg';
+import { isDefaultSticker } from '../font/stickerStyle';
+import type { FontModel } from '../../engine/types';
 import { useStudio } from '../state/StudioContext';
 import { HANDLES, fitFontSize, moveBox, resizeBox } from './boxes';
 import type { Box, Handle } from './boxes';
 export const LINE_HEIGHT = 1.1;
 type Drag = { kind: 'move' | Handle; px: number; py: number; start: Box };
-type Props = { family: string | null; originalFamily: string | null };
+type Props = { family: string | null; originalFamily: string | null; model: FontModel | null };
 /** The text box: shows the live font, grows or shrinks the text to fill the box, moves and resizes (R6.3, R6.4). */
-export function TextBox({ family, originalFamily }: Props) {
+export function TextBox({ family, originalFamily, model }: Props) {
   const { state, dispatch } = useStudio();
   const doc = state.history.present;
-  const { box, text, colors } = doc;
+  const { box, text, colors, sticker } = doc;
   const { tool, zoom, showOriginal } = state.view;
   const textRef = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
@@ -18,6 +21,8 @@ export function TextBox({ family, originalFamily }: Props) {
   const [editing, setEditing] = useState(false);
   const canEdit = tool === 'text';
   const isEditing = editing && canEdit;
+  // Any sticker style other than the plain one is drawn from the glyph outlines as SVG (R9a); while typing, the plain text shows.
+  const art = model !== null && !isEditing && !isDefaultSticker(sticker);
   // Binary search the largest font size at which the wrapped text still fits the box.
   useLayoutEffect(() => {
     const el = textRef.current;
@@ -78,6 +83,11 @@ export function TextBox({ family, originalFamily }: Props) {
       onPointerUp={end}
       onPointerCancel={end}
     >
+      {art && (
+        <div className="textbox-art" data-testid="textbox-art">
+          <StickerArt model={model} text={text} box={box} sticker={sticker} textColor={colors.text} />
+        </div>
+      )}
       {showOriginal && originalFamily && (
         <div
           className="textbox-text textbox-original"
@@ -95,7 +105,7 @@ export function TextBox({ family, originalFamily }: Props) {
           ...textStyle,
           fontFamily: family ? `'${family}', sans-serif` : 'sans-serif',
           color: colors.text,
-          opacity: family ? 1 : 0,
+          opacity: family && !art ? 1 : 0,
         }}
         contentEditable={isEditing || canEdit ? 'plaintext-only' : false}
         suppressContentEditableWarning

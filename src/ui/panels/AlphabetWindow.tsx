@@ -6,6 +6,7 @@ import { FloatingWindow } from '../chrome/FloatingWindow';
 import { appliedModel } from '../font/useEditedFont';
 import { useStarter } from '../font/useStarter';
 import { useStudio } from '../state/StudioContext';
+import { DEFAULT_BACKGROUND } from '../state/studio';
 export const EDGE_COLOUR = '#ff3030';
 export function glyphPath(g: GlyphModel): string {
   let d = '';
@@ -62,7 +63,7 @@ export function AlphabetWindow() {
       onMove={(p) => set(p)}
       onClose={() => set({ open: false })}
     >
-      <div className="alphabet-grid">
+      <div className="alphabet-grid" style={{ background: colors.background ?? DEFAULT_BACKGROUND }}>
         {edited &&
           LETTERS.map((ch) => {
             const glyph = edited.glyphs.find((g) => g.char === ch);

@@ -73,7 +73,7 @@ describe('sticker export (R12.2)', () => {
   });
 
   it('a poured background colour fills the whole image (R8.4)', () => {
-    const p = renderSticker(bungee, 'MAKE SOME MISCHIEF', box, { ...DEFAULT_DOC.colors, background: '#ffff00' });
+    const p = renderSticker(bungee, 'MAKE SOME MISCHIEF', box, { ...DEFAULT_DOC.colors, text: '#000000', background: '#ffff00' });
     for (const i of [0, p.width - 1, (p.height - 1) * p.width, p.width * p.height - 1]) {
       expect([...p.rgba.subarray(i * 4, i * 4 + 4)]).toEqual([255, 255, 0, 255]);
     }

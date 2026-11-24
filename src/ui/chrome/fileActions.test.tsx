@@ -5,6 +5,7 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_STYLE } from '../../engine/style/style';
+import { DEFAULT_STICKER } from '../font/stickerStyle';
 import { decodeShare, docToJson, sharePayload } from '../state/persist';
 import { DEFAULT_DOC, initialState, reducer } from '../state/studio';
 import type { Doc, StudioState } from '../state/studio';
@@ -50,6 +51,7 @@ afterEach(() => {
 const edited: Doc = {
   starter: 'poppins',
   style: { ...DEFAULT_STYLE, shape: { ...DEFAULT_STYLE.shape, slant: 12 } },
+  sticker: { ...DEFAULT_STICKER, shape: 'archUp', outline: { on: true, color: '#112233', width: 4 } },
   text: 'HELLO THERE',
   colors: { primary: '#ff8800', secondary: '#000000', text: '#112233', background: '#ffeedd' },
   box: { x: 50, y: 60, w: 700, h: 250 },
@@ -106,6 +108,7 @@ describe('style files through the UI (R11.1, R11.2)', () => {
     expect(screen.getByRole('status').textContent).toBe('Saved wordart-style.json');
 
     await user.click(tool('New'));
+    await user.click(await screen.findByRole('button', { name: /Blank/ }));
     expect(doc()).toEqual({ ...DEFAULT_DOC, starter: 'poppins' });
 
     const clicked = vi.spyOn(openInput(), 'click');

@@ -1,79 +1,24 @@
-// Sticker image (R12.2, R8.4): the canvas text drawn from the edited glyph outlines, letters in the
-// text colour with a rounded border in the secondary colour, on a transparent background (or the
-// poured background colour), at 2x the canvas size. Pure TypeScript (no <canvas>), so it runs and is tested in Node.
-import type { Contour, FontModel, GlyphModel } from '../../engine/types';
-import { fitFontSize } from '../panels/boxes';
-
+// Sticker image (R12.2, R8.4, R9a): the canvas text drawn from the edited glyph outlines in the
+// sticker style (shape, fill, outline, 3D depth, shadow), with a rounded border in the secondary
+// colour, on a transparent background (or the poured background colour), at 2x the canvas size.
+// Pure TypeScript (no <canvas>), so it runs and is tested in Node.
+import type { Contour, FontModel } from '../../engine/types';
+import { layoutShaped, letterMap } from './stickerLayout';
+import type { ShapedLayout } from './stickerLayout';
+import { DEFAULT_STICKER } from './stickerStyle';
+import type { StickerStyle } from './stickerStyle';
 export const STICKER_SCALE = 2;
 /** Border width (both sides of the outline together) as a share of the font size, as in the design. */
 export const BORDER_RATIO = 0.12;
-/** Same line height as the text box on the canvas. */
-const LINE_HEIGHT = 1.1;
-
-export type StickerLine = { glyphs: GlyphModel[]; x: number; baseline: number };
-/** Text laid out like the canvas text box: words wrapped, the largest size that fits, centred. */
-export type StickerLayout = { size: number; lines: StickerLine[] };
-
-/** Lay out `text` in a box of `w` x `h` canvas units, the way the text box does (R6.3). */
-export function layoutSticker(model: FontModel, text: string, w: number, h: number): StickerLayout {
-  const upm = model.metrics.unitsPerEm;
-  const byChar = new Map(model.glyphs.map((g) => [g.char, g]));
-  const space = byChar.get(' ')?.advanceWidth ?? upm / 4;
-  // Characters the font does not have (digits, punctuation) are left out of the sticker.
-  const words = text
-    .toUpperCase()
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((word) => [...word].map((ch) => byChar.get(ch)).filter((g): g is GlyphModel => !!g && g.char !== ' '));
-  const units = (gs: GlyphModel[]) => gs.reduce((n, g) => n + g.advanceWidth, 0);
-  const wrap = (size: number): { glyphs: GlyphModel[]; width: number }[] => {
-    const k = size / upm;
-    const lines: { glyphs: GlyphModel[]; width: number }[] = [];
-    for (const word of words) {
-      const ww = units(word) * k;
-      const last = lines[lines.length - 1];
-      if (last && last.width + space * k + ww <= w) {
-        last.glyphs.push(byChar.get(' ') ?? { char: ' ', unicode: 32, advanceWidth: space, contours: [] }, ...word);
-        last.width += space * k + ww;
-      } else {
-        lines.push({ glyphs: [...word], width: ww });
-      }
-    }
-    return lines;
-  };
-  const fits = (size: number) => {
-    const lines = wrap(size);
-    return lines.every((l) => l.width <= w) && lines.length * LINE_HEIGHT * size <= h;
-  };
-  const size = fitFontSize(fits);
-  const lines = wrap(size);
-  const k = size / upm;
-  const lineBox = LINE_HEIGHT * size;
-  const content = (model.metrics.ascender - model.metrics.descender) * k;
-  const top = (h - lines.length * lineBox) / 2;
-  return {
-    size,
-    lines: lines.map((l, i) => ({
-      glyphs: l.glyphs,
-      x: (w - l.width) / 2,
-      baseline: top + i * lineBox + (lineBox - content) / 2 + model.metrics.ascender * k,
-    })),
-  };
-}
-
+export { layoutSticker } from './plainLayout';
+export type { StickerLayout, StickerLine } from './plainLayout';
 type Edge = { x0: number; y0: number; x1: number; y1: number };
-/** Flattened outlines of the laid-out text, in box units times `scale` (y down). */
-function layoutEdges(model: FontModel, layout: StickerLayout, scale: number): Edge[] {
-  const k = (layout.size / model.metrics.unitsPerEm) * scale;
+/** Flattened outlines of the laid-out (and shaped) text, in box units times `scale` (y down). */
+function shapedEdges(layout: ShapedLayout, scale: number): Edge[] {
   const edges: Edge[] = [];
-  for (const line of layout.lines) {
-    let pen = line.x * scale;
-    const base = line.baseline * scale;
-    for (const g of line.glyphs) {
-      const ox = pen;
-      for (const c of g.contours) flatten(c, (x, y) => [ox + x * k, base - y * k], edges);
-      pen += g.advanceWidth * k;
-    }
+  for (const l of layout.letters) {
+    const to = letterMap(l);
+    for (const c of l.glyph.contours) flatten(c, (x, y) => { const [px, py] = to(x, y); return [px * scale, py * scale]; }, edges);
   }
   return edges;
 }
@@ -81,8 +26,11 @@ function layoutEdges(model: FontModel, layout: StickerLayout, scale: number): Ed
  * Fill tool hit test (R8.3): is the point (box units, from the box's top left) inside the ink of
  * the letters, laid out as on the canvas? Nonzero rule, like the font itself.
  */
-export function letterAt(model: FontModel, text: string, box: { w: number; h: number }, x: number, y: number): boolean {
-  const edges = layoutEdges(model, layoutSticker(model, text, box.w, box.h), 1);
+export function letterAt(
+  model: FontModel, text: string, box: { w: number; h: number }, x: number, y: number,
+  shape: StickerStyle['shape'] = 'straight',
+): boolean {
+  const edges = shapedEdges(layoutShaped(model, text, box, shape), 1);
   let wind = 0;
   for (const e of edges) {
     if ((e.y0 <= y) === (e.y1 <= y)) continue;
@@ -91,7 +39,6 @@ export function letterAt(model: FontModel, text: string, box: { w: number; h: nu
   }
   return wind !== 0;
 }
-
 function flatten(c: Contour, map: (x: number, y: number) => [number, number], out: Edge[]): void {
   let [px, py] = map(c.start.x, c.start.y);
   const [sx, sy] = [px, py];
@@ -126,37 +73,8 @@ const hex = (c: string): [number, number, number] => [
 ];
 
 export type StickerPixels = { width: number; height: number; rgba: Uint8Array };
-
-/**
- * Rasterize the sticker. The image covers the text box at 2x, grown where letters or the border
- * reach outside it, so nothing is clipped. Letters fill with the nonzero rule (like fonts); the
- * border is every point within half the border width of an outline, which gives round joins.
- */
-export function renderSticker(
-  model: FontModel,
-  text: string,
-  box: { w: number; h: number },
-  colors: { text: string; secondary: string; background: string | null },
-  scale = STICKER_SCALE,
-): StickerPixels {
-  const layout = layoutSticker(model, text, box.w, box.h);
-  const r = (BORDER_RATIO * layout.size * scale) / 2;
-  const edges = layoutEdges(model, layout, scale);
-  // Image bounds: the box at 2x, plus any ink and border outside it.
-  let minX = 0, minY = 0, maxX = box.w * scale, maxY = box.h * scale;
-  for (const e of edges) {
-    minX = Math.min(minX, e.x0 - r - 2, e.x1 - r - 2);
-    minY = Math.min(minY, e.y0 - r - 2, e.y1 - r - 2);
-    maxX = Math.max(maxX, e.x0 + r + 2, e.x1 + r + 2);
-    maxY = Math.max(maxY, e.y0 + r + 2, e.y1 + r + 2);
-  }
-  const offX = Math.floor(minX), offY = Math.floor(minY);
-  const W = Math.max(1, Math.ceil(maxX) - offX), H = Math.max(1, Math.ceil(maxY) - offY);
-  for (const e of edges) {
-    e.x0 -= offX; e.x1 -= offX; e.y0 -= offY; e.y1 -= offY;
-  }
-
-  // Inside test at pixel centres, nonzero winding, one scanline per row.
+/** Which pixel centres are inside the shape made by `edges` (nonzero rule). Edges must be in image pixels. */
+function fillMask(edges: readonly Edge[], W: number, H: number): Uint8Array {
   const rows: number[][] = Array.from({ length: H }, () => []);
   for (const e of edges) {
     if (e.y0 === e.y1) continue;
@@ -191,7 +109,114 @@ export function renderSticker(
       }
     }
   }
-
+  return inside;
+}
+/**
+ * Edges of everything the letters cover while sliding by up to (dx, dy): one parallelogram per
+ * outline edge, all turning the same way so the nonzero rule gives their union. The letters
+ * themselves are not included.
+ */
+function sweepEdges(edges: readonly Edge[], dx: number, dy: number): Edge[] {
+  const out: Edge[] = [];
+  for (const e of edges) {
+    const cross = (e.x1 - e.x0) * dy - (e.y1 - e.y0) * dx;
+    if (Math.abs(cross) < 1e-9) continue;
+    const q = [
+      [e.x0, e.y0], [e.x1, e.y1], [e.x1 + dx, e.y1 + dy], [e.x0 + dx, e.y0 + dy],
+    ];
+    if (cross < 0) q.reverse();
+    for (let i = 0; i < 4; i++) {
+      const [a, b] = [q[i], q[(i + 1) % 4]];
+      out.push({ x0: a[0], y0: a[1], x1: b[0], y1: b[1] });
+    }
+  }
+  return out;
+}
+/** Three box blur passes with the given radius, which approximate a Gaussian blur. */
+function blur(src: Float32Array, W: number, H: number, radius: number): Float32Array {
+  let a = src;
+  const tmp = new Float32Array(W * H);
+  for (let pass = 0; pass < 3; pass++) {
+    const out = new Float32Array(W * H);
+    const win = 2 * radius + 1;
+    for (let y = 0; y < H; y++) {
+      let sum = 0;
+      for (let x = -radius; x <= radius; x++) sum += x >= 0 && x < W ? a[y * W + x] : 0;
+      for (let x = 0; x < W; x++) {
+        tmp[y * W + x] = sum / win;
+        const add = x + radius + 1, sub = x - radius;
+        sum += (add < W ? a[y * W + add] : 0) - (sub >= 0 ? a[y * W + sub] : 0);
+      }
+    }
+    for (let x = 0; x < W; x++) {
+      let sum = 0;
+      for (let y = -radius; y <= radius; y++) sum += y >= 0 && y < H ? tmp[y * W + x] : 0;
+      for (let y = 0; y < H; y++) {
+        out[y * W + x] = sum / win;
+        const add = y + radius + 1, sub = y - radius;
+        sum += (add < H ? tmp[add * W + x] : 0) - (sub >= 0 ? tmp[sub * W + x] : 0);
+      }
+    }
+    a = out;
+  }
+  return a;
+}
+/** Number of shading steps in a shaded 3D side. */
+const DEPTH_BANDS = 6;
+const mix = (a: [number, number, number], b: [number, number, number], t: number): [number, number, number] =>
+  [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+/**
+ * Rasterize the sticker. The image covers the text box at 2x, grown where letters, border, 3D side
+ * or shadow reach outside it, so nothing is clipped. Letters fill with the nonzero rule (like
+ * fonts); the border is every point within half the border width of an outline, which gives round
+ * joins. Layers, back to front: background, shadow, border, 3D side, fill, outline.
+ */
+export function renderSticker(
+  model: FontModel,
+  text: string,
+  box: { w: number; h: number },
+  colors: { text: string; secondary: string; background: string | null },
+  scale = STICKER_SCALE,
+  sticker: StickerStyle = DEFAULT_STICKER,
+): StickerPixels {
+  const layout = layoutShaped(model, text, box, sticker.shape);
+  const em = layout.size * layout.fit * scale; // font size in image pixels
+  const outlineHalf = sticker.outline.on ? (sticker.outline.width / 100) * em / 2 : 0;
+  const r = (BORDER_RATIO * em) / 2 + outlineHalf;
+  const edges = shapedEdges(layout, scale);
+  // Depth vector (image pixels) and shadow offset and blur radius.
+  const ang = (sticker.depth.angle * Math.PI) / 180;
+  const depthLen = sticker.depth.on ? (sticker.depth.length / 100) * em : 0;
+  const ddx = Math.cos(ang) * depthLen, ddy = Math.sin(ang) * depthLen;
+  const sdx = sticker.shadow.on ? (sticker.shadow.dx / 100) * em : 0;
+  const sdy = sticker.shadow.on ? (sticker.shadow.dy / 100) * em : 0;
+  const blurR = sticker.shadow.on ? Math.round(((sticker.shadow.blur / 100) * em) / 2) : 0;
+  // Image bounds: the box at 2x, plus any ink, border, 3D side and shadow outside it.
+  let minX = 0, minY = 0, maxX = box.w * scale, maxY = box.h * scale;
+  let ex0 = Infinity, ey0 = Infinity, ex1 = -Infinity, ey1 = -Infinity;
+  for (const e of edges) {
+    ex0 = Math.min(ex0, e.x0, e.x1); ex1 = Math.max(ex1, e.x0, e.x1);
+    ey0 = Math.min(ey0, e.y0, e.y1); ey1 = Math.max(ey1, e.y0, e.y1);
+  }
+  if (edges.length > 0) {
+    minX = Math.min(minX, ex0 - r - 2); minY = Math.min(minY, ey0 - r - 2);
+    maxX = Math.max(maxX, ex1 + r + 2); maxY = Math.max(maxY, ey1 + r + 2);
+    const sx0 = ex0 + Math.min(0, ddx), sx1 = ex1 + Math.max(0, ddx);
+    const sy0 = ey0 + Math.min(0, ddy), sy1 = ey1 + Math.max(0, ddy);
+    minX = Math.min(minX, sx0 - 2); maxX = Math.max(maxX, sx1 + 2);
+    minY = Math.min(minY, sy0 - 2); maxY = Math.max(maxY, sy1 + 2);
+    if (sticker.shadow.on) {
+      const pad = 3 * blurR + 2;
+      minX = Math.min(minX, sx0 + sdx - pad); maxX = Math.max(maxX, sx1 + sdx + pad);
+      minY = Math.min(minY, sy0 + sdy - pad); maxY = Math.max(maxY, sy1 + sdy + pad);
+    }
+  }
+  const offX = Math.floor(minX), offY = Math.floor(minY);
+  const W = Math.max(1, Math.ceil(maxX) - offX), H = Math.max(1, Math.ceil(maxY) - offY);
+  for (const e of edges) {
+    e.x0 -= offX; e.x1 -= offX; e.y0 -= offY; e.y1 -= offY;
+  }
+  const inside = fillMask(edges, W, H);
   // Distance from each pixel centre to the nearest outline, only near the outlines.
   const reach = r + 1.5;
   const dist = new Float32Array(W * H).fill(Infinity);
@@ -213,26 +238,88 @@ export function renderSticker(
       }
     }
   }
-
-  // Letters over the border over the background, anti-aliased by distance. Straight (not
-  // premultiplied) alpha for PNG. No background colour poured: transparent (R8.4).
-  const P = hex(colors.text), S = hex(colors.secondary);
-  const B = colors.background === null ? null : hex(colors.background);
-  const rgba = new Uint8Array(W * H * 4);
+  // Layers composited in float, premultiplied, then written as straight (not premultiplied) alpha.
+  const acc = new Float32Array(W * H * 4);
+  const over = (i: number, c: [number, number, number], a: number) => {
+    if (a <= 0) return;
+    const k = 1 - a;
+    acc[i * 4] = c[0] * a + acc[i * 4] * k;
+    acc[i * 4 + 1] = c[1] * a + acc[i * 4 + 1] * k;
+    acc[i * 4 + 2] = c[2] * a + acc[i * 4 + 2] * k;
+    acc[i * 4 + 3] = a + acc[i * 4 + 3] * k;
+  };
+  const T = hex(colors.text), S = hex(colors.secondary);
+  if (colors.background !== null) {
+    const B = hex(colors.background);
+    for (let i = 0; i < W * H; i++) over(i, B, 1);
+  }
+  // Depth masks: band j covers what the letters sweep over while sliding up to (j + 1) / bands of the way.
+  const bands = sticker.depth.on && depthLen > 0 ? (sticker.depth.shade ? DEPTH_BANDS : 1) : 0;
+  const depthMasks: Uint8Array[] = [];
+  for (let j = 0; j < bands; j++) {
+    const f = (j + 1) / bands;
+    depthMasks.push(fillMask(sweepEdges(edges, ddx * f, ddy * f), W, H));
+  }
+  if (sticker.shadow.on) {
+    const sil = new Float32Array(W * H);
+    const full = bands > 0 ? depthMasks[bands - 1] : null;
+    for (let i = 0; i < W * H; i++) sil[i] = inside[i] || (full && full[i]) ? 1 : 0;
+    const shifted = new Float32Array(W * H);
+    const ox = Math.round(sdx), oy = Math.round(sdy);
+    for (let y = 0; y < H; y++) {
+      const sy = y - oy;
+      if (sy < 0 || sy >= H) continue;
+      for (let x = 0; x < W; x++) {
+        const sx = x - ox;
+        if (sx >= 0 && sx < W) shifted[y * W + x] = sil[sy * W + sx];
+      }
+    }
+    const soft = blurR > 0 ? blur(shifted, W, H, blurR) : shifted;
+    const C = hex(sticker.shadow.color);
+    for (let i = 0; i < W * H; i++) over(i, C, soft[i]);
+  }
+  for (let i = 0; i < W * H; i++) {
+    const d = dist[i];
+    over(i, S, inside[i] ? 1 : Math.min(1, Math.max(0, r + 0.5 - d)));
+  }
+  if (bands > 0) {
+    const side = hex(sticker.depth.color);
+    const dark: [number, number, number] = [side[0] * 0.35, side[1] * 0.35, side[2] * 0.35];
+    // Back to front: the longest sweep first (darkest), the shortest last (the side colour).
+    for (let j = bands - 1; j >= 0; j--) {
+      const shade = bands === 1 ? side : mix(side, dark, j / (bands - 1));
+      const m = depthMasks[j];
+      for (let i = 0; i < W * H; i++) if (m[i]) over(i, shade, 1);
+    }
+  }
+  // Fill: solid in the text colour, or a gradient across the whole text box.
+  const bx = -offX, by = -offY, bw = box.w * scale, bh = box.h * scale;
+  const gradient = sticker.fill.kind === 'gradient';
+  const G0 = hex(sticker.fill.from), G1 = hex(sticker.fill.to);
+  const O = hex(sticker.outline.color);
   for (let i = 0; i < W * H; i++) {
     const d = dist[i];
     const fa = inside[i] ? Math.min(1, 0.5 + d) : Math.max(0, 0.5 - d);
-    const ba = inside[i] ? 1 : Math.min(1, Math.max(0, r + 0.5 - d));
-    const sb = ba * (1 - fa);
-    const bg = B ? 1 - fa - sb : 0;
-    const a = fa + sb + bg;
+    if (fa > 0) {
+      let c = T;
+      if (gradient) {
+        const x = ((i % W) + 0.5 - bx) / bw, y = (Math.floor(i / W) + 0.5 - by) / bh;
+        const t = sticker.fill.direction === 'down' ? y : sticker.fill.direction === 'right' ? x : (x + y) / 2;
+        c = mix(G0, G1, Math.min(1, Math.max(0, t)));
+      }
+      over(i, c, fa);
+    }
+    if (outlineHalf > 0) over(i, O, Math.min(1, Math.max(0, outlineHalf + 0.5 - d)));
+  }
+  const rgba = new Uint8Array(W * H * 4);
+  for (let i = 0; i < W * H; i++) {
+    const a = acc[i * 4 + 3];
     if (a <= 0) continue;
-    for (let c = 0; c < 3; c++) rgba[i * 4 + c] = Math.round((P[c] * fa + S[c] * sb + (B ? B[c] * bg : 0)) / a);
+    for (let c = 0; c < 3; c++) rgba[i * 4 + c] = Math.max(0, Math.min(255, Math.round(acc[i * 4 + c] / a)));
     rgba[i * 4 + 3] = Math.round(a * 255);
   }
   return { width: W, height: H, rgba };
 }
-
 // ---- PNG encoding (RGBA, 8 bits, zlib through the built-in CompressionStream) ----
 
 const CRC_TABLE = (() => {

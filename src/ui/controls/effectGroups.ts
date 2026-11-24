@@ -2,10 +2,17 @@
 // (studio-ui design: Toolbars, pop-outs and live icons).
 import { DEFAULT_STYLE, ENVELOPE_IDS, FLIP_IDS, GROUP_IDS, HOLE_IDS, STYLE_RANGES, pixelMaxFor } from '../../engine/style';
 import type { Style } from '../../engine/style';
+import { DEFAULT_STICKER } from '../font/stickerStyle';
+import type { StickerStyle } from '../font/stickerStyle';
+import { DEFAULT_DOC } from '../state/studio';
+import type { Doc } from '../state/studio';
+import { STICKER_GROUPS } from './stickerGroups';
 export type Choice = { id: string; label: string };
 type Common = {
   /** Dot path into the Style, for example `shape.width`. Every STYLE_RANGES control has one. */
   path: string;
+  /** Where `path` points: the font style (default), the sticker style or the document colours. */
+  root?: 'sticker' | 'colors';
   label: string;
   /** Quiet fields only matter while another field of the group is on, so they do not light the "on" dot. */
   quiet?: boolean;
@@ -19,10 +26,12 @@ export type SliderField = Common & {
   /** Turns a typed or dragged number into the value stored (Pixel: below its minimum means off). */
   snap?: (v: number) => number;
 };
-export type ChipsField = Common & { kind: 'chips'; options: readonly Choice[]; picture: 'envelope' | 'hole' | 'flip' };
+export type ChipsField = Common & { kind: 'chips'; options: readonly Choice[]; picture: 'envelope' | 'hole' | 'flip' | 'stickerShape' | 'fillKind' | 'fillDirection' };
+/** A colour swatch: click it, then click a palette colour (R9a.6). */
+export type ColourField = Common & { kind: 'colour' };
 export type ToggleField = Common & { kind: 'toggle'; /** Path of a toggle that must turn off when this one turns on. */ excludes?: string };
 export type RerollField = Common & { kind: 'reroll' };
-export type Field = SliderField | ChipsField | ToggleField | RerollField;
+export type Field = SliderField | ChipsField | ToggleField | RerollField | ColourField;
 export type EffectGroup = {
   id: string;
   label: string;
@@ -30,19 +39,21 @@ export type EffectGroup = {
   hint: string;
   /** The style for the toolbar icon: only this effect, at a fixed demo strength. */
   demo: (s: Style) => Style;
+  /** Sticker groups: the sticker style for the toolbar icon, and the word it is drawn on. */
+  stickerDemo?: (s: StickerStyle) => StickerStyle;
   fields: readonly Field[];
 };
-export function getAt(style: Style, path: string): unknown {
+export function getAt(style: object, path: string): unknown {
   return path.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown>)[k], style);
 }
 /** A copy of `style` with the value at `path` replaced. Other branches are shared. */
-export function setAt(style: Style, path: string, value: unknown): Style {
+export function setAt<T extends object>(style: T, path: string, value: unknown): T {
   const keys = path.split('.');
   const go = (node: unknown, i: number): unknown => {
     const rec = node as Record<string, unknown>;
     return { ...rec, [keys[i]]: i === keys.length - 1 ? value : go(rec[keys[i]], i + 1) };
   };
-  return go(style, 0) as Style;
+  return go(style, 0) as T;
 }
 /** Style after the user changed `field` to `value`. */
 export function setField(style: Style, field: Field, value: unknown): Style {
@@ -186,14 +197,54 @@ export const EFFECT_GROUPS: readonly EffectGroup[] = [
     ],
   },
 ];
-export const findGroup = (id: string | null): EffectGroup | undefined => EFFECT_GROUPS.find((g) => g.id === id);
+type FieldDoc = Pick<Doc, 'style' | 'sticker' | 'colors'>;
+/** Current value of a field in the document. */
+export function readField(doc: FieldDoc, f: Field): unknown {
+  return getAt(f.root === 'sticker' ? doc.sticker : f.root === 'colors' ? doc.colors : doc.style, f.path);
+}
+/** The document change that sets `f` to `value` (the Style rules for Outline/Inline apply to style fields). */
+export function writeField(doc: FieldDoc, f: Field, value: unknown): Partial<Doc> {
+  if (f.root === 'sticker') return { sticker: setAt(doc.sticker, f.path, value) };
+  if (f.root === 'colors') return { colors: setAt(doc.colors, f.path, value) };
+  return { style: setField(doc.style, f, value) };
+}
+/** Sets the colour of the field named by `armed` (`<root>.<path>`, see ColourField). */
+export function setArmedColour(doc: FieldDoc, armed: string, colour: string): Partial<Doc> {
+  const [root, ...rest] = armed.split('.');
+  const path = rest.join('.');
+  if (root === 'sticker') return { sticker: setAt(doc.sticker, path, colour) };
+  if (root === 'colors') return { colors: setAt(doc.colors, path, colour) };
+  return {};
+}
+/** Id under which a colour field waits for a palette click. */
+export const armedId = (f: Field): string => `${f.root ?? 'style'}.${f.path}`;
+export const findGroup = (id: string | null): EffectGroup | undefined => ALL_GROUPS.find((g) => g.id === id);
 /** True when any visible control of the group is away from its default (the toolbar "on" dot). */
-export function isGroupActive(group: EffectGroup, style: Style): boolean {
-  return group.fields.some((f) => !f.quiet && getAt(style, f.path) !== getAt(DEFAULT_STYLE, f.path));
-}
-/** `style` with only this group's controls back at their defaults. */
+export function isGroupActive(group: EffectGroup, style: Style, sticker: StickerStyle = DEFAULT_STICKER): boolean {
+  return group.fields.some((f) => {
+    if (f.quiet) return false;
+    return f.root === 'sticker'
+      ? getAt(sticker, f.path) !== getAt(DEFAULT_STICKER, f.path)
+      : getAt(style, f.path) !== getAt(DEFAULT_STYLE, f.path);
+  });
+}/** `style` with only this group's controls back at their defaults. */
 export function resetGroup(group: EffectGroup, style: Style): Style {
-  return group.fields.reduce((s, f) => setAt(s, f.path, getAt(DEFAULT_STYLE, f.path)), style);
+  return group.fields.reduce((s, f) => (f.root ? s : setAt(s, f.path, getAt(DEFAULT_STYLE, f.path))), style);
 }
-/** Every numeric or choice control path in STYLE_RANGES, for the coverage test. */
+/** The document change that puts a whole group (style or sticker) back to its defaults. */
+export function resetGroupDoc(group: EffectGroup, doc: FieldDoc): Partial<Doc> {
+  if (group.fields.some((f) => f.root)) {
+    let sticker = doc.sticker;
+    let colors = doc.colors;
+    for (const f of group.fields) {
+      if (f.root === 'sticker') sticker = setAt(sticker, f.path, getAt(DEFAULT_STICKER, f.path));
+      else if (f.root === 'colors') colors = setAt(colors, f.path, getAt(DEFAULT_DOC.colors, f.path));
+    }
+    return { sticker, colors };
+  }
+  return { style: resetGroup(group, doc.style) };
+}/** Every numeric or choice control path in STYLE_RANGES, for the coverage test. */
 export const groupPaths = (): string[] => EFFECT_GROUPS.flatMap((g) => g.fields.map((f) => f.path));
+
+/** Every group with a pop-out: the font effects, then the sticker groups. */
+export const ALL_GROUPS: readonly EffectGroup[] = [...EFFECT_GROUPS, ...STICKER_GROUPS];

@@ -76,6 +76,7 @@ describe('reset and the "on" dot (R3.4, R4.4)', () => {
       if (f.kind === 'slider') s = setAt(s, f.path, Math.min(f.max('bungee'), f.min + 12));
       else if (f.kind === 'reroll') s = setAt(s, f.path, 99);
       else if (f.kind === 'toggle') s = setField(s, f, true);
+      else if (f.kind === 'colour') return;
       else s = setAt(s, f.path, f.options[1].id);
     });
     return s;

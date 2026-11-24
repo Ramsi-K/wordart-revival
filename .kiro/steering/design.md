@@ -23,3 +23,9 @@ paint program.** The full spec is `.kiro/specs/studio-ui/requirements.md`.
 - Every control is keyboard reachable, with a visible focus outline and an
   accessible name.
 - Starter font credits stay visible (Help → About and Font information).
+- **Big by default** (Ramsi, Day 3 and Day 4: "everything you are making is on a
+  tiny scale"). Written UI text is at least 17px (`--ui-font` in
+  `src/ui/styles.css`), never 98.css's 11px. Toolbar and toolbox icons are at
+  least 34px on 46-48px buttons, palette swatches 28px, and main action buttons
+  bold 20px. New UI uses these sizes from the start; nobody should have to ask.
+  The Alphabet window is the one exception: it keeps its compact 11px size.

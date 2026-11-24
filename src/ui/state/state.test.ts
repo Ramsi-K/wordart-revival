@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_STYLE, ENVELOPE_IDS, FLIP_IDS, GROUP_IDS, HOLE_IDS, STYLE_RANGES } from '../../engine/style/style';
 import type { GroupId, Style } from '../../engine/style/style';
 import { STARTER_FONTS } from '../../fonts/catalog';
+import { DEFAULT_STICKER, FILL_DIRECTIONS, FILL_KINDS, STICKER_RANGES, STICKER_SHAPES } from '../font/stickerStyle';
+import type { StickerStyle } from '../font/stickerStyle';
 import * as H from './history';
 import {
   AUTOSAVE_KEY, chooseStartDoc, decodeShare, docToJson, encodeShare, loadAutosave, parseDocJson,
@@ -41,9 +43,17 @@ const styleArb: fc.Arbitrary<Style> = fc.record({
   }),
 }).map((s) => (s.effects.outline.on && s.effects.inline.on ? { ...s, effects: { ...s.effects, inline: { ...s.effects.inline, on: false } } } : s)); // the engine allows only one of Outline and Inline
 const hexArb = fc.integer({ min: 0, max: 0xffffff }).map((n) => '#' + n.toString(16).padStart(6, '0'));
+const stickerArb: fc.Arbitrary<StickerStyle> = fc.record({
+  shape: fc.constantFrom(...STICKER_SHAPES),
+  fill: fc.record({ kind: fc.constantFrom(...FILL_KINDS), from: hexArb, to: hexArb, direction: fc.constantFrom(...FILL_DIRECTIONS) }),
+  outline: fc.record({ on: fc.boolean(), color: hexArb, width: range(STICKER_RANGES.outline.width) }),
+  depth: fc.record({ on: fc.boolean(), angle: range(STICKER_RANGES.depth.angle), length: range(STICKER_RANGES.depth.length), color: hexArb, shade: fc.boolean() }),
+  shadow: fc.record({ on: fc.boolean(), dx: range(STICKER_RANGES.shadow.dx), dy: range(STICKER_RANGES.shadow.dy), blur: range(STICKER_RANGES.shadow.blur), color: hexArb }),
+});
 const docArb: fc.Arbitrary<Doc> = fc.record({
   starter: fc.constantFrom(...STARTER_FONTS.map((f) => f.id)),
   style: styleArb,
+  sticker: stickerArb,
   text: fc.string({ unit: 'grapheme', maxLength: 40 }),
   colors: fc.record({ primary: hexArb, secondary: hexArb, text: hexArb, background: fc.option(hexArb, { nil: null }) }),
   box: fc.record({
@@ -281,7 +291,7 @@ describe('persistence', () => {
     const file = JSON.parse(docToJson(DEFAULT_DOC));
     file.colors = { primary: '#ff0000', secondary: '#00ff00' };
     const r = parseDocJson(JSON.stringify(file));
-    expect(r.ok && r.doc.colors).toEqual({ primary: '#ff0000', secondary: '#00ff00', text: '#000000', background: null });
+    expect(r.ok && r.doc.colors).toEqual({ primary: '#ff0000', secondary: '#00ff00', text: '#ffffff', background: null });
     expect(r.ok && r.warnings).toEqual([]);
   });
   it('a bad text or background colour resets the colours with a warning', () => {
@@ -335,5 +345,39 @@ describe('persistence', () => {
     const r = chooseStartDoc('#s=%%%', st);
     expect(r.source).toBe('autosave');
     expect(r.warnings.length).toBe(1);
+  });
+});
+describe('sticker style in files and links (R9a.8, R9a.10)', () => {
+  it('the default Doc has the default sticker style, and old files without one load it quietly', () => {
+    expect(DEFAULT_DOC.sticker).toEqual(DEFAULT_STICKER);
+    const file = JSON.parse(docToJson(DEFAULT_DOC));
+    delete file.sticker;
+    const r = parseDocJson(JSON.stringify(file));
+    expect(r.ok && r.doc.sticker).toEqual(DEFAULT_STICKER);
+    expect(r.ok && r.warnings).toEqual([]);
+  });
+  it('bad sticker parts fall back to the default with a warning, out-of-range numbers are clamped', () => {
+    const file = JSON.parse(docToJson(DEFAULT_DOC));
+    file.sticker = { shape: 'zigzag', fill: { kind: 'gradient', from: 'red' }, depth: { on: true, length: 999 } };
+    const r = parseDocJson(JSON.stringify(file));
+    expect(r.ok && r.doc.sticker.shape).toBe('straight');
+    expect(r.ok && r.doc.sticker.fill.kind).toBe('gradient');
+    expect(r.ok && r.doc.sticker.fill.from).toBe(DEFAULT_STICKER.fill.from);
+    expect(r.ok && r.doc.sticker.depth.length).toBe(STICKER_RANGES.depth.length.max);
+    expect(r.ok && r.warnings.length).toBe(3);
+  });
+  it('a sticker style that is not an object is replaced by the default with a warning', () => {
+    const file = JSON.parse(docToJson(DEFAULT_DOC));
+    file.sticker = 7;
+    const r = parseDocJson(JSON.stringify(file));
+    expect(r.ok && r.doc.sticker).toEqual(DEFAULT_STICKER);
+    expect(r.ok && r.warnings.length).toBe(1);
+  });
+  it('changing only the sticker style is one undo step and leaves the font style alone', () => {
+    let s = initialState();
+    s = reducer(s, { type: 'doc', change: { sticker: { ...DEFAULT_STICKER, shape: 'wave' } } });
+    expect(s.history.present.style).toBe(DEFAULT_DOC.style);
+    s = reducer(s, { type: 'undo' });
+    expect(s.history.present.sticker).toEqual(DEFAULT_STICKER);
   });
 });

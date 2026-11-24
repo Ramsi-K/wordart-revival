@@ -51,7 +51,7 @@ describe('Palette (R8)', () => {
     fireEvent.click(sw('Red'));
     fireEvent.contextMenu(sw('Blue'));
     const { text, background } = probe.current!.history.present.colors;
-    expect({ text, background }).toEqual({ text: '#000000', background: null });
+    expect({ text, background }).toEqual({ text: '#ffffff', background: null });
   });
   it('prevents the browser context menu on the palette', () => {
     setup();

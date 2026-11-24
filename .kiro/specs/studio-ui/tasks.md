@@ -49,7 +49,7 @@ are not changed. Requirements refer to `requirements.md`, design to `design.md`.
   - Fill: click letters sets text colour, click background sets background colour; left = primary, right = secondary; one undo step each; saved in the doc. Canvas, Alphabet and sticker use them.
   - _Requirements: R8_
 
-- [ ] 10. Sticker styles, WordArt Gallery, Download sticker
+- [x] 10. Sticker styles, WordArt Gallery, Download sticker
   - Sticker style data (shape, fill, outline, depth, shadow) in the doc, style file and share link; defaults change nothing.
   - Pure layout function for Straight + 12 shapes (R9a.1), shaping the whole multi-line text box as one block, with property tests; canvas renderer for fill, outline, 3D depth and shadow.
   - Sticker toolbar group with Shape, Fill, Outline, Depth and Shadow pop-outs; paint can sets solid fill.

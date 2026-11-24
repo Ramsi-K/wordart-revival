@@ -28,7 +28,7 @@ src/ui/
   controls/
     effectGroups.ts      one entry per control group: id, label, icon demo style, pop-out fields
     Field.tsx            slider + number spinner, chips, toggle, reroll
-  presets.ts             golden examples + 8 starter presets
+  presets.ts             12 presets: 4 golden examples + Ramsi's 8, each with a sticker style
   music.ts               Web Audio chiptune loop
   shortcuts.ts           keyboard shortcuts
   styles.css             98.css import + app layout and tweaks
@@ -179,23 +179,45 @@ primary/secondary swatch pair. Left click sets primary, right click sets
 secondary (`contextmenu` prevented on the palette only).
 
 ### Gallery and presets (R9)
-
-`presets.ts` exports `{ name, starter, style, sample }[]`:
-
+`presets.ts` exports `PRESETS: Preset[]` where a preset is
+`{ name, starter, style, sticker, textColor, background, sample }` (plain data):
 - The four golden examples, imported as JSON from
-  `.kiro/specs/style-engine/golden/*/style.json` (Vite JSON import), so the
-  gallery and the golden tests use the same files.
-- 8 starter presets designed by Kiro with the effects, Halloween-flavoured:
-  Melting Candle (Creepster, melt), Haunted Arcade (Poppins, pixel), Ghost
-  Outline (Bungee, outline), Witch's Brew (Abril, wave + curve + corners),
-  Spellbook (Zilla Slab, inline), Pumpkin Patch (Bungee, circle envelope +
-  thickness), Skeleton Key (Source Sans 3, thin + twist), Static TV (Poppins,
-  rough + slant). Ramsi can replace them.
-
-`GalleryDialog` shows 3 × 4 tiles plus a Blank tile. Each tile renders its
-preset's name in its own style as SVG paths (no FontFace per tile), cached.
-Choosing a tile is one undoable `commit` of starter + style.
-
+  `.kiro/specs/style-engine/golden/*/style.json` (Vite JSON import, read only),
+  so the gallery and the golden tests use the same files.
+- Ramsi's 8 presets (MARSH MELT, MIDNIGHT MARQUEE, PHANTOM WIRE, INKSTORM,
+  LICORICE TWIST, ARCADE AFTERLIFE, MIRROR REALM, LOVE POTION): her font style
+  values copied into `presets.ts`.
+- Each preset has its own sticker shape (R9.5 table). The fill, outline, depth,
+  shadow and background colours are the coder's proposal; Ramsi approves or
+  changes every look in task 14. They are plain data in `presets.ts`.
+`GalleryDialog` (File → New) shows a Blank tile and the 12 presets in a grid of
+4 columns. Each tile is a `StickerArt` SVG (engine `applyStyle` + the same layout
+as the canvas), cached per preset, not an image. Choosing a tile is one
+`replaceDoc`: starter, font style, sticker style, text colour and background
+colour change; the preview text and the text box stay. Blank loads the plain
+starter font (current starter) with the default sticker style and colours.
+### Sticker styles (R9a)
+- `font/stickerStyle.ts`: `StickerStyle` data (shape, fill, outline, depth,
+  shadow), defaults, ranges and `readSticker` (clamps, warns, old files load the
+  default quietly). `Doc.sticker` is saved in the style file and share link
+  (`sticker` key) and is one undo step per change. Sizes are percentages of the
+  font size, so a tile and the canvas look alike.
+- `font/stickerLayout.ts`: pure `layoutShaped(model, text, box, shape)` that
+  starts from the plain text box layout (`plainLayout.ts`), shapes each line with
+  `shapeLine`, stacks the lines top to bottom without overlap, then scales the
+  whole block evenly to fill the box. Straight is the plain layout.
+- `font/stickerSvg.tsx` (canvas, tiles, toolbar icons) and `font/sticker.ts` (PNG)
+  draw the same layers, back to front: shadow, 3D side (6 to 24 shaded steps),
+  fill (solid text colour or gradient across the box), outline.
+- The canvas shows the real exported font while the sticker style is the default.
+  Otherwise the text box draws the shaped text from the edited outlines as SVG
+  (the same outlines as the font); while typing, the plain text shows.
+- Sticker groups (Shape, Fill, Outline, Depth, Shadow) sit after the effect icons
+  on the Effects toolbar and use the same group and field types, with a `root`
+  (`sticker` or `colors`) and a new `colour` field: click the swatch, then a
+  palette colour (`View.armedColour`; the palette and the pop-out stay open).
+  The icons are live "AB" previews drawn with only that sticker effect on.
+- The paint can on a letter also turns a gradient fill back to solid (R9a.7).
 ### Persistence and sharing (R11)
 
 - Style file: `{ app: 'wordart-revival', version: 1, starter, style, text, colors }`.
@@ -292,3 +314,4 @@ Ignored while typing in a text field, except Escape.
 - Task 7: `chrome/Toolbox.tsx` is a two-column toolbar (Select, Text, Hand, Zoom, Shapes, Holes, Surprise me). The four tools set `view.tool` and show pressed; the Canvas already acts on the tool. Shapes and Holes show a 2 × 2 grid of small shapes and open a 3-column dropdown of every envelope or hole (`ENVELOPE_CHOICES`, `HOLE_CHOICES`, same pictures as the pop-out chips). Choosing one sets `base.envelope` or `base.hole` as one undo step, keeps the rest of the style and closes the dropdown; Escape or a click outside also closes it. The button shows pressed only while its dropdown is open, and the current choice is pressed inside the dropdown. Choosing a shape does not change the active tool. Surprise me runs the `effects.surprise` action (`surprise(seed)`, one undo step), the same as the Effects toolbar button. Smallest reasonable choices not in the requirements: the toolbox column is 64 px wide; the dropdown opens to the right of its button.
 - Task 8: `panels/AlphabetWindow.tsx` reuses `FloatingWindow` and draws A to Z as SVG paths of the edited model (`appliedModel`, a one-entry cache of `applyStyle` in `useEditedFont.ts`, so the canvas and this window share one pipeline run per change), filled with the primary colour. Smallest reasonable choices not in the requirements: the window is **open at first start** (`alphabet.open` default true, at 60, 140), because R7.1 says "as in the mockup"; View → Show Alphabet window toggles it, and the position lives in `view.alphabet`, so it survives closing for the session. Edge highlighting (R7.3) reads "a thickness group's icon or pop-out" as the **seven thickness rows** of the Thickness pop-out or pinned window: hovering or focusing a row (mouse or keyboard) sets `view.edgeGroup` to that group, and the Alphabet draws `highlightEdges` of the Base-stage glyph (as the playground does) in red over each letter; leaving or blurring clears it. The toolbar icon itself covers all seven groups, so hovering it highlights nothing. `edgeGroup` is view state, not undoable.
 - Task 9: `panels/Palette.tsx` shows the 28 classic Paint colours as a 14 × 2 grid (top row first) plus the primary/secondary swatch pair; left click sets primary, right click secondary (`contextmenu` prevented on the palette only), each one undo step, and either click also switches `view.tool` to `'fill'`. `Doc.colors` is now `{ primary, secondary, text, background }`. Smallest reasonable choices not in the requirements: `background` is `null` until a colour has been poured (shown as white, `DEFAULT_BACKGROUND`), so the sticker is transparent while it is null and opaque once anything has been poured, even white (R8.4 "once one has been poured"); the primary default stays purple `#7a1fa2` (the mockup colour), so the first pour gives the mockup look; style files without `text`/`background` (saved before task 9) load with the defaults and no warning, invalid values reset all colours with a warning. The Fill tool hit-tests the letters with the **real glyph outlines**: `letterAt` in `font/sticker.ts` lays the text out with `layoutSticker` (the same layout as the sticker and the text box) and applies the nonzero rule; the text box bounds stand in only while the edited model is loading (`data-letters="box"` on the stage). Clicks outside the 1200 × 700 stage do nothing. The paint-can cursor is an inline SVG data URL with a crosshair fallback. The canvas default background changed from cream to white (R8 glossary). The Help → How to use sentence (R8.5) is left to the Help dialogs task, which still shows a placeholder.
+- Task 10: Sticker styles, WordArt Gallery and Download sticker as described under Gallery and presets and Sticker styles. Smallest reasonable choices not in the requirements: the 13 shapes are drawn per line (circle, arches and waves along a path, Inflate, Deflate, Cascade Up and Fade Right by scaling letters), then the block is scaled to fill the box, so a bent line is a little smaller than a straight one. 3D depth is a stack of copies of the letters (SVG) or a swept shape (PNG); shade darkens the side towards the back. Choosing a gallery tile keeps the preview text and the text box. Sticker colours that are not the letter colour (gradient colours, outline, side, shadow) are set with a swatch and the palette; the solid colour is the text colour the Fill tool uses. The Download sticker (.png) button sits next to Download font and runs File → Export sticker image. Gallery tiles use the tile word from `sample` (the preset name) in a 220 x 90 box. Cropping: the PNG covers the text box plus anything the letters, border, 3D side and shadow reach outside it.

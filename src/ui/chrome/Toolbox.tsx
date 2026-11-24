@@ -19,11 +19,13 @@ const TOOL_ICONS: Record<Tool, ReactNode> = {
     </>
   ),
   fill: (
-    <>
-      <path d="M3 10l6-6 8 8-6 6z" fill="#fff" />
-      <path d="M3 10h14" />
-      <path d="M17 12c1.5 2 2.5 3.5 2.5 4.5a1.3 1.3 0 01-2.6 0c0-1 .1-2.5.1-4.5z" fill="#000" />
-    </>
+    // Paint-style bucket drawn on a 16-unit grid (our own drawing, in the Windows 98 Paint spirit).
+    <svg x="0" y="0" width="22" height="22" viewBox="0 0 16 16" strokeWidth="1">
+      <path d="M6 4.2Q10 -0.8 12.6 6.6" fill="none" strokeWidth="1.4" />
+      <path d="M3 7L8 2L14 8L9 13Z" fill="#fff" />
+      <path d="M3 7L8 2" strokeWidth="1.6" />
+      <path d="M3 7L1.6 8.6V13.2Q2.3 14.8 3.1 13.2V8.9L4.2 8.2Z" fill="#000" />
+    </svg>
   ),
 };
 

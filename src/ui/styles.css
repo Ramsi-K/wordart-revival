@@ -111,10 +111,11 @@ body {
 .canvas-viewport.tool-zoom {
   cursor: zoom-in;
 }
-/* Fill tool: a paint-can cursor, hot spot at the drip (R8.2) */
+/* Fill tool: a paint-can cursor, hot spot at the drip (R8.2). !important so the text box's
+   move/text cursors cannot replace it while the Fill tool is active. */
 .canvas-viewport.tool-fill,
 .canvas-viewport.tool-fill * {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 22 22'%3E%3Cg stroke='%23000' stroke-width='1.2' stroke-linejoin='round'%3E%3Cpath d='M3 10l6-6 8 8-6 6z' fill='%23fff'/%3E%3Cpath d='M3 10h14'/%3E%3Cpath d='M17 12c1.5 2 2.5 3.5 2.5 4.5a1.3 1.3 0 01-2.6 0c0-1 .1-2.5.1-4.5z' fill='%23000'/%3E%3C/g%3E%3C/svg%3E") 18 19, crosshair;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 16 16'%3E%3Cg fill='none' stroke='%23000' stroke-width='1' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M6 4.2Q10 -0.8 12.6 6.6' stroke-width='1.4'/%3E%3Cpath d='M3 7L8 2L14 8L9 13Z' fill='%23fff'/%3E%3Cpath d='M3 7L8 2' stroke-width='1.6'/%3E%3Cpath d='M3 7L1.6 8.6V13.2Q2.3 14.8 3.1 13.2V8.9L4.2 8.2Z' fill='%23000'/%3E%3C/g%3E%3C/svg%3E") 4 28, crosshair !important;
 }
 .canvas-sizer {
   position: relative;
@@ -173,14 +174,6 @@ body {
 .handle-s { left: 50%; top: 100%; cursor: ns-resize; }
 .handle-sw { left: 0; top: 100%; cursor: nesw-resize; }
 .handle-w { left: 0; top: 50%; cursor: ew-resize; }
-.canvas-caption {
-  position: absolute;
-  text-align: center;
-  font-size: 22px;
-  letter-spacing: 2px;
-  font-family: 'Arial Black', Arial, sans-serif;
-  pointer-events: none;
-}
 
 /* Menu bar, dialogs, status bar (task 4) */
 .studio-menubar {
@@ -555,10 +548,155 @@ body {
 
 /* Colour palette (task 9, R8.1) */
 .palette { display: flex; align-items: center; gap: 6px; }
-.palette-current { position: relative; width: 34px; height: 32px; flex: none; background: #c0c0c0; box-shadow: inset -1px -1px #fff, inset 1px 1px #808080; }
-.palette-primary, .palette-secondary { position: absolute; width: 14px; height: 14px; border: 1px solid #000; }
-.palette-primary { left: 4px; top: 4px; z-index: 1; }
-.palette-secondary { right: 4px; bottom: 4px; }
-.palette-grid { display: grid; grid-template-columns: repeat(14, 16px); grid-template-rows: repeat(2, 16px); }
-.palette-grid .palette-swatch { width: 16px; height: 16px; min-width: 0; min-height: 0; padding: 0; border-radius: 0; box-shadow: inset -1px -1px #fff, inset 1px 1px #808080; }
+.palette-current { position: relative; width: 58px; height: 58px; flex: none; background: #c0c0c0; box-shadow: inset -1px -1px #fff, inset 1px 1px #808080; }
+.palette-primary, .palette-secondary { position: absolute; width: 26px; height: 26px; border: 1px solid #000; }
+.palette-primary { left: 7px; top: 7px; z-index: 1; }
+.palette-secondary { right: 7px; bottom: 7px; }
+.palette-grid { display: grid; grid-template-columns: repeat(14, 28px); grid-template-rows: repeat(2, 28px); }
+.palette-grid .palette-swatch { width: 28px; height: 28px; min-width: 0; min-height: 0; padding: 0; border-radius: 0; box-shadow: inset -1px -1px #fff, inset 1px 1px #808080; }
 .palette-grid .palette-swatch:focus-visible { outline: 1px dotted #000; outline-offset: -3px; }
+.textbox-art {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.toolbar-separator {
+  align-self: stretch;
+  width: 2px;
+  margin: 2px 4px;
+  border-left: 1px solid #808080;
+  border-right: 1px solid #fff;
+}
+.sticker-icon {
+  display: inline-block;
+  width: 38px;
+  height: 38px;
+}
+.effects-toolbar .effect-button .sticker-icon svg {
+  width: 100%;
+  height: 100%;
+}
+.field-colour {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.colour-swatch {
+  width: 28px;
+  min-width: 28px;
+  height: 20px;
+  padding: 0;
+  border: 2px solid #000;
+}
+.colour-swatch[aria-pressed='true'] {
+  outline: 2px dashed #000080;
+  outline-offset: 2px;
+}
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  max-height: 60vh;
+  overflow: auto;
+  padding: 4px;
+  background: #fff;
+  box-shadow: inset -1px -1px #fff, inset 1px 1px #808080;
+}
+.gallery-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  padding: 4px;
+  min-height: 0;
+  text-align: center;
+}
+.gallery-art {
+  display: block;
+  position: relative;
+  height: 84px;
+  padding: 2px 6px;
+  overflow: hidden;
+  box-shadow: inset -1px -1px #fff, inset 1px 1px #808080;
+}
+.gallery-art svg {
+  width: 100%;
+  height: 100%;
+}
+.gallery-blank,
+.gallery-loading {
+  display: block;
+  padding-top: 20px;
+  font: bold 28px Arial, sans-serif;
+}
+.gallery-name {
+  font-size: 11px;
+}
+
+/* UI scale (Ramsi, Day 4: "all the written words are SO TINY"). One place sets the size of
+   every written word and the chrome around it, so new UI is big by default. 98.css uses 11px.
+   The Alphabet window keeps its original size on purpose (Ramsi: "perfectly sized"). */
+:root {
+  --ui-font: 17px;
+  --ui-title-font: 18px;
+}
+.title-bar, .window, button, input, label, legend, li[role='tab'], option, select, table, textarea,
+.menu-title, .menu-item, .menu-label, .menu-keys, .status-bar, .status-bar-field, .gallery-name {
+  font-size: var(--ui-font);
+}
+.title-bar {
+  padding: 4px 4px 4px 6px;
+}
+.title-bar-text {
+  font-size: var(--ui-title-font);
+}
+.title-bar-controls button {
+  min-width: 26px;
+  min-height: 22px;
+  background-size: auto;
+  background-position: center;
+}
+.menu-title {
+  padding: 4px 12px;
+}
+.menu-item {
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+.studio-toolbar .tool-button {
+  min-width: 48px;
+  min-height: 46px;
+}
+.studio-toolbar .tool-button svg {
+  width: 34px;
+  height: 34px;
+}
+button {
+  min-height: 30px;
+  padding: 0 14px;
+}
+.download-button {
+  min-height: 46px;
+  padding: 0 20px;
+  font-size: 20px;
+  font-weight: bold;
+}
+input[type='checkbox'] + label::before {
+  transform: scale(1.3);
+  transform-origin: left center;
+}
+/* Keep the Alphabet window exactly as it was. */
+.floating-window.alphabet-window,
+.floating-window.alphabet-window .title-bar,
+.floating-window.alphabet-window button,
+.floating-window.alphabet-window .title-bar-text {
+  font-size: 11px;
+}
+.floating-window.alphabet-window .title-bar {
+  padding: 3px 2px 3px 3px;
+}
+.floating-window.alphabet-window .title-bar-controls button {
+  min-width: 16px;
+  min-height: 14px;
+  padding: 0;
+}
