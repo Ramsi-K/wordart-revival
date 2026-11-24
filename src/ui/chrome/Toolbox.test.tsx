@@ -2,8 +2,6 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ENVELOPE_IDS, HOLE_IDS } from '../../engine/style';
-import { surprise } from '../../engine/style/surprise';
 import { StatusBar } from './StatusBar';
 import { Harness } from './testHarness';
 import type { Probe } from './testHarness';
@@ -28,11 +26,11 @@ const setup = () => {
 const btn = (name: string) => screen.getByRole('button', { name });
 
 describe('Toolbox (R5)', () => {
-  it('has Select, Text, Hand, Zoom, Fill, Shapes, Holes and Surprise me, each named with a tooltip', () => {
+  it('has Select, Text, Hand, Zoom and Fill, each named with a tooltip (Ramsi, Day 4)', () => {
     setup();
     const bar = screen.getByRole('toolbar', { name: 'Toolbox tools' });
     const names = within(bar).getAllByRole('button').map((b) => b.getAttribute('aria-label'));
-    expect(names).toEqual(['Select', 'Text', 'Hand', 'Zoom', 'Fill', 'Shapes', 'Holes', 'Surprise me']);
+    expect(names).toEqual(['Select', 'Text', 'Hand', 'Zoom', 'Fill']);
     for (const n of names) expect(btn(n!).getAttribute('title')).toBeTruthy();
   });
 
@@ -57,52 +55,4 @@ describe('Toolbox (R5)', () => {
     expect(screen.getByRole('status').textContent).toContain('Shift+click');
   });
 
-  it('Shapes opens a dropdown with every envelope; choosing one sets base.envelope as one undo step', async () => {
-    const { probe, user } = setup();
-    await user.click(btn('Shapes'));
-    const menu = screen.getByRole('group', { name: 'Shapes choices' });
-    expect(within(menu).getAllByRole('button')).toHaveLength(ENVELOPE_IDS.length);
-    await user.click(within(menu).getByRole('button', { name: 'Heart' }));
-    expect(probe.current!.history.present.style.base.envelope).toBe('heart');
-    expect(probe.current!.history.past).toHaveLength(1);
-    expect(screen.queryByRole('group', { name: 'Shapes choices' })).toBeNull();
-    expect(probe.current!.view.tool).toBe('select');
-  });
-
-  it('Holes opens a dropdown with every hole shape; choosing one sets base.hole and keeps the envelope', async () => {
-    const { probe, user } = setup();
-    await user.click(btn('Shapes'));
-    await user.click(btn('Circle'));
-    await user.click(btn('Holes'));
-    const menu = screen.getByRole('group', { name: 'Holes choices' });
-    expect(within(menu).getAllByRole('button')).toHaveLength(HOLE_IDS.length);
-    await user.click(within(menu).getByRole('button', { name: 'Star' }));
-    const base = probe.current!.history.present.style.base;
-    expect(base.hole).toBe('star');
-    expect(base.envelope).toBe('circle');
-  });
-
-  it('a dropdown closes on Escape and on a click outside', async () => {
-    const { user } = setup();
-    await user.click(btn('Shapes'));
-    await user.keyboard('{Escape}');
-    expect(screen.queryByRole('group', { name: 'Shapes choices' })).toBeNull();
-    await user.click(btn('Holes'));
-    await user.click(document.body);
-    expect(screen.queryByRole('group', { name: 'Holes choices' })).toBeNull();
-  });
-
-  it('Surprise me applies surprise(seed) of the seed it was given', async () => {
-    const NOW = 1_700_000_000_000;
-    vi.spyOn(Date, 'now').mockReturnValue(NOW);
-    const { probe, user } = setup();
-    await user.click(btn('Surprise me'));
-    const doc = probe.current!.history.present;
-    expect(probe.current!.history.past).toHaveLength(1);
-    // The counter makes the seed NOW + n for a small n; one of them must match exactly.
-    const match = Array.from({ length: 200 }, (_, n) => surprise((NOW + n) >>> 0)).some(
-      (r) => r.starter === doc.starter && JSON.stringify(r.style) === JSON.stringify(doc.style),
-    );
-    expect(match).toBe(true);
-  });
 });

@@ -62,7 +62,11 @@ Out of scope: lowercase and digits (spec 6), colour inside the font file.
 
 ### R3. Toolbars
 
-1. **File toolbar** (top row): New, Open, Save, Undo, Redo, Download font. Each icon has a tooltip and the same action as its menu item.
+1. **Toolbar rows** (Ramsi, Day 4):
+   - **File** (top row): New, Open, Save | Undo, Redo | the canvas zoom controls (−, zoom %, +, Fit canvas, Show original outline). Download font is only the big button at the bottom.
+   - **Font**: starter font selector, one live icon per font effect (base shape, hole shape, thickness, stretch, slant, wave, curve, bounce, gap, melt, twist, rough, pixel, flip, corners, outline, inline), then 🎲 **Surprise font** (random letter shapes, the WordArt styling stays). Everything in this row goes into the `.otf`.
+   - **WordArt**: sticker shape, fill, outline, 3D depth, shadow, then 🎲 **Surprise WordArt** (random WordArt styling, the font stays). Nothing in this row goes into the font.
+   Each icon has a tooltip and the same action as its menu item.
 2. **Effects toolbar** (second row): one icon per control group from R2.6, plus 🎲 Surprise me.
 3. **Effect icons SHALL be live previews:** each is a capital "A" rendered by the engine with only that effect on, at a fixed demo strength, in the current starter font. They update when the starter font changes.
 4. Clicking an effect icon SHALL open its pop-out directly under it (R4). The icon shows as pressed while its pop-out is open, and with a small dot while its effect is not at default.
@@ -83,8 +87,7 @@ Out of scope: lowercase and digits (spec 6), colour inside the font file.
    - **Text (A):** edit the preview text (click into the text box and type).
    - **Hand:** pan the canvas.
    - **Magnifier:** click to zoom in, Shift+click to zoom out.
-   - **Shapes:** one button with a small grid of shapes, like Paint's shape tool. Clicking it opens a dropdown of the envelope shapes (spec 3 R2.1). Choosing one applies it.
-   - **Holes:** same, for hole shapes (spec 3 R2.4).
+   - Shapes, Holes and Surprise moved to the Font row (Ramsi, Day 4), so the toolbox holds only Select, Text, Hand, Zoom and Fill.
    - **Fill (paint can):** click the letters to colour them, click the canvas background to colour it (R8).
    - **Surprise me (🎲):** applies a new surprise (spec 4 R9).
 2. The active tool SHALL show as pressed, and the status bar SHALL say what it does.

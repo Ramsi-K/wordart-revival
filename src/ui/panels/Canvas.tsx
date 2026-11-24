@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { PointerEvent } from 'react';
 import { letterAt } from '../font/sticker';
 import { useEditedFont } from '../font/useEditedFont';
@@ -11,6 +12,9 @@ export function Canvas() {
   const { state, dispatch } = useStudio();
   const { starter, style, box, text, colors, sticker } = state.history.present;
   const { tool, zoom, pan, showOriginal, fitTick } = state.view;
+  // The zoom controls render in the File toolbar row when it is on screen, else above the canvas.
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => setSlot(document.getElementById('viewbar-slot')), []);
   const { model, family, originalFamily } = useEditedFont(starter, style);
   const viewport = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
@@ -92,8 +96,7 @@ export function Canvas() {
   const onPointerUp = () => {
     handDrag.current = null;
   };
-  return (
-    <div className="canvas-area">
+  const viewbar = (
       <div className="canvas-viewbar" role="toolbar" aria-label="View">
         <button type="button" aria-label="Zoom out" onClick={() => setZoom(stepZoom(zoom, -1))}>
           −
@@ -115,6 +118,10 @@ export function Canvas() {
         />
         <label htmlFor="show-original">Show original outline</label>
       </div>
+  );
+  return (
+    <div className="canvas-area">
+      {slot ? createPortal(viewbar, slot) : viewbar}
       <div
         ref={viewport}
         className={`canvas-viewport tool-${tool}`}

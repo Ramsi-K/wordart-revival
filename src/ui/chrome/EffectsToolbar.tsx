@@ -6,6 +6,7 @@ import { DEFAULT_STICKER } from '../font/stickerStyle';
 import type { EffectGroup } from '../controls/effectGroups';
 import { cachedIcon, computeIconsLazily } from '../font/icons';
 import { useStarter } from '../font/useStarter';
+import { STARTER_FONTS } from '../../fonts/catalog';
 import { useStudio } from '../state/StudioContext';
 import { runAction, togglePopout } from './actions';
 import { Popout } from './Popout';
@@ -66,13 +67,12 @@ function EffectButton({ group }: { group: EffectGroup }) {
     </div>
   );
 }
-/** The Effects toolbar (R3.2 to R3.5): one live icon per group, plus Surprise me. */
-export function EffectsToolbar() {
+/** Hook shared by both effect rows: lazy icons, and a click outside the open pop-out closes it (R4.3). */
+function useEffectRow() {
   const studio = useStudio();
   const { state } = studio;
   const { starter } = useStarter(state.history.present.starter);
   const [, bump] = useReducer((n: number) => n + 1, 0);
-  const hint = useHint('Surprise me: try a random look.');
   // Icons are computed lazily in idle time, per starter font (R15.2).
   useEffect(() => (starter ? computeIconsLazily(starter.model, bump) : undefined), [starter]);
   // A click outside the open pop-out closes it (R4.3). Clicking another icon opens that one instead.
@@ -89,27 +89,65 @@ export function EffectsToolbar() {
     document.addEventListener('pointerdown', onDown);
     return () => document.removeEventListener('pointerdown', onDown);
   }, [open, dispatch]);
+  return studio;
+}
+function SurpriseButton({ action, label, hint: text }: { action: string; label: string; hint: string }) {
+  const studio = useStudio();
+  const hint = useHint(`${label}: ${text}`);
   return (
-    <div className="studio-toolbar effects-toolbar" role="toolbar" aria-label="Effects toolbar">
+    <button
+      type="button"
+      className="tool-button surprise-button"
+      aria-label={label}
+      title={`${label}: ${text}`}
+      data-action={action}
+      onClick={() => runAction(action, studio)}
+      {...hint}
+    >
+      {/* A drawn dice: the pixel UI font cannot show the emoji (it came out as a black blob). */}
+      <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="3" fill="#fff" stroke="#000" strokeWidth="1.5" />
+        {[[8, 8], [16, 8], [12, 12], [8, 16], [16, 16]].map(([cx, cy]) => (
+          <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="1.8" fill="#000" />
+        ))}
+      </svg>
+    </button>
+  );
+}
+/** Font row (Ramsi, Day 4): starter font, every letter effect, and Surprise font. All of it goes into the .otf. */
+export function EffectsToolbar() {
+  const studio = useEffectRow();
+  const starter = studio.state.history.present.starter;
+  return (
+    <div className="studio-toolbar effects-toolbar" role="toolbar" aria-label="Font toolbar">
+      <span className="toolbar-label">Font</span>
+      <select
+        className="starter-select"
+        aria-label="Starter font"
+        value={starter}
+        onChange={(e) => studio.dispatch({ type: 'doc', change: { starter: e.target.value } })}
+      >
+        {STARTER_FONTS.map((f) => (
+          <option key={f.id} value={f.id}>{f.displayName}</option>
+        ))}
+      </select>
       {EFFECT_GROUPS.map((g) => (
         <EffectButton key={g.id} group={g} />
       ))}
-      <span className="toolbar-separator" role="separator" aria-orientation="vertical" />
+      <SurpriseButton action="effects.surprise" label="Surprise font" hint="random letter shapes, the WordArt styling stays." />
+    </div>
+  );
+}
+/** Sticker row (Ramsi, Day 4): the WordArt styling, and Surprise WordArt. None of it goes into the font. */
+export function StickerToolbar() {
+  useEffectRow();
+  return (
+    <div className="studio-toolbar effects-toolbar sticker-toolbar" role="toolbar" aria-label="WordArt toolbar">
+      <span className="toolbar-label">WordArt</span>
       {STICKER_GROUPS.map((g) => (
         <EffectButton key={g.id} group={g} />
       ))}
-      <span className="toolbar-separator" role="separator" aria-orientation="vertical" />
-      <button
-        type="button"
-        className="tool-button"
-        aria-label="Surprise me"
-        title="Surprise me: try a random look."
-        data-action="effects.surprise"
-        onClick={() => runAction('effects.surprise', studio)}
-        {...hint}
-      >
-        <span aria-hidden="true">🎲</span>
-      </button>
+      <SurpriseButton action="sticker.surprise" label="Surprise WordArt" hint="random WordArt styling, the font stays." />
     </div>
   );
 }

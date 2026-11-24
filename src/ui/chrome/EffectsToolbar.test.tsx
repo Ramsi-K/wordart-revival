@@ -11,7 +11,7 @@ import { StudioApp } from '../StudioApp';
 import { DEFAULT_DOC, initialState, reducer } from '../state/studio';
 import type { Action } from '../state/studio';
 import { MenuBar } from './MenuBar';
-import { EffectsToolbar } from './EffectsToolbar';
+import { EffectsToolbar, StickerToolbar } from './EffectsToolbar';
 import { PinnedWindows } from './Popout';
 import { Harness } from './testHarness';
 import type { Probe } from './testHarness';
@@ -37,6 +37,7 @@ const setup = () => {
     <Harness probe={probe}>
       <MenuBar />
       <EffectsToolbar />
+      <StickerToolbar />
       <PinnedWindows groups={EFFECT_GROUPS} />
     </Harness>,
   );
@@ -45,21 +46,41 @@ const setup = () => {
 const icon = (name: string) => screen.getByRole('button', { name });
 const slantRange = () => within(screen.getByRole('group', { name: 'Slant controls' })).getByRole('slider');
 describe('Effects toolbar (R3.2 to R3.4)', () => {
-  it('has one icon per group plus Surprise me, each with an accessible name and a tooltip', () => {
+  it('Font row: starter font, one icon per font effect, Surprise font; WordArt row: sticker icons, Surprise WordArt (Ramsi, Day 4)', () => {
     setup();
-    const bar = screen.getByRole('toolbar', { name: 'Effects toolbar' });
+    const bar = screen.getByRole('toolbar', { name: 'Font toolbar' });
+    expect(within(bar).getByRole('combobox', { name: 'Starter font' })).toBeTruthy();
     for (const g of EFFECT_GROUPS) expect(within(bar).getByRole('button', { name: g.label }).getAttribute('title')).toContain(g.label);
-    expect(within(bar).getByRole('button', { name: 'Surprise me' })).toBeTruthy();
-    expect(within(bar).getAllByRole('button')).toHaveLength(EFFECT_GROUPS.length + STICKER_GROUPS.length + 1);
+    expect(within(bar).getByRole('button', { name: 'Surprise font' })).toBeTruthy();
+    expect(within(bar).getAllByRole('button')).toHaveLength(EFFECT_GROUPS.length + 1);
+    const wa = screen.getByRole('toolbar', { name: 'WordArt toolbar' });
+    for (const g of STICKER_GROUPS) expect(within(wa).getByRole('button', { name: g.label })).toBeTruthy();
+    expect(within(wa).getAllByRole('button')).toHaveLength(STICKER_GROUPS.length + 1);
+  });
+  it('Surprise WordArt changes only the sticker style and text colour, as one undo step', async () => {
+    const { probe, user } = setup();
+    const before = probe.current!.history.present;
+    await user.click(icon('Surprise WordArt'));
+    const after = probe.current!.history.present;
+    expect(probe.current!.history.past).toHaveLength(1);
+    expect(after.style).toEqual(before.style);
+    expect(after.starter).toBe(before.starter);
+    expect(after.sticker).not.toEqual(before.sticker);
+  });
+  it('choosing a starter font in the Font row is one undo step', async () => {
+    const { probe, user } = setup();
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Starter font' }), 'creepster');
+    expect(probe.current!.history.present.starter).toBe('creepster');
+    expect(probe.current!.history.past).toHaveLength(1);
   });
   it('shows a live "A" path once the starter font has loaded', async () => {
     render(<StudioApp />);
-    const bar = screen.getByRole('toolbar', { name: 'Effects toolbar' });
+    const bar = screen.getByRole('toolbar', { name: 'Font toolbar' });
     await vi.waitFor(() => expect(bar.querySelectorAll('.effect-slot:not([data-sticker]) svg path').length).toBe(EFFECT_GROUPS.length), { timeout: 20000 });
   });
-  it('Surprise me changes the style as one undo step', async () => {
+  it('Surprise font changes the style as one undo step', async () => {
     const { probe, user } = setup();
-    await user.click(icon('Surprise me'));
+    await user.click(icon('Surprise font'));
     expect(canUndo(probe.current!.history)).toBe(true);
     expect(probe.current!.history.past).toHaveLength(1);
   });

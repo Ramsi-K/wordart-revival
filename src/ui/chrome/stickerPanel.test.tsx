@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_STICKER } from '../font/stickerStyle';
 import { Palette } from '../panels/Palette';
 import { DEFAULT_DOC, initialState } from '../state/studio';
-import { EffectsToolbar } from './EffectsToolbar';
+import { StickerToolbar } from './EffectsToolbar';
 import { Harness } from './testHarness';
 import type { Probe } from './testHarness';
 beforeEach(() => {
@@ -27,7 +27,7 @@ function setup() {
   const user = userEvent.setup();
   render(
     <Harness start={initialState(DEFAULT_DOC)} probe={probe}>
-      <EffectsToolbar />
+      <StickerToolbar />
       <Palette />
     </Harness>,
   );

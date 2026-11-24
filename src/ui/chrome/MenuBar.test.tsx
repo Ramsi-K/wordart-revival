@@ -73,8 +73,8 @@ describe('menu table (R2)', () => {
       'Zoom in', 'Zoom out', 'Fit canvas', 'Show original outline', 'Show Alphabet window', 'Status bar',
     ]);
     expect(labels('font')).toEqual([...STARTER_FONTS.map((f) => f.displayName), 'Name your font…', 'Font information and credits']);
-    expect(labels('effects')).toHaveLength(18);
-    expect(labels('effects')[17]).toBe('Surprise me');
+    expect(labels('effects')).toHaveLength(19);
+    expect(labels('effects').slice(17)).toEqual(['Surprise font', 'Surprise WordArt']);
     expect(labels('help')).toEqual(['How to use', 'Install your font', 'Keyboard shortcuts', 'About and credits']);
   });
   it('every menu item names an action that exists, with a hint', () => {

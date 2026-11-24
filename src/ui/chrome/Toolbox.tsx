@@ -1,11 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { ENVELOPE_CHOICES, HOLE_CHOICES } from '../controls/effectGroups';
-import type { Choice } from '../controls/effectGroups';
-import { ShapePicture } from '../controls/shapePictures';
 import { useStudio } from '../state/StudioContext';
 import type { Tool } from '../state/studio';
-import { runAction } from './actions';
 import { useHint } from './StatusBar';
 
 const TOOL_ICONS: Record<Tool, ReactNode> = {
@@ -64,111 +59,13 @@ function ToolButton({ tool }: { tool: (typeof TOOLS)[number] }) {
   );
 }
 
-type Kind = 'envelope' | 'hole';
-const KINDS: Record<Kind, { label: string; hint: string; path: 'envelope' | 'hole'; choices: readonly Choice[]; face: string[] }> = {
-  envelope: {
-    label: 'Shapes', hint: 'Shapes: pour the letters into a shape, such as a circle or a heart.',
-    path: 'envelope', choices: ENVELOPE_CHOICES, face: ['circle', 'triangle', 'diamond', 'heart'],
-  },
-  hole: {
-    label: 'Holes', hint: 'Holes: change the holes inside letters such as A, B and O.',
-    path: 'hole', choices: HOLE_CHOICES, face: ['circle', 'square', 'star', 'heart'],
-  },
-};
-
-/** One button showing a small grid of shapes, like Paint's shape tool. It opens a grid of choices (R5.1). */
-function ShapeDropdown({ kind }: { kind: Kind }) {
-  const studio = useStudio();
-  const cfg = KINDS[kind];
-  const [open, setOpen] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  const hint = useHint(cfg.hint);
-  const current = studio.state.history.present.style.base[cfg.path];
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: Event) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    document.addEventListener('pointerdown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('pointerdown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
-  const choose = (id: string) => {
-    const { style } = studio.state.history.present;
-    studio.dispatch({ type: 'doc', change: { style: { ...style, base: { ...style.base, [cfg.path]: id } } } });
-    setOpen(false);
-  };
-  return (
-    <div className={`toolbox-slot${open ? ' open' : ''}`} ref={ref}>
-      <button
-        type="button"
-        className="tool-button toolbox-button"
-        aria-label={cfg.label}
-        aria-pressed={open}
-        aria-haspopup="true"
-        aria-expanded={open}
-        title={cfg.hint}
-        data-action={`tool.${kind}`}
-        onClick={() => setOpen(!open)}
-        {...hint}
-      >
-        <span className="shape-face" aria-hidden="true">
-          {cfg.face.map((id) => (
-            <ShapePicture key={id} kind={kind} id={id} />
-          ))}
-        </span>
-      </button>
-      {open && (
-        <div className="toolbox-dropdown" role="group" aria-label={`${cfg.label} choices`}>
-          {cfg.choices.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              className="tool-button"
-              aria-label={c.label}
-              aria-pressed={current === c.id}
-              title={c.label}
-              onClick={() => choose(c.id)}
-              onMouseEnter={() => studio.dispatch({ type: 'view', change: { hover: `${cfg.label}: ${c.label}` } })}
-              onMouseLeave={() => studio.dispatch({ type: 'view', change: { hover: null } })}
-            >
-              <ShapePicture kind={kind} id={c.id} />
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-/** The left toolbox (R5): Select, Text, Hand, Zoom, Fill, Shapes, Holes and Surprise me. */
+/** The left toolbox (R5, Ramsi Day 4): Select, Text, Hand, Zoom and Fill. Shapes, Holes and Surprise moved to the Font row. */
 export function Toolbox() {
-  const studio = useStudio();
-  const hint = useHint('Surprise me: try a random look.');
   return (
     <div className="toolbox" role="toolbar" aria-label="Toolbox tools" aria-orientation="vertical">
       {TOOLS.map((t) => (
         <ToolButton key={t.id} tool={t} />
       ))}
-      <ShapeDropdown kind="envelope" />
-      <ShapeDropdown kind="hole" />
-      <button
-        type="button"
-        className="tool-button toolbox-button"
-        aria-label="Surprise me"
-        title="Surprise me: try a random look."
-        data-action="toolbox.surprise"
-        onClick={() => runAction('effects.surprise', studio)}
-        {...hint}
-      >
-        <span aria-hidden="true">🎲</span>
-      </button>
     </div>
   );
 }

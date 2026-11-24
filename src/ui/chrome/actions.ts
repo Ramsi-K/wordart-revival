@@ -7,6 +7,7 @@ import { surprise } from '../../engine/style/surprise';
 import { STARTER_FONTS } from '../../fonts/catalog';
 import { stepZoom, zoomPan } from '../panels/boxes';
 import { buildSticker } from '../font/build';
+import { surpriseSticker } from '../font/stickerSurprise';
 import { docToJson } from '../state/persist';
 import { downloadBlob } from './download';
 import { EFFECT_GROUPS, findGroup, resetGroupDoc } from '../controls/effectGroups';
@@ -153,10 +154,18 @@ const ACTION_LIST: ActionDef[] = [
     }),
   ),
   {
-    id: 'effects.surprise', label: 'Surprise me', hint: 'Try a random look.',
+    id: 'effects.surprise', label: 'Surprise font', hint: 'Random letter shapes. The WordArt styling stays.',
     run: (c) => {
       const r = surprise((Date.now() + surpriseCounter++) >>> 0);
       c.dispatch({ type: 'doc', change: { starter: r.starter, style: r.style } });
+    },
+  },
+  {
+    id: 'sticker.surprise', label: 'Surprise WordArt', hint: 'Random WordArt styling. The font stays.',
+    run: (c) => {
+      const r = surpriseSticker((Date.now() + surpriseCounter++) >>> 0);
+      const doc = c.state.history.present;
+      c.dispatch({ type: 'doc', change: { sticker: r.sticker, colors: { ...doc.colors, text: r.textColor } } });
     },
   },
   {

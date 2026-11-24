@@ -5,7 +5,7 @@ import { DockPanel } from './chrome/DockPanel';
 import { GalleryGrid } from './chrome/GalleryDialog';
 import { MenuBar } from './chrome/MenuBar';
 import { runAction } from './chrome/actions';
-import { EffectsToolbar } from './chrome/EffectsToolbar';
+import { EffectsToolbar, StickerToolbar } from './chrome/EffectsToolbar';
 import { PinnedWindows } from './chrome/Popout';
 import { ALL_GROUPS } from './controls/effectGroups';
 import { FileToolbar, OpenStyleInput } from './chrome/Toolbar';
@@ -80,6 +80,7 @@ function Shell({ warning }: { warning?: string }) {
           <MenuBar />
           <FileToolbar />
           <EffectsToolbar />
+          <StickerToolbar />
           <div className="studio-main">
             <aside className="studio-toolbox" aria-label="Toolbox">
               <Toolbox />

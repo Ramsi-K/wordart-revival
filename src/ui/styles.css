@@ -816,3 +816,38 @@ input[type='checkbox'] + label::before {
 .dock-panel.gallery-dock > .title-bar .title-bar-text {
   font-size: 11px;
 }
+/* Toolbar rows (Ramsi, Day 4): File (with the zoom controls), Font, WordArt. */
+.file-tool {
+  display: inline-flex;
+  align-items: center;
+}
+.viewbar-slot {
+  display: inline-flex;
+  align-items: center;
+}
+.viewbar-slot .canvas-viewbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.toolbar-label {
+  font-weight: bold;
+  min-width: 82px;
+  padding: 0 6px;
+}
+.starter-select {
+  height: 40px;
+  min-width: 170px;
+  margin-right: 6px;
+  font-size: var(--ui-font);
+}
+.surprise-button {
+  margin-left: 6px;
+}
+.surprise-button span {
+  font-size: 26px;
+}

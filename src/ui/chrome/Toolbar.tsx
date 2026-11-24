@@ -32,7 +32,8 @@ const ICONS: Record<string, ReactNode> = {
 };
 
 /** The File toolbar row (R3.1): same actions as the File and Edit menu items. */
-export const FILE_TOOLBAR = ['file.new', 'file.open', 'file.save', 'edit.undo', 'edit.redo', 'file.download'] as const;
+// Download font lives only in the big buttons at the bottom (Ramsi, Day 4).
+export const FILE_TOOLBAR = ['file.new', 'file.open', 'file.save', 'edit.undo', 'edit.redo'] as const;
 
 function ToolButton({ action }: { action: string }) {
   const studio = useStudio();
@@ -61,8 +62,14 @@ export function FileToolbar() {
   return (
     <div className="studio-toolbar" role="toolbar" aria-label="File toolbar">
       {FILE_TOOLBAR.map((a) => (
-        <ToolButton key={a} action={a} />
+        <span key={a} className="file-tool">
+          {a === 'edit.undo' && <span className="toolbar-separator" role="separator" aria-orientation="vertical" />}
+          <ToolButton action={a} />
+        </span>
       ))}
+      <span className="toolbar-separator" role="separator" aria-orientation="vertical" />
+      {/* The canvas puts its zoom controls here (Ramsi, Day 4). */}
+      <span id="viewbar-slot" className="viewbar-slot" />
     </div>
   );
 }
