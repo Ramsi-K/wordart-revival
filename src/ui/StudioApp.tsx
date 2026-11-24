@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useReducer } from 'react';
 import './styles.css';
+import { Canvas } from './panels/Canvas';
 import { StudioContext } from './state/StudioContext';
 import { chooseStartDoc, saveAutosave, sharePayload } from './state/persist';
 import type { StartDoc } from './state/persist';
@@ -56,7 +57,9 @@ export function StudioApp() {
           <div className="studio-toolbar" role="toolbar" aria-label="Effects toolbar" />
           <div className="studio-main">
             <aside className="studio-toolbox" aria-label="Toolbox" />
-            <main className="studio-canvas" aria-label="Canvas" />
+            <main className="studio-canvas" aria-label="Canvas">
+              <Canvas />
+            </main>
           </div>
           <div className="studio-bottom">
             <div className="studio-palette" role="group" aria-label="Colour palette" />

@@ -1,6 +1,41 @@
 # DevLog
-
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+
+## Day 4 (2026-11-24): Studio UI task 3, live font and canvas
+**What was done.** The canvas now shows the real font. `useStarter` loads and
+caches the starter, `useEditedFont` applies the style, exports with the engine
+and loads the result as a `FontFace` after an 80 ms debounce. The text box can
+move, resize with 8 handles, fit its text (binary search on font size), wrap
+and stay inside the canvas (40-unit minimum). Zoom runs 25% to 400%, with Fit
+canvas, Hand to pan and Zoom to zoom. The caption reads "YOUR LETTERS. YOUR
+FONT." and Show original outline draws the starter in grey behind the text. The
+default is Bungee with "MAKE SOME MISCHIEF" in purple. Tests: fast-check
+properties for the box maths, 11 jsdom canvas tests and a perf test. `npm test`
+passed (37 files, 506 tests, golden unchanged), `npm run build` passed and
+`npm run test:perf` passed (3 tests).
+**R15 timings** (Node, best of 3, applyStyle + exportFont, no browser decode):
+| style | Poppins | Creepster |
+| default | 2 ms | 5 ms |
+| wave 30 + slant 10 | 6 ms | 7 ms |
+| heavy (arch 80, star holes, thickness x4, width 120, slant, wave, curve 100, bounce, gap) | 155 ms | 162 ms |
+**Decision: no worker.** A worker runs the same computation, so it would keep
+the page responsive but would not shorten the latency. Typical slider moves sit
+far inside the 100 ms and 250 ms budgets.
+**Open point.** The deliberately heavy style on Poppins costs about 155 ms plus
+the 80 ms debounce, over the 100 ms budget. Real browser timings are deferred
+to task 14.
+**Kiro features used.**
+- *Spec (studio-ui).* R6 and R15.1 gave exact behaviour and budgets, so the
+  timing test had numbers to aim at from the start.
+- *Workflow steps with an independent review.* The review step checked R6.1 to
+  R6.7 against the code and caught that this DevLog entry was missing. That
+  catch kept the timing record where the task required it.
+- *Property tests (fast-check)* cover move, resize, fit and zoom.
+**Spec ambiguity choices.** The requirements did not say these, so we chose: minimum box 40 units; caption 8 units under the box, grey, held in the canvas; the Text tool stores uppercase; a temporary view bar (zoom -/+, Fit canvas, Show original outline) until menus and toolbox land; no tool switcher until task 7, so tools are tested through state. Ramsi can overrule any of these.
+**What did not work.** The jsdom tests have no layout and no `FontFace`, so fit
+and font loading were not exercised in a browser.
+**Also surprised us.** The perf test could not print timings because the Vitest reporter hides console output, so it appends them to a scratch file instead. Ramsi, the heavy-style number on Poppins is the one to check on your laptop.
+**Next.** Task 4 onwards: menus and toolbox. Browser timings in task 14.
 
 ## Day 4 (2026-11-24): Studio UI task 2, state, undo/redo and persistence
 **What was done.** The Studio now has a real document model. `src/ui/state/`

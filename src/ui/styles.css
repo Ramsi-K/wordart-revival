@@ -70,3 +70,109 @@ body {
   outline: 2px solid #000080;
   outline-offset: 1px;
 }
+/* Canvas, text box (task 3) */
+.studio-canvas {
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+}
+.canvas-area {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.canvas-viewbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+}
+.canvas-viewbar button {
+  min-width: 0;
+}
+.canvas-zoom {
+  min-width: 40px;
+  text-align: center;
+}
+.canvas-viewport {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: #808080;
+  box-shadow: inset -1px -1px #fff, inset 1px 1px #0a0a0a, inset -2px -2px #dfdfdf, inset 2px 2px #808080;
+  touch-action: none;
+}
+.canvas-viewport.tool-hand {
+  cursor: grab;
+}
+.canvas-viewport.tool-zoom {
+  cursor: zoom-in;
+}
+.canvas-sizer {
+  position: relative;
+}
+.canvas-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  background: #fffbe8;
+  overflow: hidden;
+}
+.textbox {
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px dashed #000080;
+}
+.textbox.tool-select {
+  cursor: move;
+}
+.textbox-text {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: normal;
+  font-synthesis: none;
+  user-select: none;
+}
+.textbox-text[contenteditable] {
+  cursor: text;
+  user-select: text;
+}
+.textbox-original {
+  color: #c4c4c4;
+  pointer-events: none;
+}
+.handle {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -5px 0 0 -5px;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid #000080;
+}
+.handle-nw { left: 0; top: 0; cursor: nwse-resize; }
+.handle-n { left: 50%; top: 0; cursor: ns-resize; }
+.handle-ne { left: 100%; top: 0; cursor: nesw-resize; }
+.handle-e { left: 100%; top: 50%; cursor: ew-resize; }
+.handle-se { left: 100%; top: 100%; cursor: nwse-resize; }
+.handle-s { left: 50%; top: 100%; cursor: ns-resize; }
+.handle-sw { left: 0; top: 100%; cursor: nesw-resize; }
+.handle-w { left: 0; top: 50%; cursor: ew-resize; }
+.canvas-caption {
+  position: absolute;
+  text-align: center;
+  font-size: 22px;
+  letter-spacing: 2px;
+  font-family: 'Arial Black', Arial, sans-serif;
+  pointer-events: none;
+}

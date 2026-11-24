@@ -1,0 +1,124 @@
+import { useLayoutEffect, useRef, useState } from 'react';
+import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
+import { useStudio } from '../state/StudioContext';
+import { HANDLES, fitFontSize, moveBox, resizeBox } from './boxes';
+import type { Box, Handle } from './boxes';
+export const LINE_HEIGHT = 1.1;
+type Drag = { kind: 'move' | Handle; px: number; py: number; start: Box };
+type Props = { family: string | null; originalFamily: string | null };
+/** The text box: shows the live font, grows or shrinks the text to fill the box, moves and resizes (R6.3, R6.4). */
+export function TextBox({ family, originalFamily }: Props) {
+  const { state, dispatch } = useStudio();
+  const doc = state.history.present;
+  const { box, text, colors } = doc;
+  const { tool, zoom, showOriginal } = state.view;
+  const textRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<Drag | null>(null);
+  const [size, setSize] = useState(100);
+  const [editing, setEditing] = useState(false);
+  const canEdit = tool === 'text';
+  const isEditing = editing && canEdit;
+  // Binary search the largest font size at which the wrapped text still fits the box.
+  useLayoutEffect(() => {
+    const el = textRef.current;
+    if (!el) return;
+    const fits = (s: number) => {
+      el.style.fontSize = `${s}px`;
+      return el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth;
+    };
+    const best = fitFontSize(fits);
+    el.style.fontSize = `${best}px`;
+    setSize(best);
+  }, [text, box.w, box.h, family, isEditing]);
+  const begin = (e: PointerEvent, kind: Drag['kind']) => {
+    if (tool !== 'select' || e.button !== 0) return;
+    e.stopPropagation();
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    drag.current = { kind, px: e.clientX, py: e.clientY, start: box };
+    dispatch({ type: 'begin' });
+  };
+  const move = (e: PointerEvent) => {
+    const d = drag.current;
+    if (!d) return;
+    const dx = (e.clientX - d.px) / zoom;
+    const dy = (e.clientY - d.py) / zoom;
+    const next = d.kind === 'move' ? moveBox(d.start, dx, dy) : resizeBox(d.start, d.kind, dx, dy);
+    dispatch({ type: 'doc', change: { box: next }, mode: 'preview' });
+  };
+  const end = () => {
+    if (!drag.current) return;
+    drag.current = null;
+    dispatch({ type: 'end' });
+  };
+  const commitText = (el: HTMLElement) => {
+    setEditing(false);
+    const next = (el.innerText ?? el.textContent ?? '').replace(/\s+/g, ' ').trim().toUpperCase();
+    if (next !== text) dispatch({ type: 'doc', change: { text: next } });
+  };
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Escape' && isEditing) {
+      e.stopPropagation();
+      commitText(e.currentTarget);
+      e.currentTarget.blur();
+    }
+  };
+  const frame: CSSProperties = { left: box.x, top: box.y, width: box.w, height: box.h };
+  const textStyle: CSSProperties = {
+    fontSize: size,
+    lineHeight: LINE_HEIGHT,
+    textTransform: 'uppercase',
+  };
+  return (
+    <div
+      className={`textbox tool-${tool}`}
+      style={frame}
+      data-testid="textbox"
+      onPointerDown={(e) => begin(e, 'move')}
+      onPointerMove={move}
+      onPointerUp={end}
+      onPointerCancel={end}
+    >
+      {showOriginal && originalFamily && (
+        <div
+          className="textbox-text textbox-original"
+          style={{ ...textStyle, fontFamily: `'${originalFamily}'` }}
+          aria-hidden="true"
+          data-testid="original-outline"
+        >
+          {text}
+        </div>
+      )}
+      <div
+        ref={textRef}
+        className="textbox-text"
+        style={{
+          ...textStyle,
+          fontFamily: family ? `'${family}', sans-serif` : 'sans-serif',
+          color: colors.primary,
+          opacity: family ? 1 : 0,
+        }}
+        contentEditable={isEditing || canEdit ? 'plaintext-only' : false}
+        suppressContentEditableWarning
+        spellCheck={false}
+        role="textbox"
+        aria-label="Preview text"
+        tabIndex={canEdit ? 0 : -1}
+        onFocus={() => canEdit && setEditing(true)}
+        onBlur={(e) => isEditing && commitText(e.currentTarget)}
+        onKeyDown={onKeyDown}
+        onPointerDown={(e) => canEdit && e.stopPropagation()}
+      >
+        {text}
+      </div>
+      {tool === 'select' &&
+        HANDLES.map((h) => (
+          <div
+            key={h}
+            className={`handle handle-${h}`}
+            data-handle={h}
+            onPointerDown={(e) => begin(e, h)}
+          />
+        ))}
+    </div>
+  );
+}

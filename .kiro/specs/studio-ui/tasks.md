@@ -15,7 +15,7 @@ are not changed. Requirements refer to `requirements.md`, design to `design.md`.
   - Tests: pure reducer, history and persistence tests, including the two properties.
   - _Requirements: R10, R11.3, R11.4_
 
-- [ ] 3. Live font and canvas
+- [x] 3. Live font and canvas
   - `useStarter`, `useEditedFont`, `Canvas`, `TextBox` (move, resize, fit, wrap, stay inside), zoom and pan, caption, Show original outline. Default Bungee + "MAKE SOME MISCHIEF" in purple.
   - Measure R15 timings; move to a worker only if needed, and record the numbers in the DevLog.
   - _Requirements: R6, R15.1_
