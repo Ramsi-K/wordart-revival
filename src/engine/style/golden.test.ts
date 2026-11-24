@@ -113,7 +113,7 @@ const folders = readdirSync(GOLDEN_DIR, { withFileTypes: true })
   .map((d) => d.name);
 
 describe('golden examples (R9.3)', () => {
-  it('finds the four approved examples', () => {
+  it('finds the approved examples', () => {
     expect(folders.length).toBeGreaterThanOrEqual(4);
   });
 

@@ -49,17 +49,33 @@ const arbStyle: fc.Arbitrary<Style> = fc.record({
 
 describe('golden styles', () => {
   const names = readdirSync(GOLDEN_DIR, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
-  it('finds the four golden examples', () => expect(names).toHaveLength(4));
+  // The first four goldens (spec 3) use no effects; the six added on Day 4 cover every effect.
+  const FIRST_FOUR = ['cathedral', 'cosmic-candy', 'future-racer-arcade', 'the-hollow'];
+  it('finds the golden examples, including the first four', () => {
+    expect(names.length).toBeGreaterThanOrEqual(10);
+    for (const n of FIRST_FOUR) expect(names).toContain(n);
+  });
   for (const name of names) {
     it(`${name} reads with no warnings and round-trips`, () => {
-      const file = JSON.parse(readFileSync(join(GOLDEN_DIR, name, 'style.json'), 'utf8')) as { style: unknown };
+      const file = JSON.parse(readFileSync(join(GOLDEN_DIR, name, 'style.json'), 'utf8')) as { style: { effects?: unknown } };
       const r = ok(file.style);
       expect(r.warnings).toEqual([]);
-      expect(r.style).toEqual({ ...(file.style as object), starter: undefined, effects: DEFAULT_STYLE.effects });
-      expect(areEffectsOff(r.style.effects)).toBe(true);
+      const effects = file.style.effects === undefined ? DEFAULT_STYLE.effects : file.style.effects;
+      expect(r.style).toEqual({ ...(file.style as object), starter: undefined, effects });
+      if (FIRST_FOUR.includes(name)) expect(areEffectsOff(r.style.effects)).toBe(true);
       expect(ok(JSON.parse(writeStyle(r.style))).style).toEqual(r.style);
     });
   }
+  it('between them the goldens turn on every effect', () => {
+    const on = new Set<string>();
+    for (const name of names) {
+      const r = ok((JSON.parse(readFileSync(join(GOLDEN_DIR, name, 'style.json'), 'utf8')) as { style: unknown }).style);
+      for (const [k, v] of Object.entries(r.style.effects)) {
+        if (JSON.stringify(v) !== JSON.stringify(DEFAULT_STYLE.effects[k as keyof typeof DEFAULT_STYLE.effects])) on.add(k);
+      }
+    }
+    expect([...on].sort()).toEqual(Object.keys(DEFAULT_STYLE.effects).sort());
+  });
 });
 
 describe('readStyle', () => {

@@ -34,7 +34,8 @@
     "effects": {
       "melt": {
         "amount": 220,
-        "seed": 17
+        "seed": 17,
+        "width": 100
       },
       "twist": {
         "angle": 0
