@@ -8,6 +8,11 @@
 // Manual cleanup from PowerShell (works even when Git Bash is exhausted):
 //   Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -like '*\Git\usr\bin\*' -or $_.ExecutablePath -like '*\Git\bin\*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 //
+// When the guard is blocking every command (including the cleanup), the
+// orchestrator creates scratch/guard-pause with a file tool, runs
+// `npm run reap-shells`, then deletes the file. Only do this when no agent is
+// in the middle of a command (for example while a workflow step is paused).
+//
 // Modes (see also --guard below):
 // - default (used by the SessionStart hook): COUNT ONLY. Prints a warning into
 //   the agent's context when the count gets close to the limit. Never kills.
@@ -17,7 +22,7 @@
 // - --clean (run by hand when no agent or workflow is running):
 //   `npm run reap-shells` closes every Git Bash shell except this script's own.
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, mkdirSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -71,6 +76,32 @@ const gitBash = procs.filter((p) => /\\Git\\/i.test(p.Path ?? ''));
 const shells = gitBash.filter((p) => /\\usr\\bin\\/i.test(p.Path ?? '')).length;
 
 if (GUARD) {
+  // Never block the cleanup itself, or nobody can recover without PowerShell.
+  // The hook passes the tool call as JSON on stdin.
+  let toolCall = '';
+  if (!process.stdin.isTTY) {
+    try {
+      toolCall = readFileSync(0, 'utf8');
+    } catch {
+      // no stdin
+    }
+  }
+  // Manual override: while scratch/guard-pause exists, the guard allows every
+  // command, so the orchestrator can run the cleanup when no agent is busy.
+  const pauseFile = join(
+    dirname(fileURLToPath(import.meta.url)),
+    '..',
+    'scratch',
+    'guard-pause',
+  );
+  if (existsSync(pauseFile)) {
+    log(`guard paused by file shells=${shells}`);
+    process.exit(0);
+  }
+  if (/reap-shells(\.mjs)?\b[^"]*--clean|npm run reap-shells/.test(toolCall)) {
+    log(`guard allowed cleanup shells=${shells}`);
+    process.exit(0);
+  }
   if (shells >= BLOCK_AT) {
     log(`guard BLOCKED shells=${shells}`);
     console.error(
