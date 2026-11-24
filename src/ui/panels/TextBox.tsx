@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
 import { StickerArt } from '../font/stickerSvg';
 import { isDefaultSticker } from '../font/stickerStyle';
@@ -61,12 +61,34 @@ export function TextBox({ family, originalFamily, model }: Props) {
     if (next !== text) dispatch({ type: 'doc', change: { text: next } });
   };
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.key === 'Escape' && isEditing) {
+    // Escape or Enter finishes editing; the text is one line that wraps to fit the box.
+    if ((e.key === 'Escape' || e.key === 'Enter') && isEditing) {
+      e.preventDefault();
       e.stopPropagation();
       commitText(e.currentTarget);
       e.currentTarget.blur();
     }
   };
+  // Double-click the text with any tool to edit it, like WordArt's Edit Text: switch to the Text
+  // tool, focus the text and select all of it so typing replaces it (Ramsi, Day 4).
+  const [selectAllNext, setSelectAllNext] = useState(false);
+  const startEditing = () => {
+    if (tool !== 'text') dispatch({ type: 'view', change: { tool: 'text' } });
+    setSelectAllNext(true);
+  };
+  useEffect(() => {
+    const el = textRef.current;
+    if (!selectAllNext || !canEdit || !el) return;
+    setSelectAllNext(false);
+    // The text may already have focus from the first click, so onFocus would not fire again.
+    setEditing(true);
+    el.focus();
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const sel = window.getSelection();
+    sel?.removeAllRanges();
+    sel?.addRange(range);
+  }, [selectAllNext, canEdit]);
   const frame: CSSProperties = { left: box.x, top: box.y, width: box.w, height: box.h };
   const textStyle: CSSProperties = {
     fontSize: size,
@@ -82,6 +104,7 @@ export function TextBox({ family, originalFamily, model }: Props) {
       onPointerMove={move}
       onPointerUp={end}
       onPointerCancel={end}
+      onDoubleClick={startEditing}
     >
       {art && (
         <div className="textbox-art" data-testid="textbox-art">

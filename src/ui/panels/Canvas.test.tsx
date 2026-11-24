@@ -116,6 +116,15 @@ describe('Canvas and text box (R6)', () => {
     expect(latest.history.present.text).toBe('TRICK OR TREAT');
     expect(latest.history.past.length).toBe(1);
   });
+  it('double-clicking the text with the Select tool switches to Text, focuses it and selects all of it (Ramsi, Day 4)', () => {
+    render(<Harness />);
+    expect(latest.view.tool).toBe('select');
+    fireEvent.doubleClick(box());
+    expect(latest.view.tool).toBe('text');
+    const t = screen.getByRole('textbox', { name: 'Preview text' });
+    expect(document.activeElement).toBe(t);
+    expect(window.getSelection()?.toString()).toBe('MAKE SOME MISCHIEF');
+  });
   it('Show original outline toggles the view flag', () => {
     render(<Harness />);
     fireEvent.click(screen.getByLabelText('Show original outline'));

@@ -30,7 +30,7 @@ const TOOL_ICONS: Record<Tool, ReactNode> = {
 };
 
 const TOOLS: { id: Tool; label: string; hint: string }[] = [
-  { id: 'select', label: 'Select', hint: 'Select: move and resize the text box.' },
+  { id: 'select', label: 'Select', hint: 'Select: move and resize the text box. Double-click the text to type your own words.' },
   { id: 'text', label: 'Text', hint: 'Text: click the text box and type your own words.' },
   { id: 'hand', label: 'Hand', hint: 'Hand: drag to move the canvas around.' },
   { id: 'zoom', label: 'Zoom', hint: 'Zoom: click to zoom in, Shift+click to zoom out.' },

@@ -12,7 +12,7 @@ paint program.** The full spec is `.kiro/specs/studio-ui/requirements.md`.
 - Look: Windows 98, built with 98.css (MIT). Grey chrome, bevelled buttons,
   blue title bars, a cream canvas. No Microsoft logos or icons.
 - Static layout like classic Paint: menu bar, icon toolbars, left toolbox,
-  canvas in the middle, floating Alphabet window, colour palette and the
+  canvas in the middle, WordArt Gallery and Alphabet docked on the right, colour palette and the
   Download font button at the bottom, status bar.
 - Icons, not words, for effects. Effect icons are live previews (an "A" with
   only that effect on). Names appear in tooltips, the status bar and the Effects menu.
