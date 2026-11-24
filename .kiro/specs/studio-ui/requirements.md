@@ -101,8 +101,8 @@ Out of scope: lowercase and digits (spec 6), colour inside the font file.
 
 ### R7. Alphabet window
 
-1. A floating, draggable window titled **Alphabet** SHALL show A to Z in the current style, in the text colour, as in the mockup.
-2. It SHALL be closeable (View → Show Alphabet window brings it back) and remember its position during the session.
+1. A panel titled **Alphabet**, docked at the bottom of the side column right of the canvas (Ramsi, Day 4: no free-floating panels), SHALL show A to Z in the current style, in the text colour, as in the mockup.
+2. It SHALL be closeable (View → Show Alphabet window brings it back).
 3. Hovering a thickness group's icon or pop-out SHALL highlight that group's edges on the Alphabet letters, as the playground does now.
 
 ### R8. Colours
@@ -117,7 +117,7 @@ Out of scope: lowercase and digits (spec 6), colour inside the font file.
 
 The goal is the look of the original WordArt gallery tiles (Ramsi's reference, Day 4): the whole text, bent or tilted, with a gradient fill, a 3D extruded side and/or a shadow. A shape alone is not enough.
 
-1. File → New SHALL open a **WordArt Gallery** dialog: a grid of preset tiles, like the original WordArt gallery. Each tile shows the preset's name and a word drawn with its font style and full sticker style.
+1. The **WordArt Gallery** SHALL be docked permanently in the side column right of the canvas, above the Alphabet panel, and File → New SHALL also open it as a dialog. It is a grid of preset tiles, like the original WordArt gallery. Each tile shows the preset's name and a word drawn with its font style and full sticker style.
 2. There SHALL be 12 presets: Ramsi's golden examples (Future Racer Arcade, Cathedral, The Hollow, Cosmic Candy) and her 8 presets (MARSH MELT, MIDNIGHT MARQUEE, PHANTOM WIRE, INKSTORM, LICORICE TWIST, ARCADE AFTERLIFE, MIRROR REALM, LOVE POTION).
 3. Choosing a tile SHALL load its starter font, font style, sticker style and background colour as one undo step. A "Blank" tile SHALL load the plain starter font with the default sticker style.
 4. Tiles SHALL render with the engine and the sticker renderer, not from saved images.

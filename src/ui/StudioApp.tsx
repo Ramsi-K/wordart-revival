@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useReducer } from 'react';
 import './styles.css';
 import { DialogHost } from './chrome/DialogHost';
+import { DockPanel } from './chrome/DockPanel';
+import { GalleryGrid } from './chrome/GalleryDialog';
 import { MenuBar } from './chrome/MenuBar';
 import { runAction } from './chrome/actions';
 import { EffectsToolbar } from './chrome/EffectsToolbar';
@@ -85,6 +87,12 @@ function Shell({ warning }: { warning?: string }) {
             <main className="studio-canvas" aria-label="Canvas">
               <Canvas />
             </main>
+            <aside className="studio-side" aria-label="Gallery and alphabet">
+              <DockPanel title="WordArt Gallery" className="gallery-dock">
+                <GalleryGrid />
+              </DockPanel>
+              <AlphabetWindow />
+            </aside>
           </div>
           <div className="studio-bottom">
             <div className="studio-palette">
@@ -100,7 +108,6 @@ function Shell({ warning }: { warning?: string }) {
           <StatusBar fallback={warning} />
         </div>
       </div>
-      <AlphabetWindow />
       <PinnedWindows groups={ALL_GROUPS} />
       <DialogHost />
       <OpenStyleInput />

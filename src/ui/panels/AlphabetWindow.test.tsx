@@ -49,7 +49,7 @@ describe('Alphabet window (R7)', () => {
         <AlphabetWindow />
       </Harness>,
     );
-    const win = screen.getByRole('dialog', { name: 'Alphabet' });
+    const win = screen.getByRole('region', { name: 'Alphabet' });
     await waitFor(() => expect(win.querySelectorAll('svg.alphabet-letter').length).toBe(26));
     const letters = Array.from(win.querySelectorAll('svg.alphabet-letter')).map((s) => s.getAttribute('data-char')).join('');
     expect(letters).toBe('ABCDEFGHIJKLMNOPQRSTUVWXYZ');
@@ -59,31 +59,25 @@ describe('Alphabet window (R7)', () => {
 
   it('is open at /, closes with its button and View → Show Alphabet window brings it back (R7.2)', () => {
     render(<StudioApp />);
-    expect(screen.getByRole('dialog', { name: 'Alphabet' })).toBeTruthy();
-    fireEvent.click(within(screen.getByRole('dialog', { name: 'Alphabet' })).getByRole('button', { name: 'Close' }));
-    expect(screen.queryByRole('dialog', { name: 'Alphabet' })).toBeNull();
+    expect(screen.getByRole('region', { name: 'Alphabet' })).toBeTruthy();
+    fireEvent.click(within(screen.getByRole('region', { name: 'Alphabet' })).getByRole('button', { name: 'Close' }));
+    expect(screen.queryByRole('region', { name: 'Alphabet' })).toBeNull();
     fireEvent.click(screen.getByRole('menuitem', { name: 'View' }));
     fireEvent.click(screen.getByRole('menuitemcheckbox', { name: 'Show Alphabet window' }));
-    expect(screen.getByRole('dialog', { name: 'Alphabet' })).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Alphabet' })).toBeTruthy();
   });
 
-  it('dragging the title bar moves the window and the position is kept after closing (R7.1, R7.2)', () => {
-    const probe = setup();
-    const win = screen.getByRole('dialog', { name: 'Alphabet' });
-    const bar = win.querySelector('.title-bar')!;
-    const { x, y } = probe.current!.view.alphabet;
-    fireEvent.pointerDown(bar, { button: 0, clientX: 100, clientY: 100, pointerId: 1 });
-    fireEvent.pointerMove(bar, { clientX: 130, clientY: 120, pointerId: 1 });
-    fireEvent.pointerUp(bar, { pointerId: 1 });
-    expect(probe.current!.view.alphabet).toMatchObject({ x: x + 30, y: y + 20 });
-    expect(win.style.left).toBe(`${x + 30}px`);
-    fireEvent.click(within(win).getByRole('button', { name: 'Close' }));
-    expect(probe.current!.view.alphabet).toMatchObject({ open: false, x: x + 30, y: y + 20 });
+  it('is docked in the side column under the WordArt Gallery, not floating (Ramsi, Day 4)', () => {
+    render(<StudioApp />);
+    const side = screen.getByRole('complementary', { name: 'Gallery and alphabet' });
+    const win = within(side).getByRole('region', { name: 'Alphabet' });
+    expect(win.classList.contains('floating-window')).toBe(false);
+    expect(win.querySelector('.title-bar')!.getAttribute('style')).toBeNull();
+    expect(within(side).getByRole('region', { name: 'WordArt Gallery' })).toBeTruthy();
   });
-
   it('hovering a thickness row highlights that group\'s edges on the letters, and leaving removes them (R7.3)', async () => {
     const probe = setup();
-    const win = screen.getByRole('dialog', { name: 'Alphabet' });
+    const win = screen.getByRole('region', { name: 'Alphabet' });
     await waitFor(() => expect(win.querySelectorAll('svg.alphabet-letter').length).toBe(26));
     expect(win.querySelectorAll('.alphabet-edge').length).toBe(0);
     const row = screen.getByLabelText('Horizontal strokes').closest('.field')!;
@@ -99,7 +93,7 @@ describe('Alphabet window (R7)', () => {
 
   it('keyboard focus on a thickness slider also highlights, and different groups highlight different edges (R7.3, R14)', async () => {
     const probe = setup();
-    const win = screen.getByRole('dialog', { name: 'Alphabet' });
+    const win = screen.getByRole('region', { name: 'Alphabet' });
     await waitFor(() => expect(win.querySelectorAll('svg.alphabet-letter').length).toBe(26));
     act(() => screen.getByLabelText('Vertical stems').focus());
     expect(probe.current!.view.edgeGroup).toBe('vertical');

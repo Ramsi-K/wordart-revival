@@ -43,21 +43,18 @@ function Tile({ preset, onChoose }: { preset: Preset; onChoose: () => void }) {
     </button>
   );
 }
-/** File → New: choose a look. One undo step. */
-export function GalleryDialog() {
+/** The Blank tile plus one tile per preset. Choosing a tile is one undo step. */
+export function GalleryGrid({ onChosen, autofocus = false }: { onChosen?: () => void; autofocus?: boolean }) {
   const { state, dispatch } = useStudio();
   const current = state.history.present;
-  const close = () => dispatch({ type: 'view', change: { dialog: null } });
   const load = (doc: typeof current) => {
     dispatch({ type: 'replaceDoc', doc });
-    dispatch({ type: 'view', change: { dialog: null } });
+    onChosen?.();
   };
   const blank = useMemo(() => blankDoc(current), [current]);
   return (
-    <Dialog title="WordArt Gallery" onClose={close} width={760}>
-      <p>Select a WordArt style:</p>
-      <div className="gallery-grid" role="group" aria-label="WordArt styles">
-        <button type="button" className="gallery-tile" data-preset="Blank" data-autofocus onClick={() => load(blank)}>
+    <div className="gallery-grid" role="group" aria-label="WordArt styles">
+      <button type="button" className="gallery-tile" data-preset="Blank" data-autofocus={autofocus || undefined} onClick={() => load(blank)}>
           <span className="gallery-art" style={{ background: '#ffffff' }}>
             <span className="gallery-blank">ABC</span>
           </span>
@@ -66,7 +63,17 @@ export function GalleryDialog() {
         {PRESETS.map((p) => (
           <Tile key={p.name} preset={p} onChoose={() => load(presetDoc(p, current))} />
         ))}
-      </div>
+    </div>
+  );
+}
+/** File → New: the gallery as a dialog. */
+export function GalleryDialog() {
+  const { dispatch } = useStudio();
+  const close = () => dispatch({ type: 'view', change: { dialog: null } });
+  return (
+    <Dialog title="WordArt Gallery" onClose={close} width={760}>
+      <p>Select a WordArt style:</p>
+      <GalleryGrid onChosen={close} autofocus />
       <div className="messagebox-buttons">
         <button type="button" onClick={close}>
           Cancel

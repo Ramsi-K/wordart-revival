@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { GROUP_IDS, applyBase, capHeight, highlightEdges, tagModel } from '../../engine/style';
 import type { GroupId } from '../../engine/style';
 import type { GlyphModel, FontModel } from '../../engine/types';
-import { FloatingWindow } from '../chrome/FloatingWindow';
+import { DockPanel } from '../chrome/DockPanel';
 import { appliedModel } from '../font/useEditedFont';
 import { useStarter } from '../font/useStarter';
 import { useStudio } from '../state/StudioContext';
@@ -40,7 +40,7 @@ function Letter({ glyph, base, edges, model, fill }: { glyph: GlyphModel; base: 
     </svg>
   );
 }
-/** Floating window with A to Z in the current style and text colour (R7). */
+/** Docked panel with A to Z in the current style and text colour (R7), bottom of the side column. */
 export function AlphabetWindow() {
   const { state, dispatch } = useStudio();
   const { alphabet, edgeGroup } = state.view;
@@ -56,13 +56,7 @@ export function AlphabetWindow() {
   if (!alphabet.open) return null;
   const set = (change: Partial<typeof alphabet>) => dispatch({ type: 'view', change: { alphabet: { ...alphabet, ...change } } });
   return (
-    <FloatingWindow
-      title="Alphabet"
-      className="alphabet-window"
-      pos={alphabet}
-      onMove={(p) => set(p)}
-      onClose={() => set({ open: false })}
-    >
+    <DockPanel title="Alphabet" className="alphabet-window" onClose={() => set({ open: false })}>
       <div className="alphabet-grid" style={{ background: colors.background ?? DEFAULT_BACKGROUND }}>
         {edited &&
           LETTERS.map((ch) => {
@@ -74,6 +68,6 @@ export function AlphabetWindow() {
             );
           })}
       </div>
-    </FloatingWindow>
+    </DockPanel>
   );
 }
