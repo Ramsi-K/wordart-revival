@@ -1,5 +1,51 @@
 # DevLog
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 4 (2026-11-24, evening): Font row, WordArt row, records and a real app icon
+**What was done.**
+- **Toolbars** (`d905d10`, `1aa786d`): Ramsi drew the layout, and Kiro built it.
+  - The File row holds New, Open, Save, Undo, Redo and the zoom controls.
+  - The Font row holds the starter font picker, every font effect and **Surprise font**.
+  - The WordArt row holds shape, fill, outline, 3D and shadow, plus **Surprise WordArt**,
+    a new seeded random sticker look that keeps the font, and **Reset WordArt**.
+  - The left toolbox lost its duplicate Shapes, Holes and dice buttons.
+  - The screen now answers "what do I download?" on its own: the top rows and the Alphabet panel
+    are the `.otf`, and the WordArt row is the PNG.
+- **Sticker matches the canvas** (`3b34436`): downloads had an orange outline that the canvas
+  never showed. It was a border in the secondary palette colour, left over from the first sticker
+  spec. It is gone.
+- **Workflow records published** (`e7ba28c`): `docs/kiro-workflows/` now holds the coder notes,
+  written review and verdict for all 36 workflow-run tasks across four specs. Specs 1, 3 and 4 had
+  written theirs to the ignored `scratch/` folder, so nobody had seen them. 35 local paths were
+  made relative before committing.
+- **App icon** (`1c82053`): Ramsi asked the organisers on Discord, and the answer was not to use
+  the Kiro logo but something inspired by it is fine. Kiro generated eight candidates. Seven were
+  built by the app's own engine from real starter fonts and effects. Ramsi picked a ninth: the A
+  of her Cathedral style, white on purple. The favicon is now a letter designed in WordArt Revival.
+- **Six new golden examples** (`2da08ff`): the 4 original goldens used no effects at all, so the
+  golden test could not notice a Melt or Pixel regression. Six of Ramsi's approved presets now
+  cover all eight effects. The gallery imports the same files, so there is one copy of each style.
+- **Timing check:** `npm run test:perf` passed 4 of 4. Applying a style and exporting stays under
+  the 500 ms budget for Poppins and Creepster.
+
+**Kiro features used.**
+- **Playwright MCP:** checked every change in the real app. It caught the drawn dice (the pixel
+  UI font showed the emoji as a black blob) and proved the PNG matched the canvas pixel for pixel
+  once the border was gone.
+- **Memory:** Kiro saved two lessons from Ramsi's corrections. UI text must match the existing
+  tooltip style, and downloads must match the canvas.
+- **Engine reuse:** the icon candidates were made by a throwaway script that calls `applyStyle`,
+  the same engine the app uses.
+
+**What failed or surprised us.**
+- **Tooltips:** Kiro first wrote "Remove all WordArt styling. The font stays." It had pasted its
+  own explanation of the request into the UI, and Ramsi called it out at once.
+- **Crash:** the IDE crashed again with about 3 GB free. Leftover helper processes from earlier
+  crashed sessions survive an IDE restart, so the full test suite will run after a laptop restart.
+- **Re-render check:** re-rendering every golden image left the four approved ones byte-identical,
+  which is the result we wanted.
+
+**What is next.** Laptop restart, then the full test suite once, then an itch.io upload test.
+
 ## Day 4 (2026-11-24): Ramsi's pass on the Studio, docking, typing, wave shapes
 **What was done.** Ramsi used the finished Studio and sent four notes. Each one is now a commit:
 - **Docked panels** (`92a406f`): the WordArt Gallery is permanently docked in a side column
