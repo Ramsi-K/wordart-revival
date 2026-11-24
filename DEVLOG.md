@@ -1,5 +1,42 @@
 # DevLog
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 4 (2026-11-24): Ramsi's pass on the Studio, docking, typing, wave shapes
+**What was done.** Ramsi used the finished Studio and sent four notes. Each one is now a commit:
+- **Docked panels** (`92a406f`): the WordArt Gallery is permanently docked in a side column
+  right of the canvas, with the Alphabet panel docked under it. File → New still opens it as a
+  dialog. The new `DockPanel` component replaces the floating window, and spec R7 and R9 were
+  updated.
+- **Bigger everything**: written UI text went from 98.css's 11px to 17px through one
+  `--ui-font` variable, and the Download buttons are bold 20px. The Alphabet panel keeps its
+  compact size because Ramsi likes it. A "Big by default" rule went into the design steering
+  file, so new UI starts big.
+- **Typing** (`b3e1f03`): "I can't change the text". With the default Select tool, the first
+  click already focused the text, so the later switch to the Text tool never started editing
+  and typed words were silently dropped. Double-click now edits with all the text selected, as
+  WordArt's Edit Text did, and Enter or Escape finishes.
+- **Shapes** (`945a043`): Circle drew one tiny ring per wrapped line. It now puts the whole
+  text on one ring. Wave and Double Wave rotated every letter to the slope, so on short words
+  the letters crashed into each other. They now ride the wave upright, like the 1990s WordArt
+  shapes.
+- **Defaults**: the app now starts with white text on Kiro purple (#7a1fa2), the paint can has a
+  proper pouring-bucket icon, and the "YOUR LETTERS. YOUR FONT." caption is gone.
+
+**Kiro features used.** The Playwright MCP did the heavy lifting today. For the typing bug Kiro
+drove the real browser and found that the text box had focus while its editing state was off,
+which the jsdom unit tests could not show. It then retested by double-clicking and typing "happy
+halloween" until the canvas showed HAPPY HALLOWEEN. For the shapes Kiro screenshotted the
+gallery after every change. Switching PHANTOM WIRE to Straight proved the font style was fine
+and the wave layout was at fault. Steering got a durable fix as well: the "Big by default" rule
+means Ramsi should not have to ask for bigger UI again.
+
+**What failed or surprised us.** The shell guard blocked the reviewer at 31 of 32 shells. The
+first two cleanups silently closed nothing: one deleted the pause file in the same command, and
+in the other the redirected `node --clean` printed "stdout is not a tty" and did nothing.
+`npm run reap-shells` closed 57 processes. The working order is now saved in Kiro memory.
+
+**What is next.** Task 14 with Ramsi: approve or change the 12 preset looks, make Future Racer
+Arcade bigger in its tile, run the full suite once, check timings, test an upload to itch.io.
+
 ## Day 4 (2026-11-24): Studio UI task 13, Publishing
 **What was done.** `npm run zip:itch` now builds the app and packs `dist/` into
 `wordart-revival-itch.zip` (25 files, 735 KiB) with the new `tools/zip-itch.mjs`, using
