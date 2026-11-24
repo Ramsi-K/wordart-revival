@@ -1,0 +1,1 @@
+{"verdict":"APPROVED","findings":["Name-table test runs only against STARTER_FONTS[0]; consider looping over the catalog later (minor, not blocking).","P7 assumes contour 0 is the outer contour, which holds for arbGlyph; comment it (minor, not blocking)."],"reviewDoc":"scratch/spec1/task7-review.md"}

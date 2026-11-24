@@ -1,0 +1,5 @@
+# Task 11 coder notes
+Added: `src/ui/music.ts` (generated 16-bar square+triangle loop, Web Audio, 110 bpm, volume 0.15, no files), `chrome/TitleBar.tsx` (icon + Music, Fullscreen, Quit), `chrome/AppIcon.tsx` (own SVG purple tile with "A"), `chrome/QuitScreen.tsx`, `quit` dialog in `DialogHost`, `StudioApp` uses TitleBar and shows QuitScreen when `view.quit`, CSS, `chrome/TitleBar.test.tsx` (6 tests).
+Choices (smallest reasonable): the buttons use text glyphs (♪ ⛶ ✕) with aria-label/aria-pressed; if Web Audio is missing, Music turns itself off and shows a status notice; likewise for a refused fullscreen request. While the quit screen shows, the app (and music) is unmounted; Restart remounts it with the same state, music resumes if it was on. Browsers may keep audio suspended until a click, which the Music click provides.
+Ran: `npx vitest run src/ui src/engine/style/golden.test.ts` -> 23 files, 323 tests passed (golden unchanged). `npm run build` -> OK. Full `npm test` not run, per tech.md (UI tasks 9-13).
+Not committed, tasks.md not ticked.

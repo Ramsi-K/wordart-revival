@@ -1,0 +1,1 @@
+{"verdict": "APPROVED", "findings": ["Space fallback width (round(unitsPerEm/4)) has no test (minor, not required by task 5)", "Zilla Slab test only checks that glyph A has contours; could assert the cmap/uniXXXX path more directly (minor)"], "reviewDoc": "scratch/spec1/task5-review.md"}

@@ -34,3 +34,6 @@ Thumbs.db
 # Git Bash crash dumps
 *.stackdump
 /wordart-revival-itch.zip
+
+# Workflow scratch. The final notes and reviews are copied to docs/kiro-workflows/.
+/.agents/
