@@ -2,6 +2,33 @@
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 
+## Day 3: The test suite gets 3.5 times faster, and a coverage gap closes
+
+Ramsi noticed spec 5 was slow. Measuring with Vitest's JSON reporter showed
+why: `pipeline.test.ts` took **522 s of a 523 s suite**. Vitest runs files in
+parallel on this 20-core machine, but tests inside one file run one after
+another, so that single file set the wall time for every `npm test`, and
+every workflow task runs `npm test` at least twice.
+
+Fix: the heavy property tests (P2, P3, P7) moved into `pipeline.props.ts`,
+called from six one-line files, one per starter font. **8 min 43 s became
+2 min 31 s**, with no test removed or loosened. That saves roughly 12 minutes
+per spec 5 task.
+
+**A coverage gap found while moving them:** the random style generator for
+P2, P3 and P7 still left **Pixel** and **Corner rounding** at their defaults
+(a comment said each effect task would widen it; two did not), and it never
+varied the new Drip width. So "any style exports a valid font" had never
+combined Pixel or Corners with the other effects. Now it does, and all 482
+tests pass with them.
+
+Also: the spec 5 workflow was paused between steps to clean up 26 leaked
+shells, then resumed.
+
+**Kiro features used:** workflows (pause and resume around maintenance),
+property-based testing (the gap was in a generator, exactly the kind of thing
+that makes a property quietly weaker than its name).
+
 ## Day 4 (2026-11-24): Studio UI task 1, the Windows 98 window
 **What was done.** The app at `/` is now the Studio: one 98.css program window
 titled "WordArt Revival — Font Playground", with an empty menu bar, two toolbar
