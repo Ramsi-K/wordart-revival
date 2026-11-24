@@ -1,5 +1,35 @@
 # DevLog
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 4 (2026-11-24): Studio UI task 7, the Toolbox
+**What was done.** The left-hand Toolbox is real. It is a two-column strip with
+Select, Text, Hand and Zoom, then Shapes, Holes and Surprise me. The four tools
+set `view.tool` and show pressed, and the Canvas from the earlier task already
+reacts to the tool, so nothing there had to change. Shapes and Holes each show a
+2 x 2 grid of small shapes and open a 3-column dropdown with every envelope or
+hole, drawn with the same pictures as the pop-out chips. Picking one sets
+`base.envelope` or `base.hole` as one undo step, keeps the rest of the style and
+closes the dropdown. Surprise me runs the same `effects.surprise` action as the
+Effects toolbar button. Tests: 7 new ones in `Toolbox.test.tsx`. Final checks:
+`npx vitest run src/ui` 254/254, `npm run build` passed, `timeout 3000 npm test`
+46 files, 705 tests passed (golden test unchanged).
+**Kiro features used.**
+- *Spec (studio-ui).* The task 7 line ("Select, Text, Hand, Zoom, Shapes and
+  Holes dropdowns, Surprise me") and its test line ("Surprise uses
+  `surprise(seed)`") turned straight into the 7 tests. Ramsi's old-Paint idea of
+  one icon with several shapes and a dropdown is now a button with a 2 x 2 grid.
+- *Workflow steps with an independent review.* The reviewer returned APPROVED
+  with no findings on the first round.
+- *Steering (testing.md).* The Surprise test mocks only `Date.now` and compares
+  the result with `surprise(seed)` for 200 seeds. The engine is not mocked, so
+  the test cannot pass by agreeing with a fake.
+**Spec ambiguity choices.** Recorded in design.md. The toolbox column grew from
+56 to 64 px. The dropdown opens to the right of its button. Shapes and Holes
+show pressed only while their dropdown is open, and the current choice is
+pressed inside it. Choosing a shape does not change the active tool. Escape or
+a click outside closes the dropdown.
+**What did not work.** Nothing failed in this round. Nothing was checked in a
+real browser yet (task 14).
+**Next.** Task 8, the Alphabet window.
 ## Day 4 (2026-11-24): Studio UI task 6, effects toolbar, live icons and pop-outs
 **What was done.** The Effects toolbar is real. Seventeen effect groups sit in
 one table (`controls/effectGroups.ts`), and the toolbar icons, the Effects menu

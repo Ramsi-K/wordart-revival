@@ -35,7 +35,7 @@ are not changed. Requirements refer to `requirements.md`, design to `design.md`.
   - Tests: groups table covers every `STYLE_RANGES` control; pop-out open/pin/Escape; a drag is one undo step.
   - _Requirements: R2.6, R3.2-R3.5, R4_
 
-- [ ] 7. Toolbox
+- [x] 7. Toolbox
   - Select, Text, Hand, Zoom, Shapes and Holes dropdowns, Surprise me.
   - Tests: each tool changes `view.tool` or the style as described; Surprise uses `surprise(seed)`.
   - _Requirements: R5_

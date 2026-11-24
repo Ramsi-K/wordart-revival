@@ -7,6 +7,7 @@ import { EffectsToolbar } from './chrome/EffectsToolbar';
 import { PinnedWindows } from './chrome/Popout';
 import { EFFECT_GROUPS } from './controls/effectGroups';
 import { FileToolbar, OpenStyleInput } from './chrome/Toolbar';
+import { Toolbox } from './chrome/Toolbox';
 import { StatusBar } from './chrome/StatusBar';
 import { useShortcuts } from './chrome/useShortcuts';
 import { Canvas } from './panels/Canvas';
@@ -75,7 +76,9 @@ function Shell({ warning }: { warning?: string }) {
           <FileToolbar />
           <EffectsToolbar />
           <div className="studio-main">
-            <aside className="studio-toolbox" aria-label="Toolbox" />
+            <aside className="studio-toolbox" aria-label="Toolbox">
+              <Toolbox />
+            </aside>
             <main className="studio-canvas" aria-label="Canvas">
               <Canvas />
             </main>
