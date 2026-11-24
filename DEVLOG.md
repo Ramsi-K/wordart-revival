@@ -1,5 +1,23 @@
 # DevLog
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 4 (2026-11-24): Studio UI task 13, Publishing
+**What was done.** `npm run zip:itch` now builds the app and packs `dist/` into
+`wordart-revival-itch.zip` (25 files, 735 KiB) with the new `tools/zip-itch.mjs`, using
+`fflate` (MIT) as a dev dependency. `index.html` sits at the zip root and asset paths
+are relative (`./assets/...`), which is what itch.io needs. A GitHub Pages workflow
+(`.github/workflows/pages.yml`) was added, the README got links, a Publishing section
+and the fflate credit, and the zip is gitignored.
+**Kiro features used.** The spec made this a small, clear task, and the reviewer step
+came back APPROVED with zero findings. The steering rule for UI tasks 9-13 held up
+again: `npx vitest run src/ui src/engine/style/golden.test.ts` passed 24 files and 331
+tests with the golden examples unchanged, and the build passed, all without memory
+trouble. `check-kiro-not-ignored` still guards `.kiro/` for the submission.
+**Spec ambiguity choices.** The itch.io page URL in the README
+(`ramsi-k.itch.io/wordart-revival`) is a placeholder assumption, to be corrected once
+Ramsi creates the page. The zip is not committed. design.md got a short note.
+**What surprised us.** Nothing broke. The full `npm test` was skipped in the coder step
+on purpose, per the steering rule, and runs at the final check.
+**What is next.** Task 14: manual browser validation with Ramsi.
 ## Day 4 (2026-11-24): Studio UI task 12, Help and credits
 **What was done.** The Help menu now opens real dialogs. "How to use" explains how to
 style a font and download it, "Install your font" gives steps for the `.otf` on Windows

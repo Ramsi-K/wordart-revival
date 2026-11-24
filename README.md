@@ -4,7 +4,10 @@ A customizable typography playground. Pick a starter font, tweak a few controls,
 and download your own font. Inspired by Microsoft WordArt, built for the
 Kiroween 2026 hackathon (category: Resurrection) with Kiro.
 
-> Status: early scaffold. The editor is not built yet. See [DEVLOG.md](DEVLOG.md).
+Play it: [itch.io page](https://ramsi-k.itch.io/wordart-revival) (placeholder until the page exists) or the
+[GitHub Pages build](https://ramsi-k.github.io/wordart-revival/) (backup link for judges).
+
+See [DEVLOG.md](DEVLOG.md) for the development log.
 
 ## Run it
 
@@ -15,7 +18,15 @@ npm install
 npm run dev     # start the app
 npm test        # unit and property-based tests
 npm run build   # typecheck and production build
+npm run zip:itch   # build, then zip dist/ into wordart-revival-itch.zip
 ```
+
+## Publishing
+
+- **itch.io:** run `npm run zip:itch` and upload `wordart-revival-itch.zip` as an HTML5 project
+  ("This file will be played in the browser"). The zip is not committed.
+- **GitHub Pages:** `.github/workflows/pages.yml` builds and deploys on every push to `main`.
+  Enable it once under Settings > Pages > Source: GitHub Actions.
 
 ## Optional dev tooling
 
@@ -65,7 +76,7 @@ Names (Source, Abril, Abril Fatface, Creepster) are never used in exports.
 ## Credits
 
 The Windows 98 look uses [98.css](https://github.com/jdan/98.css) by Jordan Scales (MIT).
-Dev and test tools: jsdom, Testing Library (MIT).
+Dev and test tools: jsdom, Testing Library, fflate (zip for itch.io) (all MIT).
 
 ## License
 

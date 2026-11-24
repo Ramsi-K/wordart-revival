@@ -67,7 +67,7 @@ are not changed. Requirements refer to `requirements.md`, design to `design.md`.
   - How to use, Install your font, Keyboard shortcuts, About.
   - _Requirements: R13.2_
 
-- [ ] 13. Publishing
+- [x] 13. Publishing
   - `npm run zip:itch`, `.github/workflows/pages.yml`, README links.
   - _Requirements: R16_
 

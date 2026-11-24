@@ -33,3 +33,4 @@ Thumbs.db
 
 # Git Bash crash dumps
 *.stackdump
+/wordart-revival-itch.zip
