@@ -22,11 +22,21 @@ function SliderControl({ field }: { field: SliderField }) {
     dispatch({ type: 'doc', mode: 'preview', change: { style: setField(style, field, v) } });
   };
   const end = () => dispatch({ type: 'end' });
+  // Thickness rows light up their edges in the Alphabet window (R7.3).
+  const edgeGroup = field.path.startsWith('thickness.') ? field.path.slice('thickness.'.length) : null;
+  const edge = (g: string | null) => dispatch({ type: 'view', change: { edgeGroup: g } });
   const onNumber = (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.value.trim() !== '') change(Number(e.target.value));
   };
   return (
-    <div className="field field-slider">
+    <div
+      className="field field-slider"
+      data-edge-group={edgeGroup ?? undefined}
+      onMouseEnter={edgeGroup ? () => edge(edgeGroup) : undefined}
+      onMouseLeave={edgeGroup ? () => edge(null) : undefined}
+      onFocus={edgeGroup ? () => edge(edgeGroup) : undefined}
+      onBlur={edgeGroup ? () => edge(null) : undefined}
+    >
       <label htmlFor={id}>{field.label}</label>
       <div className="field-row">
         <input

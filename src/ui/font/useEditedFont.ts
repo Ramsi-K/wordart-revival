@@ -7,6 +7,14 @@ import type { Style } from '../../engine/style';
 import { useStarter } from './useStarter';
 export const EXPORT_DEBOUNCE_MS = 80;
 let counter = 0;
+let lastApplied: { model: FontModel; style: Style; result: FontModel } | null = null;
+/** applyStyle with a one-entry cache, so the canvas and the Alphabet window share one run per change. */
+export function appliedModel(model: FontModel, style: Style): FontModel {
+  if (lastApplied && lastApplied.model === model && lastApplied.style === style) return lastApplied.result;
+  const result = applyStyle(model, style);
+  lastApplied = { model, style, result };
+  return result;
+}
 export type EditedFont = {
   /** The edited model (SVG paths for the Alphabet window), or null while the starter loads. */
   model: FontModel | null;

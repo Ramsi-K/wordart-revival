@@ -40,7 +40,7 @@ are not changed. Requirements refer to `requirements.md`, design to `design.md`.
   - Tests: each tool changes `view.tool` or the style as described; Surprise uses `surprise(seed)`.
   - _Requirements: R5_
 
-- [ ] 8. Alphabet window
+- [x] 8. Alphabet window
   - Floating, draggable, closeable, edge highlighting on hover.
   - _Requirements: R7_
 

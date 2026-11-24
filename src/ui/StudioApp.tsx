@@ -10,6 +10,7 @@ import { FileToolbar, OpenStyleInput } from './chrome/Toolbar';
 import { Toolbox } from './chrome/Toolbox';
 import { StatusBar } from './chrome/StatusBar';
 import { useShortcuts } from './chrome/useShortcuts';
+import { AlphabetWindow } from './panels/AlphabetWindow';
 import { Canvas } from './panels/Canvas';
 import { StudioContext, useStudio } from './state/StudioContext';
 import { chooseStartDoc, saveAutosave, sharePayload } from './state/persist';
@@ -92,6 +93,7 @@ function Shell({ warning }: { warning?: string }) {
           <StatusBar fallback={warning} />
         </div>
       </div>
+      <AlphabetWindow />
       <PinnedWindows groups={EFFECT_GROUPS} />
       <DialogHost />
       <OpenStyleInput />

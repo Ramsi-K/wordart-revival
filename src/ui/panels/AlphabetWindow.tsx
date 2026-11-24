@@ -1,0 +1,78 @@
+import { useMemo } from 'react';
+import { GROUP_IDS, applyBase, capHeight, highlightEdges, tagModel } from '../../engine/style';
+import type { GroupId } from '../../engine/style';
+import type { GlyphModel, FontModel } from '../../engine/types';
+import { FloatingWindow } from '../chrome/FloatingWindow';
+import { appliedModel } from '../font/useEditedFont';
+import { useStarter } from '../font/useStarter';
+import { useStudio } from '../state/StudioContext';
+export const EDGE_COLOUR = '#ff3030';
+export function glyphPath(g: GlyphModel): string {
+  let d = '';
+  for (const c of g.contours) {
+    d += `M${c.start.x} ${c.start.y}`;
+    for (const s of c.segments) {
+      d += s.kind === 'line' ? `L${s.to.x} ${s.to.y}` : `C${s.c1.x} ${s.c1.y} ${s.c2.x} ${s.c2.y} ${s.to.x} ${s.to.y}`;
+    }
+    d += 'Z';
+  }
+  return d;
+}
+const isGroup = (g: string | null): g is GroupId => g !== null && (GROUP_IDS as readonly string[]).includes(g);
+const LETTERS = Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i));
+function Letter({ glyph, base, edges, model, fill }: { glyph: GlyphModel; base: GlyphModel | undefined; edges: GroupId | null; model: FontModel; fill: string }) {
+  const { ascender, descender, unitsPerEm } = model.metrics;
+  const pad = unitsPerEm * 0.1;
+  const w = glyph.advanceWidth;
+  const viewBox = `${-pad} ${-(ascender + pad)} ${w + 2 * pad} ${ascender - descender + 2 * pad}`;
+  const cap = capHeight(model);
+  return (
+    <svg className="alphabet-letter" viewBox={viewBox} role="img" aria-label={glyph.char} data-char={glyph.char}>
+      <g transform="scale(1 -1)">
+        <path d={glyphPath(glyph)} fill={fill} fillRule="nonzero" />
+        {edges && base &&
+          highlightEdges(base, edges, cap).map((e, i) => (
+            <path key={i} className="alphabet-edge" d={e.d} fill="none" stroke={EDGE_COLOUR} strokeOpacity={e.w}
+              strokeWidth={unitsPerEm / 60} strokeLinecap="round" />
+          ))}
+      </g>
+    </svg>
+  );
+}
+/** Floating window with A to Z in the current style and primary colour (R7). */
+export function AlphabetWindow() {
+  const { state, dispatch } = useStudio();
+  const { alphabet, edgeGroup } = state.view;
+  const { starter: starterId, style, colors } = state.history.present;
+  const { starter } = useStarter(starterId);
+  const edited = useMemo(() => (starter ? appliedModel(starter.model, style) : null), [starter, style]);
+  const group = isGroup(edgeGroup) ? edgeGroup : null;
+  // Base stage output: the edges to highlight are those of the letter as the thickness stage sees it.
+  const baseModel = useMemo(
+    () => (starter && group ? applyBase(tagModel(starter.model), style.base, { cap: capHeight(starter.model), scale: starter.model.metrics.unitsPerEm / 1000 }) : null),
+    [starter, group, style.base],
+  );
+  if (!alphabet.open) return null;
+  const set = (change: Partial<typeof alphabet>) => dispatch({ type: 'view', change: { alphabet: { ...alphabet, ...change } } });
+  return (
+    <FloatingWindow
+      title="Alphabet"
+      className="alphabet-window"
+      pos={alphabet}
+      onMove={(p) => set(p)}
+      onClose={() => set({ open: false })}
+    >
+      <div className="alphabet-grid">
+        {edited &&
+          LETTERS.map((ch) => {
+            const glyph = edited.glyphs.find((g) => g.char === ch);
+            if (!glyph) return null;
+            return (
+              <Letter key={ch} glyph={glyph} model={edited} fill={colors.primary}
+                base={baseModel?.glyphs.find((g) => g.char === ch)} edges={group} />
+            );
+          })}
+      </div>
+    </FloatingWindow>
+  );
+}

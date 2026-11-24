@@ -1,6 +1,20 @@
 # DevLog
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 ## Day 4 (2026-11-24): Studio UI task 7, the Toolbox
+
+## Day 3: Spec 5 task 8, the Alphabet window (committed by hand after an IDE crash)
+
+- `src/ui/panels/AlphabetWindow.tsx`: a floating, draggable, closeable
+  Windows 98 window showing A-Z in the current style and primary colour,
+  drawn as SVG paths from the edited font. Its position survives closing;
+  View → Show Alphabet window brings it back. Hovering a thickness group
+  highlights that group's edges on the letters (R7).
+- Reviewer verdict: APPROVED, no blockers. Coder's results: 711 tests and the
+  build passed, golden unchanged.
+- **Why this commit is by hand:** the workflow's commit step was blocked by
+  the shell-leak guard (28 shells), and then the IDE crashed again. The work
+  was safe in the working tree; Kiro committed it after the restart, using the
+  approved review.
 **What was done.** The left-hand Toolbox is real. It is a two-column strip with
 Select, Text, Hand and Zoom, then Shapes, Holes and Surprise me. The four tools
 set `view.tool` and show pressed, and the Canvas from the earlier task already

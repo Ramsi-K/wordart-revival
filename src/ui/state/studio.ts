@@ -25,6 +25,7 @@ export type View = {
   showOriginal: boolean;
   statusBar: boolean;
   hover: string | null;
+  edgeGroup: string | null; // thickness group whose edges the Alphabet window highlights (R7.3)
   dialog: DialogId | null;
   music: boolean;
   quit: boolean;
@@ -53,10 +54,11 @@ export const DEFAULT_VIEW: View = {
   pan: { x: 0, y: 0 },
   openPopout: null,
   pinned: [],
-  alphabet: { open: false, x: 40, y: 40 },
+  alphabet: { open: true, x: 60, y: 140 },
   showOriginal: false,
   statusBar: true,
   hover: null,
+  edgeGroup: null,
   dialog: null,
   music: false,
   quit: false,

@@ -28,5 +28,8 @@ Thumbs.db
 # NOTE: .kiro/ must NEVER be ignored. Hackathon rules require it in the repo.
 # A hook (.kiro/hooks/guard-kiro-not-ignored.json) checks this on every save.
 
+# Playwright MCP snapshots and console logs
+.playwright-mcp/
+
 # Git Bash crash dumps
 *.stackdump
