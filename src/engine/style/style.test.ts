@@ -178,9 +178,9 @@ describe('effects section (spec 4, rules 1 and 2)', () => {
     expect(r.style.effects.pixel.grid).toBe(0);
     expect(r.style.effects.outline).toEqual(DEFAULT_STYLE.effects.outline);
   });
-  it('reads pixel grids from 10 up, clamps above 120, and whole-number seeds', () => {
+  it('reads pixel grids from 10 up, clamps above 80, and whole-number seeds', () => {
     const r = ok({ ...DEFAULT_STYLE, effects: { pixel: { grid: 500 }, melt: { amount: 10, seed: 7.6 }, rough: { amount: 1, seed: 2 ** 40 } } });
-    expect(r.style.effects.pixel.grid).toBe(120);
+    expect(r.style.effects.pixel.grid).toBe(80);
     expect(r.style.effects.melt.seed).toBe(8);
     expect(r.style.effects.rough.seed).toBe(2 ** 31 - 1);
     expect(ok({ ...DEFAULT_STYLE, effects: { pixel: { grid: 10 } } }).style.effects.pixel.grid).toBe(10);

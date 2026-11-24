@@ -1,6 +1,33 @@
 # DevLog
-
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+
+## Day 2: Spec 4 task 6, Pixel
+- Added **Pixel**: an 8-bit blocky look. Every curve is flattened to straight
+  pieces, every point snaps to a grid of `grid x scale` units, repeated and
+  straight-through points are removed, and contours that end with no area or the
+  opposite winding are dropped. It runs last in the Finish stage (Melt, Rough,
+  Pixel). The playground has a "Pixel grid (0 = off)" slider in steps of 10.
+- **Kiro measured the range instead of guessing.** The spec said 10 to 120. Kiro
+  swept every whole grid on all six starter fonts: Source Sans 3 loses the letter
+  T at grid 89, while Bungee, Abril Fatface, Creepster and Zilla Slab survive
+  120+. So the maximum became 80, and a test now checks that no A-Z letter goes
+  blank at any whole grid in range for all six fonts.
+- **The reviewer agent approved, and still caught real things.** It spotted that
+  R4.1 in requirements.md still says 120 while code, tests and design.md say 80.
+  It also found that the diff had unrelated files mixed in (the shell reaper,
+  the design steering doc and the studio-ui spec), so those were left out of this
+  commit. Its round 1 notes led to a named test for a contour whose winding
+  flips without zero area (area -400 becomes +2500 at grid 50 and is dropped) and
+  to a tighter winding assertion.
+- **Spec questions and choices:** the cap of 80 deviates from R4.1. We recorded it
+  in design.md under Open questions. Ramsi still needs to decide: edit R4.1 to
+  80, or restore 120 with a per-letter fallback. Also open: the blank-letter
+  check ran without thickness, so a thin weight could blank a letter inside the
+  range.
+- **Results:** `npm test` 22 files, 398 tests passed (golden files untouched).
+  `npm run build` passed.
+- **Next:** Flip and the remaining effects-pack tasks, then the Surprise me
+  randomizer.
 ## Day 2: Spec 4 task 5, Rough
 - Added **Rough**: a wobbly, hand-drawn edge. Each contour is cut into pieces of
   cap height / 40, then every on-curve point moves along its outward normal by

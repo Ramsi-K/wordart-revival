@@ -33,7 +33,7 @@ methods to `design.md`.
   - Tests: P1, P5; no seam (first and last pieces of each contour move by matching amounts); points move at most the amount.
   - _Requirements: R3_
 
-- [ ] 6. Pixel
+- [x] 6. Pixel
   - `pixel.ts`. Playground: grid slider (0 = off).
   - Tests: P1, P7; no zero-length pieces or zero-area contours; flipped contours dropped.
   - _Requirements: R4_

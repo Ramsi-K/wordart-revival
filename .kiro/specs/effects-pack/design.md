@@ -28,7 +28,7 @@ type Effects = {
   melt: { amount: number; seed: number }; // 0..300, seed 0..2^31-1
   twist: { angle: number }; // -90..90
   rough: { amount: number; seed: number }; // 0..40
-  pixel: { grid: number }; // 0 or 10..120
+  pixel: { grid: number }; // 0 or 10..80 (see Task 6 choices)
   flip: 'none' | 'mirror' | 'upside';
   corners: { radius: number }; // 0..100
   outline: { on: boolean; wall: number }; // 10..120, default 40
@@ -37,7 +37,7 @@ type Effects = {
 ```
 
 - `STYLE_RANGES.effects` holds every range and default. `pixel.grid` is read
-  as 0 when below 10 (off), otherwise clamped to 10..120.
+  as 0 when below 10 (off), otherwise clamped to 10..80.
 - `readStyle` fills a missing `effects` (or any missing field) with defaults.
   Booleans that are not booleans become the default. If both `outline.on` and
   `inline.on` are true, `inline.on` becomes false, with a warning (R7.4).
@@ -286,7 +286,9 @@ using the effects.
 | Pixel re-tags edges from geometry              | Keep original tags             | A pixel step has no meaningful original direction                              |
 
 ## Open questions and choices
+
 Smallest reasonable choices made while implementing, recorded as asked.
+
 - **Task 1, missing `effects` section:** `readStyle` fills it with defaults and adds no warning, because the golden `style.json` files have none and spec 3's test requires zero warnings for them. A present `effects` section with missing fields fills each field silently too; wrong types and out-of-range values warn.
 - **Task 1, what "default" means for `isDefaultStyle`:** an effect counts as off when its main value is at default (amount 0, angle 0, grid 0, radius 0, flip `none`, toggle off). Seeds, wall, width and inset are ignored while their effect is off, like `waveLength` in spec 3.
 - **Task 1, defaults for ranges the design left open:** `inline.width` default 10, `inline.inset` default 20, `melt.seed` and `rough.seed` default 0.
@@ -296,3 +298,5 @@ Smallest reasonable choices made while implementing, recorded as asked.
 - **Task 4, Flip reverses with its own tag-keeping function:** `reverseContour` (geometry.ts) drops construction tags, and the design says tags are kept, so `flip.ts` reverses each contour itself and carries every tag across. The implied closing line has no tag, so after reversal the edge that ends on the start point becomes the implied one and is re-derived from geometry (a reflection keeps lines' angles, so the group is the same for starter-font edges).
 - **Task 4, "letters still sit on the baseline":** Upside down maps `y' = cap - y`, so ink that touched the baseline now touches the cap line and the reverse. Letters spanning 0 to cap keep both lines. Overshoots and tails (Q) swap sides. The test checks that letters spanning 0..cap still do, and that H's lowest point stays at the baseline.
 - **Task 5, Rough normals and handles:** each node's "away from the ink" direction is the left normal (ink is on the right, Y up) of the averaged incoming and outgoing tangents, so corners move along their bisector. A handle moves by the displacement of the node it hangs from (`c1` with the segment's start, `c2` with its end). Edges are cut with `subdivide` to `cap / 40` first, so short straight edges stay lines and long ones become cubics. Amount is scaled by `ctx.scale` (design: `amount × scale`), so no point moves more than `amount × scale`. A contour with fewer than 2 segments or zero length is left as cut.
+- **Task 6, pixel range is 10..80, not 10..120 (requirements R4.1 says 120, left unchanged):** at coarse grids a thin stem can snap to zero width and the letter goes blank. Measured with no thickness, per font, the largest whole grid below which no A-Z letter is blank (first blank grid in brackets): poppins 112 (113: F H I), bungee 120+, abrilfatface 120+, creepster 120+, sourcesans3 88 (89: T, also 90; I again at 116), zillaslab 120+. Source Sans 3 limits the range to 88, rounded down to a multiple of 10 gives 80, so `STYLE_RANGES.effects.pixel.grid.max` is 80 and the playground slider tops out there. Tests require every letter to keep ink at every whole grid 10..80 in all six fonts. Decided by the orchestrator while Ramsi was away (an off-grid fallback would break the look); Ramsi can ask to restore 120 with a per-letter fallback. Surprise me stays at grid 20..50.
+- **Task 6, closing line and tags:** Pixel output is plain lines with the closing line implied, each tag re-derived from its snapped geometry. Collinear points are removed only when the path continues in the same direction, so a point that doubles back is kept until its contour has no area. The playground slider moves in steps of 10 (0, 10 ... 80), so it cannot select the 1 to 9 values that read as off.
