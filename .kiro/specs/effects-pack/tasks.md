@@ -48,7 +48,7 @@ methods to `design.md`.
   - Tests: P1, P9; thin strokes stay solid (no slivers); outline follows thickened shape; exported font renders hollow letters (check one letter's filled area against expectation).
   - _Requirements: R6_
 
-- [ ] 9. Inline
+- [x] 9. Inline
   - `inline.ts`. Playground: toggle (exclusive with Outline) + width and inset sliders.
   - Tests: P1; the gap exists where strokes are thick and is absent where thinner than `2d + w`; exclusive with Outline.
   - _Requirements: R7_

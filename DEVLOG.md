@@ -2,6 +2,16 @@
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 
+## Day 3: Inline, the circus-poster line inside every stroke (spec 4 task 9)
+
+**What was done.** `inline.ts` reuses Outline's `offsetGlyph`: two inner shapes, one at the inset and one at inset plus line width, the first reversed. The nonzero fill leaves only the band between them empty. The playground has an Inline toggle (exclusive with Outline) and width and inset sliders. 441 tests pass and the golden test is untouched.
+**Kiro features used.** The spec design for Inline gave the exact two-offset recipe, so the code was a short file. Property tests (fast-check) paid off at once: the first run shrank to width 20, inset 10, stroke 50 and showed that between `2d + w` and `2(d + w)` the gap narrows instead of having full width. That case is now a named example test and a note in design.md.
+**Surprise.** A thin bar was not solid within about 100 units of its ends, because thickness is smoothed along the contour. The gap tapers in there, so the test checks the middle of thin strokes.
+**What the reviewer caught.** Kiro's reviewer agent approved the task and still found four things worth keeping. (1) A test titled "ink stays on the right of every added contour" only checked finite coordinates and the 3x contour count, so the winding rule had no real assertion. (2) Near the ends of a thin bar a gap appears, so requirement R7.3 ("keep no gap") is not met there. (3) Between `2d + w` and `2(d + w)` the gap is narrower than R7.2 promises. (4) The property tests use only rectangular bars, not curved strokes like Abril Fatface's hairline-to-stem curves. Items 2 and 3 are written into design.md, and none of the four blocks the task. The reviewer also confirmed that no existing test was weakened and the golden directory shows no changes.
+**Spec questions and choices.** Should the gap keep the line width in the partial band, or follow the design formulas? We kept the design formulas and pinned the 10-wide gap in a named example test. Outline wins if a style arrives with both on, and the playground toggles switch each other off.
+**What was slow.** The full `npm test` run took about 1234 s (25 files, 441 of 441 passed). `npm run build` passed with only the existing chunk-size warning.
+**Next.** Task 10, Surprise me. Also open: a real winding assertion for Inline, and a curved-stroke property test.
+
 ## Day 3: Outline, the classic hollow WordArt letters (spec 4 task 8)
 
 **What was done.** `stroke.ts` now exports `offsetGlyph`: the existing

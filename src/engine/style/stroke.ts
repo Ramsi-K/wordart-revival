@@ -10,6 +10,7 @@ import {
   type Edge,
 } from './contour-ops';
 import { applyCorners } from './corners';
+import { applyInline } from './inline';
 import { applyOutline } from './outline';
 import { smoothstep } from './effects-util';
 import { GROUP_IDS, STYLE_RANGES, type Effects, type GroupId, type Style } from './style';
@@ -353,5 +354,7 @@ export function highlightEdges(g: GlyphModel, group: GroupId, cap: number): { d:
 
 /** Stroke stage effects: corner rounding first, so Outline and Inline (later tasks) follow the rounded shape. */
 export function applyStrokeEffects(model: FontModel, effects: Effects, ctx: StageContext): FontModel {
-  return applyOutline(applyCorners(model, effects.corners, ctx), effects.outline, ctx);
+  const rounded = applyCorners(model, effects.corners, ctx);
+  // Outline and Inline are mutually exclusive (R7.4); Outline wins if both arrive on.
+  return effects.outline.on ? applyOutline(rounded, effects.outline, ctx) : applyInline(rounded, effects.inline, ctx);
 }

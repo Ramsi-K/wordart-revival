@@ -192,6 +192,11 @@ Winding: +1 in the letter, 0 between `a` and `b` (the gap), +1 again inside
 `b`. Where the stroke is thinner than `2d + w`, both offsets collapse to the
 stroke's middle with zero width, so no gap appears (R7.3).
 
+Implementation notes (task 9, choices the spec left open):
+- Like Outline, `applyInline` cuts contours into pieces no longer than `cap / 16` before offsetting.
+- Between `2d + w` and `2(d + w)` the second offset is limited by the stroke middle, so the gap is narrower than `w` (it never breaks). Full width `w` needs a stroke of at least `2(d + w)`. P-test: thick strokes have the full gap, strokes under `2d + w` stay solid along their length. Near the end of a stroke the gap tapers in over a short distance, because thickness is smoothed along the contour.
+- If both toggles arrive on in a `Style` object (not through `readStyle`), the pipeline applies Outline only.
+
 ### Winding after Outline and Inline
 
 Spec 1 normalizes winding by nesting depth: outer contours clockwise, holes

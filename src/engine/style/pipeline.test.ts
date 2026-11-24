@@ -50,6 +50,7 @@ const arbStyle: fc.Arbitrary<Style> = fc.record({
     twist: fc.record({ angle: arbIn(STYLE_RANGES.effects.twist.angle) }),
     flip: fc.constantFrom(...FLIP_IDS),
     outline: fc.record({ on: fc.boolean(), wall: arbIn(STYLE_RANGES.effects.outline.wall) }),
+    inline: fc.record({ on: fc.boolean(), width: arbIn(STYLE_RANGES.effects.inline.width), inset: arbIn(STYLE_RANGES.effects.inline.inset) }),
   }) as fc.Arbitrary<Style['effects']>,
 });
 

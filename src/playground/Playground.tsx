@@ -346,11 +346,21 @@ export function Playground() {
         <Chips options={FLIPS} value={style.effects.flip} onChange={(flip) => setEffects({ ...style.effects, flip })} />
         <label style={{ display: 'block', fontSize: 13, margin: '12px 0 6px' }}>
           <input type="checkbox" checked={style.effects.outline.on}
-            onChange={(ev) => setEffects({ ...style.effects, outline: { ...style.effects.outline, on: ev.target.checked }, inline: { ...style.effects.inline, on: false } })} /> Outline
+            onChange={(ev) => setEffects({ ...style.effects, outline: { ...style.effects.outline, on: ev.target.checked }, inline: { ...style.effects.inline, on: ev.target.checked ? false : style.effects.inline.on } })} /> Outline
         </label>
         <Slider label="Outline wall" unit="" min={STYLE_RANGES.effects.outline.wall.min} max={STYLE_RANGES.effects.outline.wall.max} step={1}
           value={style.effects.outline.wall} neutral={STYLE_RANGES.effects.outline.wall.default} disabled={!style.effects.outline.on}
           onChange={(wall) => setEffects({ ...style.effects, outline: { ...style.effects.outline, wall } })} />
+        <label style={{ display: 'block', fontSize: 13, margin: '12px 0 6px' }}>
+          <input type="checkbox" checked={style.effects.inline.on}
+            onChange={(ev) => setEffects({ ...style.effects, inline: { ...style.effects.inline, on: ev.target.checked }, outline: { ...style.effects.outline, on: ev.target.checked ? false : style.effects.outline.on } })} /> Inline
+        </label>
+        <Slider label="Inline width" unit="" min={STYLE_RANGES.effects.inline.width.min} max={STYLE_RANGES.effects.inline.width.max} step={1}
+          value={style.effects.inline.width} neutral={STYLE_RANGES.effects.inline.width.default} disabled={!style.effects.inline.on}
+          onChange={(width) => setEffects({ ...style.effects, inline: { ...style.effects.inline, width } })} />
+        <Slider label="Inline inset" unit="" min={STYLE_RANGES.effects.inline.inset.min} max={STYLE_RANGES.effects.inline.inset.max} step={1}
+          value={style.effects.inline.inset} neutral={STYLE_RANGES.effects.inline.inset.default} disabled={!style.effects.inline.on}
+          onChange={(inset) => setEffects({ ...style.effects, inline: { ...style.effects.inline, inset } })} />
         <h2 style={{ fontSize: 14, margin: '20px 0 4px', color: C.accent }}>Tuning (temporary)</h2>
         <div style={{ fontSize: 11, color: C.dim, marginBottom: 8 }}>
           How far thinning may cut into a stroke, as a share of its thickness at each point.
