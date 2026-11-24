@@ -809,3 +809,10 @@ input[type='checkbox'] + label::before {
 .gallery-dock .gallery-art {
   flex: none;
 }
+/* Docked panel titles match the Alphabet panel's compact title (Ramsi, Day 4). */
+.dock-panel.gallery-dock > .title-bar {
+  padding: 3px 2px 3px 3px;
+}
+.dock-panel.gallery-dock > .title-bar .title-bar-text {
+  font-size: 11px;
+}
