@@ -23,6 +23,7 @@
   - The full suite is heavy (property tests export thousands of fonts) and Vitest is capped at 6 workers to save memory, so on this 16 GB machine it can take up to about 30 minutes. Use `timeout 3000 npm test` for the full run, never a shorter timeout, and never run it in the background.
   - While iterating, run only the affected files (`npx vitest run <files>`), then the full suite once before review.
   - Timing tests run separately: `npm run test:perf`.
+  - **Spec 5 (UI) tasks 9-13: do NOT run the full suite.** Run `npx vitest run src/ui src/engine/style/golden.test.ts` and `npm run build`. The UI cannot change the engine, and the golden test would catch it if it did. The full suite runs once, in task 14. Reason: the full suite (20-30 min, about 2.7 GB) together with Kiro, the dev server and a browser ran this 16 GB machine out of memory and crashed the IDE twice on Day 3.
 
 ## Conventions
 

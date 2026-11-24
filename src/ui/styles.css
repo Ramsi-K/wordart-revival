@@ -490,3 +490,60 @@ body {
   display: block;
   overflow: visible;
 }
+/* Bigger icons and a one-column toolbox (Ramsi, Day 3: "the icons are TOO
+   small, there is a lot of empty space"). CSS width/height override the SVG
+   width/height attributes, so the drawings scale without being redrawn. */
+.studio-toolbar .tool-button {
+  min-width: 36px;
+  min-height: 34px;
+}
+.studio-toolbar .tool-button svg {
+  width: 24px;
+  height: 24px;
+}
+.effects-toolbar .effect-button {
+  min-width: 48px;
+  min-height: 48px;
+}
+.effects-toolbar .effect-button svg,
+.effects-toolbar > .tool-button svg {
+  width: 38px;
+  height: 38px;
+}
+.effects-toolbar > .tool-button {
+  min-width: 48px;
+  min-height: 48px;
+}
+.studio-toolbox {
+  width: 58px;
+}
+.toolbox {
+  grid-template-columns: 48px;
+  gap: 3px;
+}
+.toolbox-button {
+  min-width: 48px;
+  min-height: 48px;
+}
+.toolbox-button svg {
+  width: 34px;
+  height: 34px;
+}
+.shape-face {
+  grid-template-columns: repeat(2, 16px);
+}
+.shape-face svg {
+  width: 16px;
+  height: 16px;
+}
+.toolbox-dropdown {
+  grid-template-columns: repeat(3, 44px);
+}
+.toolbox-dropdown .tool-button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.toolbox-dropdown .tool-button svg {
+  width: 32px;
+  height: 32px;
+}
