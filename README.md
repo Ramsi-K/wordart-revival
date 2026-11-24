@@ -7,7 +7,16 @@ Kiroween 2026 hackathon (category: Resurrection) with Kiro.
 Play it: [itch.io page](https://ramsi-k.itch.io/wordart-revival) (placeholder until the page exists) or the
 [GitHub Pages build](https://ramsi-k.github.io/wordart-revival/) (backup link for judges).
 
-See [DEVLOG.md](DEVLOG.md) for the development log.
+See [DEVLOG.md](DEVLOG.md) for the development log, and [docs/kiro-workflows/](docs/kiro-workflows/)
+for the coder notes and reviews of every task Kiro built in a workflow.
+
+![The Studio with the Cathedral preset: font effects on the Font row, an arched WordArt shape with 3D depth, and the A-Z of the downloadable font in the Alphabet panel](docs/images/studio.png)
+
+- **Download font** saves the letters in the Alphabet panel as a real, installable `.otf`.
+- **Download sticker (.png)** saves the picture on the canvas, with its WordArt shape, colours,
+  3D depth and shadow.
+
+![The WordArt Gallery: twelve presets, each a font style plus a WordArt look](docs/images/gallery.png)
 
 ## Run it
 
