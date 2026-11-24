@@ -7,6 +7,9 @@ import { DEFAULT_STYLE } from '../../engine/style/style';
 import { surprise } from '../../engine/style/surprise';
 import { STARTER_FONTS } from '../../fonts/catalog';
 import { stepZoom, zoomPan } from '../panels/boxes';
+import { buildSticker } from '../font/build';
+import { docToJson } from '../state/persist';
+import { downloadBlob } from './download';
 export type ActionCtx = { state: StudioState; dispatch: Dispatch<Action> };
 export type ActionDef = {
   id: string;
@@ -22,7 +25,7 @@ const view = (ctx: ActionCtx, change: Parameters<typeof viewAction>[0]) => ctx.d
 function viewAction(change: Extract<Action, { type: 'view' }>['change']): Action {
   return { type: 'view', change };
 }
-/** Dialog id for features whose real dialog lands in a later task (file actions, task 5; and so on). */
+/** Dialog id for features whose real dialog lands in a later task. */
 export const PENDING_PREFIX = 'pending:';
 const pending = (id: string, label: string, hint: string, enabled?: ActionDef['enabled']): ActionDef => ({
   id, label, hint, enabled,
@@ -45,17 +48,43 @@ export const EFFECT_ENTRIES: readonly { id: string; label: string }[] = [
   { id: 'inline', label: 'Inline' },
 ];
 let surpriseCounter = 0;
+/** Message box dialog ids: `error:<text>`, `warning:<text>`, `info:<text>` (DialogHost). */
+export const messageDialog = (icon: 'error' | 'warning' | 'info', text: string): string => `${icon}:${text}`;
+/** Save style (R11.1): download the style file under the current file name. */
+export function saveStyle(c: ActionCtx, fileName = c.state.view.fileName): void {
+  const name = fileName + '.json';
+  downloadBlob(new Blob([docToJson(c.state.history.present)], { type: 'application/json' }), name);
+  view(c, { fileName, notice: `Saved ${name}` });
+}
+/** Export sticker image (R12.2): built from the edited outlines, then downloaded as PNG. */
+function exportSticker(c: ActionCtx): void {
+  const name = c.state.view.fileName + '-sticker.png';
+  view(c, { notice: 'Making your sticker…' });
+  buildSticker(c.state.history.present).then(
+    (blob) => {
+      downloadBlob(blob, name);
+      view(c, { notice: `Saved ${name}` });
+    },
+    (e: unknown) => view(c, { notice: null, dialog: messageDialog('error', `The sticker could not be made: ${e instanceof Error ? e.message : String(e)}`) }),
+  );
+}
 const ACTION_LIST: ActionDef[] = [
   {
     id: 'file.new', label: 'New', hint: 'Start again from the plain starter font.',
     run: (c) => c.dispatch({ type: 'replaceDoc', doc: { ...DEFAULT_DOC, starter: c.state.history.present.starter } }),
   },
-  pending('file.open', 'Open style…', 'Open a saved style file.'),
-  pending('file.save', 'Save style', 'Save this style as a file.'),
-  pending('file.saveAs', 'Save style as…', 'Save this style under a new name.'),
-  pending('file.share', 'Share link', 'Copy a link that contains this style.'),
-  pending('file.download', 'Download font (.otf)', 'Download your font as an installable .otf file.'),
-  pending('file.sticker', 'Export sticker image', 'Save the canvas text as a PNG sticker.'),
+  {
+    id: 'file.open', label: 'Open style…', hint: 'Open a saved style file.',
+    run: (c) => view(c, { openTick: c.state.view.openTick + 1 }), // OpenStyleInput shows the file picker
+  },
+  { id: 'file.save', label: 'Save style', hint: 'Save this style as a file.', run: (c) => saveStyle(c) },
+  { id: 'file.saveAs', label: 'Save style as…', hint: 'Save this style under a new name.', run: (c) => view(c, { dialog: 'saveAs' }) },
+  { id: 'file.share', label: 'Share link', hint: 'Copy a link that contains this style.', run: (c) => view(c, { dialog: 'share' }) },
+  {
+    id: 'file.download', label: 'Download font (.otf)', hint: 'Download your font as an installable .otf file.',
+    run: (c) => view(c, { dialog: 'nameFont' }),
+  },
+  { id: 'file.sticker', label: 'Export sticker image', hint: 'Save the canvas text as a PNG sticker.', run: exportSticker },
   {
     id: 'edit.undo', label: 'Undo', hint: 'Undo the last change.',
     run: (c) => c.dispatch({ type: 'undo' }), enabled: (s) => canUndo(s.history),
@@ -106,7 +135,10 @@ const ACTION_LIST: ActionDef[] = [
       checked: (s) => s.history.present.starter === f.id,
     }),
   ),
-  pending('font.name', 'Name your font…', 'Choose the name of the font you download.'),
+  {
+    id: 'font.name', label: 'Name your font…', hint: 'Choose the name of the font you download.',
+    run: (c) => view(c, { dialog: 'nameFont:name' }),
+  },
   {
     id: 'font.info', label: 'Font information and credits', hint: 'Who made the starter fonts and under which license.',
     run: (c) => view(c, { dialog: 'about' }),

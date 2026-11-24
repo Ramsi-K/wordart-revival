@@ -1,5 +1,39 @@
 # DevLog
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 4 (2026-11-24): Studio UI task 5, file actions and downloads
+**What was done.** Every File item is real now. A File toolbar row (New, Open,
+Save, Undo, Redo, Download font) shares the action table with the menus and
+shortcuts. Save style downloads a `.json`; Save style as… asks for a name
+first; Open style reads the file through `readStyle` and shows a Windows-style
+message box for errors or warnings; Share link copies a `#s=` URL and shows it.
+Download font opens a name dialog that runs `resolveFamilyName` as you type,
+so "Abril Spooky" on Abril Fatface says it contains the reserved name "Abril"
+and the Download button stays greyed. Export sticker image writes a PNG with
+purple letters, a rounded white border and a transparent background at 2×.
+Tests: a Save → New → Open round trip through the toolbar, six reserved-name
+and length messages, a download that re-parses with `opentype.js` and has
+A-Z, and a sticker PNG decoded pixel by pixel (transparent corners, real
+primary and border pixels), plus a fast-check property that the sticker text
+always fits its box. Final checks: `npm test` 43 files, 652 tests passed
+(golden test unchanged), `npm run build` passed.
+**Kiro features used.**
+- *Spec (studio-ui).* The task line named the three tests, and R12.2 pinned
+  the sticker look (primary letters, secondary border, transparent, 2×).
+- *Steering (testing.md).* "Test exports by parsing the output again" pushed
+  the download test to parse the `.otf` instead of checking that a blob exists.
+  The same rule shaped the sticker: jsdom has no `<canvas>`, so Kiro drew the
+  sticker from the glyph outlines in plain TypeScript and the test reads the
+  PNG back. A canvas version could only have been tested with a fake.
+**Spec ambiguity choices.** The sticker is the box at 2× in canvas units (not
+the current zoom) and grows to fit letters that stick out; characters the font
+lacks are left out of the sticker; style files are named `wordart-style.json`
+until Save as or Open gives a name; the status bar shows "Saved…" or
+"Downloaded…" when nothing is hovered. Recorded in design.md.
+**What did not work.** The first sticker run failed in jsdom because its
+`Blob` has no `stream()`; `new Response(bytes).body` works in both. One
+shell command accidentally started an interactive Python, which hung until its
+30 s timeout. Nothing was checked in a real browser yet (task 14).
+**Next.** Task 6: effects toolbar, live icons and pop-outs.
 ## Day 4 (2026-11-24): Studio UI task 4, menus, dialogs, status bar and shortcuts
 **What was done.** The Studio has a real menu bar. Six menus are built from one
 action table (`src/ui/chrome/actions.ts`), so a menu item, its shortcut, its

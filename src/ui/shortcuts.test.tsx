@@ -2,14 +2,17 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as fc from 'fast-check';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ACTIONS } from './chrome/actions';
 import { Harness } from './chrome/testHarness';
 import type { Probe } from './chrome/testHarness';
 import { useShortcuts } from './chrome/useShortcuts';
 import { isTypingTarget, matchShortcut, SHORTCUTS, shortcutText } from './shortcuts';
 import { initialState, reducer } from './state/studio';
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 const key = (k: string, extra: Partial<Parameters<typeof matchShortcut>[0]> = {}) => ({
   key: k, ctrlKey: false, metaKey: false, shiftKey: false, altKey: false, ...extra,
 });
@@ -96,13 +99,21 @@ describe('shortcuts in the app', () => {
     await user.keyboard('{Control>}z{/Control}{Control>}{Shift>}z{/Shift}{/Control}');
     expect(probe.current!.history.present.text).toBe('TWO');
   });
-  it('Ctrl+S, Ctrl+O and Ctrl+E each do something (open a dialog)', async () => {
-    for (const k of ['s', 'o', 'e']) {
-      const { probe, user } = setup();
-      await user.keyboard(`{Control>}${k}{/Control}`);
-      expect(probe.current!.view.dialog, k).toMatch(/^pending:file\./);
-      cleanup();
-    }
+  it('Ctrl+S saves the style, Ctrl+O asks for a file and Ctrl+E opens the font name dialog', async () => {
+    // File access is mocked: the download is captured instead of saved.
+    const saved: string[] = [];
+    URL.createObjectURL = () => 'blob:test';
+    URL.revokeObjectURL = () => undefined;
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      saved.push(this.download);
+    });
+    const { probe, user } = setup();
+    await user.keyboard('{Control>}s{/Control}');
+    expect(saved).toEqual(['wordart-style.json']);
+    await user.keyboard('{Control>}o{/Control}');
+    expect(probe.current!.view.openTick).toBe(1);
+    await user.keyboard('{Control>}e{/Control}');
+    expect(probe.current!.view.dialog).toBe('nameFont');
   });
   it('+ and - zoom, but not inside a text field', async () => {
     const { probe, user } = setup();

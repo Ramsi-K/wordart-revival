@@ -306,3 +306,22 @@ body {
   max-height: 40vh;
   overflow: auto;
 }
+
+/* File toolbar and file dialogs (task 5) */
+.tool-button {
+  min-width: 26px;
+  min-height: 24px;
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.tool-button:disabled svg {
+  opacity: 0.4;
+}
+.name-error {
+  color: #a00000;
+}
+.name-ok {
+  color: #000;
+}

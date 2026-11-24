@@ -25,7 +25,7 @@ are not changed. Requirements refer to `requirements.md`, design to `design.md`.
   - Tests: menu keyboard navigation; table-driven "every item does something" test.
   - _Requirements: R2, R13.1, R14_
 
-- [ ] 5. File actions and downloads
+- [x] 5. File actions and downloads
   - New (opens the gallery once task 10 lands; until then loads Blank), Open style, Save style, Save as, Share link, Download font with `NameFontDialog`, Export sticker. File toolbar row.
   - Tests: file round-trip through the UI; name dialog shows reserved-name messages; sticker export produces a PNG blob with transparent background.
   - _Requirements: R3.1, R11.1, R11.2, R12_

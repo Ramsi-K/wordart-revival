@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_STYLE } from '../../engine/style/style';
 import { STARTER_FONTS } from '../../fonts/catalog';
 import { reducer, initialState, DEFAULT_DOC } from '../state/studio';
@@ -13,7 +13,18 @@ import { MENUS } from './menus';
 import { StatusBar } from './StatusBar';
 import { Harness } from './testHarness';
 import type { Probe } from './testHarness';
-afterEach(cleanup);
+// File and network access are mocked: Save downloads nothing, the sticker gets no font.
+beforeEach(() => {
+  URL.createObjectURL = () => 'blob:test';
+  URL.revokeObjectURL = () => undefined;
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+  vi.stubGlobal('fetch', async () => new Response(null, { status: 404 }));
+});
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 const setup = (start?: StudioState) => {
   const probe: Probe = { current: null };
   const user = userEvent.setup();

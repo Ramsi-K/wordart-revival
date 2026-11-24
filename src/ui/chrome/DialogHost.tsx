@@ -4,6 +4,11 @@ import { SHORTCUTS } from '../shortcuts';
 import { ACTIONS, PENDING_PREFIX } from './actions';
 import { Dialog } from './Dialog';
 import { MessageBox } from './MessageBox';
+import type { MessageIcon } from './MessageBox';
+import { SaveAsDialog, ShareDialog } from './FileDialogs';
+import { NameFontDialog } from '../panels/NameFontDialog';
+
+const MESSAGE = /^(error|warning|info):([\s\S]*)$/;
 /** Renders whatever `view.dialog` names. Later tasks add their dialogs here. */
 export function DialogHost() {
   const { state, dispatch } = useStudio();
@@ -51,6 +56,11 @@ export function DialogHost() {
       </Dialog>
     );
   }
+  if (id === 'saveAs') return <SaveAsDialog />;
+  if (id === 'share') return <ShareDialog />;
+  if (id === 'nameFont' || id === 'nameFont:name') return <NameFontDialog download={id === 'nameFont'} />;
+  const m = MESSAGE.exec(id);
+  if (m) return <MessageBox title="WordArt Revival" icon={m[1] as MessageIcon} message={m[2]} onChoose={close} />;
   if (id.startsWith(PENDING_PREFIX)) {
     const a = ACTIONS.get(id.slice(PENDING_PREFIX.length));
     return (

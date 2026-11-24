@@ -29,6 +29,10 @@ export type View = {
   music: boolean;
   quit: boolean;
   fitTick: number; // incremented by View → Fit canvas; the canvas refits when it changes
+  openTick: number; // incremented by File → Open; the file picker opens when it changes
+  fileName: string; // style file name without .json (Save, Save as)
+  fontName: string; // font family name typed in the name dialog; empty until chosen
+  notice: string | null; // short result line for the status bar (Saved…, Downloaded…); not undoable
 };
 
 export type StudioState = { history: History<Doc>; view: View };
@@ -57,6 +61,10 @@ export const DEFAULT_VIEW: View = {
   music: false,
   quit: false,
   fitTick: 0,
+  openTick: 0,
+  fileName: 'wordart-style',
+  fontName: '',
+  notice: null,
 };
 
 export type Action =

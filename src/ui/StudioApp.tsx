@@ -2,6 +2,8 @@ import { useEffect, useMemo, useReducer } from 'react';
 import './styles.css';
 import { DialogHost } from './chrome/DialogHost';
 import { MenuBar } from './chrome/MenuBar';
+import { runAction } from './chrome/actions';
+import { FileToolbar, OpenStyleInput } from './chrome/Toolbar';
 import { StatusBar } from './chrome/StatusBar';
 import { useShortcuts } from './chrome/useShortcuts';
 import { Canvas } from './panels/Canvas';
@@ -35,7 +37,8 @@ export function StudioApp() {
   );
 }
 function Shell({ warning }: { warning?: string }) {
-  const { state } = useStudio();
+  const studio = useStudio();
+  const { state } = studio;
   useShortcuts();
   const doc = state.history.present;
 
@@ -66,7 +69,7 @@ function Shell({ warning }: { warning?: string }) {
         </div>
         <div className="window-body studio-body">
           <MenuBar />
-          <div className="studio-toolbar" role="toolbar" aria-label="File toolbar" />
+          <FileToolbar />
           <div className="studio-toolbar" role="toolbar" aria-label="Effects toolbar" />
           <div className="studio-main">
             <aside className="studio-toolbox" aria-label="Toolbox" />
@@ -76,7 +79,7 @@ function Shell({ warning }: { warning?: string }) {
           </div>
           <div className="studio-bottom">
             <div className="studio-palette" role="group" aria-label="Colour palette" />
-            <button type="button" disabled>
+            <button type="button" className="download-button" onClick={() => runAction('file.download', studio)}>
               Download font
             </button>
           </div>
@@ -84,6 +87,7 @@ function Shell({ warning }: { warning?: string }) {
         </div>
       </div>
       <DialogHost />
+      <OpenStyleInput />
     </>
   );
 }
