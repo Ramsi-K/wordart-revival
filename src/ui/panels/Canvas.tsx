@@ -10,7 +10,7 @@ export const CAPTION = 'YOUR LETTERS. YOUR FONT.';
 export function Canvas() {
   const { state, dispatch } = useStudio();
   const { starter, style, box } = state.history.present;
-  const { tool, zoom, pan, showOriginal } = state.view;
+  const { tool, zoom, pan, showOriginal, fitTick } = state.view;
   const { family, originalFamily } = useEditedFont(starter, style);
   const viewport = useRef<HTMLDivElement>(null);
   const handDrag = useRef<{ x: number; y: number; pan: { x: number; y: number } } | null>(null);
@@ -35,6 +35,12 @@ export function Canvas() {
     fit();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // View → Fit canvas (menu or shortcut) asks for a refit by bumping fitTick.
+  useEffect(() => {
+    if (fitTick > 0) fit();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fitTick]);
+
   const onScroll = () => {
     const v = viewport.current;
     if (v && (v.scrollLeft !== pan.x || v.scrollTop !== pan.y)) {

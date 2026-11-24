@@ -20,7 +20,7 @@ are not changed. Requirements refer to `requirements.md`, design to `design.md`.
   - Measure R15 timings; move to a worker only if needed, and record the numbers in the DevLog.
   - _Requirements: R6, R15.1_
 
-- [ ] 4. Menus, dialogs, status bar, shortcuts
+- [x] 4. Menus, dialogs, status bar, shortcuts
   - `MenuBar` (all six menus from one table, keyboard navigation, greyed items), `Dialog`, `MessageBox`, `StatusBar` hints, `shortcuts.ts`.
   - Tests: menu keyboard navigation; table-driven "every item does something" test.
   - _Requirements: R2, R13.1, R14_

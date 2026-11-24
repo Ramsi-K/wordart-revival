@@ -176,3 +176,133 @@ body {
   font-family: 'Arial Black', Arial, sans-serif;
   pointer-events: none;
 }
+
+/* Menu bar, dialogs, status bar (task 4) */
+.studio-menubar {
+  position: relative;
+  gap: 0;
+  z-index: 10;
+}
+.menu {
+  position: relative;
+}
+.menu-title {
+  min-width: 0;
+  box-shadow: none;
+  background: transparent;
+  padding: 2px 8px;
+  min-height: 20px;
+}
+.menu-title[aria-expanded='true'],
+.menu-title:hover {
+  box-shadow: inset -1px -1px #fff, inset 1px 1px #808080;
+}
+.menu-title[aria-expanded='true'] {
+  box-shadow: inset -1px -1px #fff, inset 1px 1px #808080;
+  padding: 3px 7px 1px 9px;
+}
+.menu-list {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  min-width: 220px;
+  padding: 2px;
+  background: silver;
+  box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf, inset -2px -2px #808080, inset 2px 2px #fff;
+}
+.menu-list hr {
+  margin: 3px 2px;
+  border: 0;
+  border-top: 1px solid #808080;
+  border-bottom: 1px solid #fff;
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 2px 6px 2px 2px;
+  box-shadow: none;
+  background: transparent;
+  text-align: left;
+  gap: 4px;
+}
+.menu-item:hover,
+.menu-item:focus {
+  background: navy;
+  color: #fff;
+}
+.menu-item[aria-disabled='true'] {
+  color: #808080;
+  text-shadow: 1px 1px #fff;
+}
+.menu-item[aria-disabled='true']:hover,
+.menu-item[aria-disabled='true']:focus {
+  background: transparent;
+}
+.menu-check {
+  width: 16px;
+  text-align: center;
+  flex: none;
+}
+.menu-label {
+  flex: 1;
+}
+.menu-keys {
+  margin-left: 24px;
+}
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.25);
+}
+.dialog {
+  max-width: 95vw;
+  max-height: 90vh;
+  overflow: auto;
+}
+.messagebox {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 4px;
+}
+.messagebox-icon {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: bold 18px Arial, sans-serif;
+  color: #fff;
+  background: #000080;
+}
+.messagebox-warning { background: #b8860b; }
+.messagebox-error { background: #a00000; }
+.messagebox-text {
+  margin: 0;
+}
+.messagebox-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.shortcut-table th {
+  text-align: left;
+  padding-right: 16px;
+  white-space: nowrap;
+}
+.credits-list {
+  margin: 0 0 0 16px;
+  padding: 0;
+  max-height: 40vh;
+  overflow: auto;
+}

@@ -28,6 +28,7 @@ export type View = {
   dialog: DialogId | null;
   music: boolean;
   quit: boolean;
+  fitTick: number; // incremented by View → Fit canvas; the canvas refits when it changes
 };
 
 export type StudioState = { history: History<Doc>; view: View };
@@ -55,6 +56,7 @@ export const DEFAULT_VIEW: View = {
   dialog: null,
   music: false,
   quit: false,
+  fitTick: 0,
 };
 
 export type Action =

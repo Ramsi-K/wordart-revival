@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useReducer } from 'react';
 import './styles.css';
+import { DialogHost } from './chrome/DialogHost';
+import { MenuBar } from './chrome/MenuBar';
+import { StatusBar } from './chrome/StatusBar';
+import { useShortcuts } from './chrome/useShortcuts';
 import { Canvas } from './panels/Canvas';
-import { StudioContext } from './state/StudioContext';
+import { StudioContext, useStudio } from './state/StudioContext';
 import { chooseStartDoc, saveAutosave, sharePayload } from './state/persist';
 import type { StartDoc } from './state/persist';
 import { initialState, reducer } from './state/studio';
@@ -24,6 +28,15 @@ export function StudioApp() {
   const start = useMemo(readStart, []);
   const [state, dispatch] = useReducer(reducer, start.doc, initialState);
   const ctx = useMemo(() => ({ state, dispatch }), [state]);
+  return (
+    <StudioContext.Provider value={ctx}>
+      <Shell warning={start.warnings[0]} />
+    </StudioContext.Provider>
+  );
+}
+function Shell({ warning }: { warning?: string }) {
+  const { state } = useStudio();
+  useShortcuts();
   const doc = state.history.present;
 
   // A loaded share link is removed from the address bar so later edits do not leave a stale link.
@@ -46,13 +59,13 @@ export function StudioApp() {
   }, [doc]);
 
   return (
-    <StudioContext.Provider value={ctx}>
+    <>
       <div className="window studio" role="application" aria-label="WordArt Revival">
         <div className="title-bar">
           <div className="title-bar-text">{APP_TITLE}</div>
         </div>
         <div className="window-body studio-body">
-          <div className="studio-menubar" role="menubar" aria-label="Menu bar" />
+          <MenuBar />
           <div className="studio-toolbar" role="toolbar" aria-label="File toolbar" />
           <div className="studio-toolbar" role="toolbar" aria-label="Effects toolbar" />
           <div className="studio-main">
@@ -67,11 +80,10 @@ export function StudioApp() {
               Download font
             </button>
           </div>
-          <div className="status-bar" role="status">
-            <p className="status-bar-field">{start.warnings[0] ?? 'Ready'}</p>
-          </div>
+          <StatusBar fallback={warning} />
         </div>
       </div>
-    </StudioContext.Provider>
+      <DialogHost />
+    </>
   );
 }

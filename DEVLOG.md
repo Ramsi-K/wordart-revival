@@ -1,5 +1,45 @@
 # DevLog
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 4 (2026-11-24): Studio UI task 4, menus, dialogs, status bar and shortcuts
+**What was done.** The Studio has a real menu bar. Six menus are built from one
+action table (`src/ui/chrome/actions.ts`), so a menu item, its shortcut, its
+greyed state and its status-bar hint all come from the same row. Keyboard works
+as in old Paint: Alt opens the bar, arrows, Home/End, Enter/Space and Escape
+move and close, hovering switches menus, greyed items are skipped. There is a
+modal `Dialog` with a focus trap and focus restore, a `MessageBox`, a status bar
+with hints, and a shortcuts table (ignored while typing or while a dialog is
+open, Escape excepted). Three dialogs exist: Keyboard shortcuts, About and
+credits, and a "not available in this build yet" box. Tests: menu keyboard
+navigation, a table-driven "every item does something" test (through
+`runAction` and by clicking each open item), dialog tests and a fast-check
+"shortcuts never throw" property. Final checks: `npx vitest run src/ui` plus the
+golden test passed (8 files, 184 tests, golden unchanged) and `npm run build`
+passed.
+**Kiro features used.**
+- *Spec (studio-ui).* R2, R13.1 and R14 listed the menu and keyboard behaviour,
+  and the task's "every item does something" test came straight from the spec.
+- *Workflow steps with an independent review.* The first review round found
+  that all 17 Effects menu items only set `view.openPopout`, which nothing
+  renders until task 6. They looked clickable and did nothing, which breaks
+  R2.8. A dead-looking menu would have shipped without that catch. The fix
+  greys the 17 items, and the test now fails if any other item is dead. Round 2
+  returned APPROVED with no findings. This is exactly what the separate review
+  step is for.
+- *Property tests (fast-check)* hammer the shortcut matcher with random keys.
+**Spec ambiguity choices.** The requirements did not say these, so we chose:
+the Font menu lists the starter fonts with a check mark instead of a sub-menu;
+features owned by later tasks (Open, Save, Save as, Share, Download, Sticker,
+Name your font, Reset selected effect, How to use, Install) open a "not
+available in this build yet" box; the 17 Effects items are greyed until task 6;
+New loads the plain starter; shortcuts are ignored while typing or while a
+dialog is open, except Escape. Ramsi can overrule any of these.
+**What did not work.** The full `npm test` run in round 2 hit its 1500 s timeout
+and killed the worker on `pipeline.props.abrilfatface.test.ts` (exit 143), so
+it was not a test failure. That file alone passed 3/3 in 145 s. We did not
+re-run the whole suite on the final commit. Nothing was checked in a browser, so
+menu look and focus rings are unchecked visually.
+**Next.** Task 5: file actions and downloads, which also turns on the disabled
+"Download font" button. Browser checks in task 14.
 
 ## Day 4 (2026-11-24): Studio UI task 3, live font and canvas
 **What was done.** The canvas now shows the real font. `useStarter` loads and
