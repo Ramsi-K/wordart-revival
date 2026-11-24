@@ -20,6 +20,9 @@
 - `npm run dev` start the app
 - `npm run build` typecheck and build
 - `npm test` run all tests
+  - The full suite is heavy (property tests export thousands of fonts) and Vitest is capped at 6 workers to save memory, so on this 16 GB machine it can take up to about 30 minutes. Use `timeout 3000 npm test` for the full run, never a shorter timeout, and never run it in the background.
+  - While iterating, run only the affected files (`npx vitest run <files>`), then the full suite once before review.
+  - Timing tests run separately: `npm run test:perf`.
 
 ## Conventions
 
