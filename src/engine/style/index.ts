@@ -15,3 +15,5 @@ export {
 } from './style';
 export { FLIP_IDS, areEffectsOff } from './style';
 export type { Effects, EnvelopeId, FlipId, GroupId, HoleId, Range, Style, StyleResult } from './style';
+export { surprise, SURPRISE_RANGES } from './surprise';
+export type { Surprise } from './surprise';

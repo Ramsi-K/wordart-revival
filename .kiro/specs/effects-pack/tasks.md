@@ -53,7 +53,7 @@ methods to `design.md`.
   - Tests: P1; the gap exists where strokes are thick and is absent where thinner than `2d + w`; exclusive with Outline.
   - _Requirements: R7_
 
-- [ ] 10. Surprise me
+- [x] 10. Surprise me
   - `surprise.ts` with the sub-range table and conflict rules. Playground: Surprise me button.
   - Tests: P10 (200 seeds valid, repeatable, readability check).
   - _Requirements: R9_

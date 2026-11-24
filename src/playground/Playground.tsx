@@ -6,7 +6,7 @@ import { resolveFamilyName } from '../engine/naming';
 import type { FontModel, GlyphModel } from '../engine/types';
 import { STARTER_FONTS } from '../fonts/catalog';
 import {
-  DEFAULT_STYLE, GROUP_IDS, STYLE_RANGES, applyBase, applyStyle, capHeight, highlightEdges, readStyle, tagModel,
+  DEFAULT_STYLE, GROUP_IDS, STYLE_RANGES, applyBase, applyStyle, capHeight, highlightEdges, readStyle, surprise, tagModel,
   type GroupId, type Style,
 } from '../engine/style';
 
@@ -161,6 +161,17 @@ export function Playground() {
   const setThinLimit = (n: number) => setStyle({ ...style, thinLimit: n });
   const setNoThinLimit = (off: boolean) =>
     setStyle({ ...style, thinLimit: off ? null : STYLE_RANGES.thinLimit.default });
+  // Spec 4 R9.6: a random starter font and style. The seed is shown so a look can be found again.
+  const [surpriseSeed, setSurpriseSeed] = useState<number | null>(null);
+  const [seedText, setSeedText] = useState('');
+  const surpriseMe = (typed?: number) => {
+    const seed = typed ?? Math.floor(Math.random() * 2 ** 31);
+    const s = surprise(seed);
+    setSeedText(String(seed));
+    setFontId(s.starter);
+    setStyle(s.style);
+    setSurpriseSeed(seed);
+  };
   const [pasted, setPasted] = useState('');
   const [copied, setCopied] = useState('');
 
@@ -266,6 +277,19 @@ export function Playground() {
         <h1 style={{ fontSize: 20, margin: '0 0 4px' }}>WordArt Revival</h1>
         <div style={{ color: C.dim, fontSize: 12, marginBottom: 16 }}>Engine playground (prototype)</div>
 
+        <button onClick={() => surpriseMe()}
+          style={{ width: '100%', padding: 10, marginBottom: 6, background: C.accent, color: '#1a1022', border: 'none', borderRadius: 6, fontWeight: 700, cursor: 'pointer' }}>
+          Surprise me
+        </button>
+        <div style={{ fontSize: 11, color: C.dim, marginBottom: 6 }}>
+          {surpriseSeed === null ? 'Picks a random font and look.' : `Surprise seed ${surpriseSeed}`}
+        </div>
+        <div style={{ display: 'flex', gap: 6, marginBottom: 16 }}>
+          <input value={seedText} onChange={(e) => setSeedText(e.target.value)} placeholder="seed" inputMode="numeric"
+            aria-label="Surprise seed" style={{ flex: 1, padding: 4, minWidth: 0 }} />
+          <button disabled={!/^\d{1,10}$/.test(seedText) || Number(seedText) > 2 ** 31 - 1}
+            onClick={() => surpriseMe(Number(seedText))} style={{ padding: '4px 8px', cursor: 'pointer' }}>Use seed</button>
+        </div>
         <label style={{ display: 'block', fontSize: 13, color: C.dim }}>Starter font</label>
         <select value={fontId} onChange={(e) => setFontId(e.target.value)} style={{ width: '100%', padding: 6, marginBottom: 16 }}>
           {STARTER_FONTS.map((s) => <option key={s.id} value={s.id}>{s.displayName}</option>)}
@@ -317,7 +341,7 @@ export function Playground() {
 
         <h2 style={{ fontSize: 14, margin: '20px 0 10px', color: C.accent }}>Effects</h2>
         <div style={{ fontSize: 11, color: C.dim, marginBottom: 8 }}>
-          Effects are added here one by one. All are off by default.
+          All effects are off by default.
         </div>
         <Slider label="Melt" unit="" min={STYLE_RANGES.effects.melt.amount.min} max={STYLE_RANGES.effects.melt.amount.max} step={1}
           value={style.effects.melt.amount} neutral={0}
