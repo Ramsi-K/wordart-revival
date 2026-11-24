@@ -255,6 +255,10 @@ Ignored while typing in a text field, except Escape.
   timings for R15.
 - Existing engine tests and the golden test stay unchanged.
 
+## Implementation notes
+
+- Task 1: 98.css 0.1.21 contains `@media (not(hover))`, which the default CSS minifier in Vite 8 (lightningcss) rejects, so `vite.config.ts` sets `build.cssMinify: false` (the stylesheet is about 28 kB). Component tests (`*.test.tsx`) pick jsdom with a `// @vitest-environment jsdom` comment; the default test environment stays node. `?playground` is checked with `URLSearchParams` in `App.tsx`. `src/fonts/url.ts` builds starter font URLs from `BASE_URL`.
+
 ## Decisions and alternatives
 
 | Decision | Alternative | Why |

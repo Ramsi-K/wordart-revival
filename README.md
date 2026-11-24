@@ -62,6 +62,11 @@ All bundled fonts are under the SIL Open Font License 1.1. Each folder in
 Fonts you export are modified versions and get a new name. Reserved Font
 Names (Source, Abril, Abril Fatface, Creepster) are never used in exports.
 
+## Credits
+
+The Windows 98 look uses [98.css](https://github.com/jdan/98.css) by Jordan Scales (MIT).
+Dev and test tools: jsdom, Testing Library (MIT).
+
 ## License
 
 The code is MIT licensed. Bundled starter fonts keep their own licenses (above).

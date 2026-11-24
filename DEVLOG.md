@@ -2,6 +2,56 @@
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 
+## Day 4 (2026-11-24): Studio UI task 1, the Windows 98 window
+**What was done.** The app at `/` is now the Studio: one 98.css program window
+titled "WordArt Revival — Font Playground", with an empty menu bar, two toolbar
+rows, a toolbox, a cream canvas, the palette row, a Download font button and a
+status bar. The old playground moved to `?playground`. The build uses
+`base: './'` and starter fonts load through `BASE_URL`, so `dist/` works from any
+folder (itch.io, GitHub Pages). New dependencies: 98.css 0.1.21, plus jsdom and
+Testing Library for UI tests. All MIT, credited in the README.
+**Kiro features used.**
+- *Spec (studio-ui).* design.md already named the file layout
+  (`src/ui/StudioApp.tsx`, `styles.css`) and the BASE_URL rule, and tasks.md
+  listed the exact tests, so the skeleton went in with no design debate. The
+  spec saved a round of "where does this go?" questions.
+- *Workflow steps with an independent review.* One Kiro step wrote the code and
+  a separate review step checked it against R1.1, R1.2, R1.5 and R16.1. The
+  reviewer confirmed that nothing under `src/engine/`, `src/fonts/catalog.ts` or
+  the golden directory changed and that no test was weakened (the Vitest include
+  glob only widened). It returned APPROVED with no blockers, plus one useful
+  note: `styles.css` is global, so 98.css element styles also reach the dev-only
+  playground. It still works. It is great that the reviewer checks the guard rails
+  (golden files, engine untouched) every time without being asked.
+- *Steering.* The structure and tech rules kept the UI in `src/ui/` and the
+  engine free of React. Kiro also checked each new dependency's license with
+  `npm view <pkg> license` before installing.
+**Spec ambiguity choices.**
+- The Download button is rendered but disabled. Task 1 lists it as skeleton, and
+  R2.8 ("every button does something") is enforced in tasks 4 and 5. A disabled
+  button is honest; a clickable dead one is not.
+- jsdom is chosen per test file with a `// @vitest-environment jsdom` comment, so
+  the default stays node and engine tests are untouched.
+- The "build output loads fonts with relative paths" test is source-level: it
+  asserts the config base, relative URLs, and scans every source file for an
+  absolute `/fonts/` path. The built `dist/` was also inspected by hand
+  (`./assets/...`, CSS fonts `url(./ms_sans_serif-*.woff)`, six starter fonts copied).
+**What failed or surprised us.**
+- The first build failed. 98.css 0.1.21 contains `@media (not(hover))`, which
+  Vite 8's lightningcss minifier rejects. We set `build.cssMinify: false`
+  (27.9 kB CSS, 4.8 kB gzipped) rather than patch or copy 98.css. The reason is
+  recorded in design.md.
+- Two full test runs timed out (900 s and 1700 s limits) while other heavy
+  processes were running. The third, uncontended run passed. Kiro did not skip
+  or deselect any test to get green.
+- The reviewer did not re-run the suites; it relied on the coder's recorded
+  results. That is fine here, but it is a limit of the review.
+**Timings and results.** New tests: 5 passed in 2.6 s (`src/App.test.tsx`,
+`src/fonts/url.test.ts`). `npm test`: 27 files, 451 of 451 passed in 465 s;
+`golden.test.ts` passed unchanged. `npm run build` passed (only the existing
+>500 kB chunk warning). `npm run test:perf` was not run; this task does not
+affect it.
+**Next.** Task 2: studio state, undo/redo and persistence.
 ## Day 3: Melt gets juicier (Ramsi: "make melt JUICIERR")
 
 Rendering the gallery preset candidates through the real exporter showed

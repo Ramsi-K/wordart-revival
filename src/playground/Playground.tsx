@@ -5,6 +5,7 @@ import { loadFont } from '../engine/load';
 import { resolveFamilyName } from '../engine/naming';
 import type { FontModel, GlyphModel } from '../engine/types';
 import { STARTER_FONTS } from '../fonts/catalog';
+import { starterFontUrl } from '../fonts/url';
 import {
   DEFAULT_STYLE, GROUP_IDS, STYLE_RANGES, applyBase, applyStyle, capHeight, highlightEdges, pixelMaxFor, readStyle, surprise, tagModel,
   type GroupId, type Style,
@@ -223,7 +224,7 @@ export function Playground() {
   useEffect(() => {
     setModel(null);
     setMessage('');
-    fetch(`/fonts/${starter.id}/${starter.file}`)
+    fetch(starterFontUrl(starter))
       .then((r) => r.arrayBuffer())
       .then((buf) => setModel(loadFont(buf, starter.id)))
       .catch((err: unknown) => setMessage(`Could not load ${starter.displayName}: ${String(err)}`));
@@ -272,8 +273,8 @@ export function Playground() {
   };
 
   return (
-    <div style={{ background: C.bg, color: C.text, minHeight: '100vh', fontFamily: 'system-ui, sans-serif', display: 'flex' }}>
-      <aside style={{ width: 300, padding: 20, background: C.panel, flexShrink: 0, overflowY: 'auto' }}>
+    <div style={{ background: C.bg, color: C.text, height: '100vh', overflow: 'hidden', fontFamily: 'system-ui, sans-serif', display: 'flex' }}>
+      <aside style={{ width: 300, padding: 20, background: C.panel, flexShrink: 0, overflowY: 'auto', height: '100%', boxSizing: 'border-box' }}>
         <h1 style={{ fontSize: 20, margin: '0 0 4px' }}>WordArt Revival</h1>
         <div style={{ color: C.dim, fontSize: 12, marginBottom: 16 }}>Engine playground (prototype)</div>
 
@@ -429,7 +430,7 @@ export function Playground() {
         </div>
       </aside>
 
-      <main style={{ flex: 1, padding: 20, minWidth: 0 }}>
+      <main style={{ flex: 1, padding: 20, minWidth: 0, height: '100%', overflowY: 'auto', boxSizing: 'border-box' }}>
         <div style={{ fontSize: 13, color: C.dim, marginBottom: 6 }}>Type here. This text uses the real exported .otf.</div>
         <textarea value={sample} onChange={(e) => setSample(e.target.value)} rows={2}
           style={{

@@ -4,7 +4,7 @@ Each task leaves `npm test` and `npm run build` passing and the app usable at
 `/` (the playground stays at `?playground`). Engine code and golden examples
 are not changed. Requirements refer to `requirements.md`, design to `design.md`.
 
-- [ ] 1. Foundations
+- [x] 1. Foundations
   - Add 98.css; `src/ui/` skeleton with `StudioApp` (outer window, title bar text, empty menu bar, toolbar rows, toolbox, canvas area, palette row, Download button, status bar) replacing the playground at `/`; playground at `?playground`.
   - `base: './'` and font fetching through `BASE_URL`.
   - Tests: app renders; playground still reachable; build output loads fonts with relative paths.
