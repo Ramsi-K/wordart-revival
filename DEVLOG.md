@@ -1,5 +1,26 @@
 # DevLog
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 4 (2026-11-24): Studio UI task 12, Help and credits
+**What was done.** The Help menu now opens real dialogs. "How to use" explains how to
+style a font and download it, "Install your font" gives steps for the `.otf` on Windows
+and macOS, and the Keyboard shortcuts and About dialogs moved into a new
+`HelpDialogs.tsx` that `DialogHost` delegates to. Two "coming later" placeholder
+actions are gone, along with the unused `pending` helper. New `HelpDialogs.test.tsx`
+covers the dialogs; `styles.css` got two small classes (`.help-body`, `.help-list`).
+**Kiro features used.** The spec did the heavy lifting again: R13.2 named the four
+help pages, so the coder step had no guessing to do. The reviewer step came back
+APPROVED with zero findings. The steering rule for UI tasks 9-13 paid off once more:
+`npx vitest run src/ui src/engine/style/golden.test.ts` passed 24 files and 331
+tests with the golden examples unchanged, and `npm run build` passed, with no memory
+trouble. The `check-kiro-not-ignored` script keeps `.kiro/` safe for the submission.
+**Spec ambiguity choices.** The spec lists the pages but not their wording, so the
+text is short, plain and written for people who are not type designers. Design.md got
+a one-line note recording this. Install steps cover Windows and macOS only, as the
+action hint says.
+**What surprised us.** The build first failed on the now-unused `pending` helper
+(TypeScript strict flagged it); removing it fixed the build. The full `npm test`
+was not run, per the rule; it runs in task 14.
+**What is next.** Task 13 (publishing: itch zip, Pages workflow, README links), then the full suite in task 14.
 ## Day 4 (2026-11-24): Studio UI task 11, title bar buttons and app icon
 **What was done.** The title bar now has our own app icon (a purple tile with an "A",
 drawn as SVG) and three buttons that replace the old Windows ones: Music, Fullscreen

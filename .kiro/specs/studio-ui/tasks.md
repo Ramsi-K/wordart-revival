@@ -63,7 +63,7 @@ are not changed. Requirements refer to `requirements.md`, design to `design.md`.
   - Ramsi (Day 3): every title-bar button must really work, including when the app is embedded on itch.io (fullscreen inside an iframe: handle a refused request with a clear message, and document that the itch.io page needs its fullscreen option enabled).
   - _Requirements: R1.3, R1.4_
 
-- [ ] 12. Help and credits
+- [x] 12. Help and credits
   - How to use, Install your font, Keyboard shortcuts, About.
   - _Requirements: R13.2_
 

@@ -27,10 +27,6 @@ function viewAction(change: Extract<Action, { type: 'view' }>['change']): Action
 }
 /** Dialog id for features whose real dialog lands in a later task. */
 export const PENDING_PREFIX = 'pending:';
-const pending = (id: string, label: string, hint: string, enabled?: ActionDef['enabled']): ActionDef => ({
-  id, label, hint, enabled,
-  run: (c) => view(c, { dialog: PENDING_PREFIX + id }),
-});
 const zoomBy = (c: ActionCtx, dir: 1 | -1) => {
   const z = stepZoom(c.state.view.zoom, dir);
   view(c, { zoom: z, pan: zoomPan(c.state.view.pan, { x: 0, y: 0 }, c.state.view.zoom, z) });
@@ -163,8 +159,14 @@ const ACTION_LIST: ActionDef[] = [
       c.dispatch({ type: 'doc', change: { starter: r.starter, style: r.style } });
     },
   },
-  pending('help.how', 'How to use', 'How to style a font and download it.'),
-  pending('help.install', 'Install your font', 'How to install the .otf file on Windows and macOS.'),
+  {
+    id: 'help.how', label: 'How to use', hint: 'How to style a font and download it.',
+    run: (c) => view(c, { dialog: 'howto' }),
+  },
+  {
+    id: 'help.install', label: 'Install your font', hint: 'How to install the .otf file on Windows and macOS.',
+    run: (c) => view(c, { dialog: 'install' }),
+  },
   {
     id: 'help.shortcuts', label: 'Keyboard shortcuts', hint: 'List the keyboard shortcuts.',
     run: (c) => view(c, { dialog: 'shortcuts' }),

@@ -734,3 +734,11 @@ input[type='checkbox'] + label::before {
   font-size: 28px;
   font-family: 'Courier New', monospace;
 }
+.help-body {
+  max-height: 60vh;
+  overflow: auto;
+}
+.help-list {
+  margin: 0 0 8px 20px;
+  padding: 0;
+}
