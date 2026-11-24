@@ -155,19 +155,19 @@ const ACTION_LIST: ActionDef[] = [
     }),
   ),
   {
-    id: 'effects.surprise', label: 'Surprise font', hint: 'Random letter shapes. The WordArt styling stays.',
+    id: 'effects.surprise', label: 'Surprise font', hint: 'Try random letter shapes.',
     run: (c) => {
       const r = surprise((Date.now() + surpriseCounter++) >>> 0);
       c.dispatch({ type: 'doc', change: { starter: r.starter, style: r.style } });
     },
   },
   {
-    id: 'sticker.reset', label: 'Reset WordArt', hint: 'Remove all WordArt styling. The font stays.',
+    id: 'sticker.reset', label: 'Reset WordArt', hint: 'Go back to plain letters.',
     run: (c) => c.dispatch({ type: 'doc', change: { sticker: DEFAULT_STICKER } }),
     enabled: (s) => !isDefaultSticker(s.history.present.sticker),
   },
   {
-    id: 'sticker.surprise', label: 'Surprise WordArt', hint: 'Random WordArt styling. The font stays.',
+    id: 'sticker.surprise', label: 'Surprise WordArt', hint: 'Try a random WordArt look.',
     run: (c) => {
       const r = surpriseSticker((Date.now() + surpriseCounter++) >>> 0);
       const doc = c.state.history.present;

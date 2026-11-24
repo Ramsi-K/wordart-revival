@@ -54,7 +54,7 @@ are not changed. Requirements refer to `requirements.md`, design to `design.md`.
   - Pure layout function for Straight + 12 shapes (R9a.1), shaping the whole multi-line text box as one block, with property tests; canvas renderer for fill, outline, 3D depth and shadow.
   - Sticker toolbar group with Shape, Fill, Outline, Depth and Shadow pop-outs; paint can sets solid fill.
   - `presets.ts`: 12 presets (4 goldens + Ramsi's 8), each font + font style + its own sticker style (R9.5). `GalleryDialog`, File → New.
-  - Download sticker (.png) button next to Download font; PNG uses the full sticker style, cropped to the drawn letters plus border, depth and shadow.
+  - Download sticker (.png) button next to Download font; PNG uses the full sticker style, cropped to the drawn letters plus outline, depth and shadow, with no extra border.
   - Tests: every preset passes `readStyle` with no warnings and has a unique shape; tiles render; layout properties; sticker crop includes depth and shadow.
   - Screenshot the gallery with Playwright for Ramsi.
   - _Requirements: R9, R9a, R12.2_

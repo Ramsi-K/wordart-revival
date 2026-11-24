@@ -117,13 +117,13 @@ function SurpriseButton({ action, label, hint: text }: { action: string; label: 
 /** Reset WordArt (Ramsi, Day 4): back to plain text in one undo step; the font and colours stay. */
 function ResetWordArtButton() {
   const studio = useStudio();
-  const hint = useHint('Reset WordArt: remove all WordArt styling. The font stays.');
+  const hint = useHint('Reset WordArt: Go back to plain letters.');
   return (
     <button
       type="button"
       className="tool-button surprise-button"
       aria-label="Reset WordArt"
-      title="Reset WordArt: remove all WordArt styling. The font stays."
+      title="Reset WordArt: Go back to plain letters."
       data-action="sticker.reset"
       disabled={!isEnabled('sticker.reset', studio.state)}
       onClick={() => runAction('sticker.reset', studio)}
@@ -158,7 +158,7 @@ export function EffectsToolbar() {
       {EFFECT_GROUPS.map((g) => (
         <EffectButton key={g.id} group={g} />
       ))}
-      <SurpriseButton action="effects.surprise" label="Surprise font" hint="random letter shapes, the WordArt styling stays." />
+      <SurpriseButton action="effects.surprise" label="Surprise font" hint="Try random letter shapes." />
     </div>
   );
 }
@@ -171,7 +171,7 @@ export function StickerToolbar() {
       {STICKER_GROUPS.map((g) => (
         <EffectButton key={g.id} group={g} />
       ))}
-      <SurpriseButton action="sticker.surprise" label="Surprise WordArt" hint="random WordArt styling, the font stays." />
+      <SurpriseButton action="sticker.surprise" label="Surprise WordArt" hint="Try a random WordArt look." />
       <ResetWordArtButton />
     </div>
   );

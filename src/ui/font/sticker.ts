@@ -1,6 +1,7 @@
 // Sticker image (R12.2, R8.4, R9a): the canvas text drawn from the edited glyph outlines in the
-// sticker style (shape, fill, outline, 3D depth, shadow), with a rounded border in the secondary
-// colour, on a transparent background (or the poured background colour), at 2x the canvas size.
+// sticker style (shape, fill, outline, 3D depth, shadow), on a transparent background (or the poured
+// background colour), at 2x the canvas size. It matches the canvas exactly: no extra border
+// (Ramsi, Day 4: the old secondary-colour border showed up only in the download).
 // Pure TypeScript (no <canvas>), so it runs and is tested in Node.
 import type { Contour, FontModel } from '../../engine/types';
 import { layoutShaped, letterMap } from './stickerLayout';
@@ -8,8 +9,6 @@ import type { ShapedLayout } from './stickerLayout';
 import { DEFAULT_STICKER } from './stickerStyle';
 import type { StickerStyle } from './stickerStyle';
 export const STICKER_SCALE = 2;
-/** Border width (both sides of the outline together) as a share of the font size, as in the design. */
-export const BORDER_RATIO = 0.12;
 export { layoutSticker } from './plainLayout';
 export type { StickerLayout, StickerLine } from './plainLayout';
 type Edge = { x0: number; y0: number; x1: number; y1: number };
@@ -166,10 +165,10 @@ const DEPTH_BANDS = 6;
 const mix = (a: [number, number, number], b: [number, number, number], t: number): [number, number, number] =>
   [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 /**
- * Rasterize the sticker. The image covers the text box at 2x, grown where letters, border, 3D side
+ * Rasterize the sticker. The image covers the text box at 2x, grown where letters, outline, 3D side
  * or shadow reach outside it, so nothing is clipped. Letters fill with the nonzero rule (like
- * fonts); the border is every point within half the border width of an outline, which gives round
- * joins. Layers, back to front: background, shadow, border, 3D side, fill, outline.
+ * fonts); the outline is every point within half its width of an edge, which gives round joins.
+ * Layers, back to front: background, shadow, 3D side, fill, outline.
  */
 export function renderSticker(
   model: FontModel,
@@ -182,7 +181,7 @@ export function renderSticker(
   const layout = layoutShaped(model, text, box, sticker.shape);
   const em = layout.size * layout.fit * scale; // font size in image pixels
   const outlineHalf = sticker.outline.on ? (sticker.outline.width / 100) * em / 2 : 0;
-  const r = (BORDER_RATIO * em) / 2 + outlineHalf;
+  const r = outlineHalf;
   const edges = shapedEdges(layout, scale);
   // Depth vector (image pixels) and shadow offset and blur radius.
   const ang = (sticker.depth.angle * Math.PI) / 180;
@@ -191,7 +190,7 @@ export function renderSticker(
   const sdx = sticker.shadow.on ? (sticker.shadow.dx / 100) * em : 0;
   const sdy = sticker.shadow.on ? (sticker.shadow.dy / 100) * em : 0;
   const blurR = sticker.shadow.on ? Math.round(((sticker.shadow.blur / 100) * em) / 2) : 0;
-  // Image bounds: the box at 2x, plus any ink, border, 3D side and shadow outside it.
+  // Image bounds: the box at 2x, plus any ink, outline, 3D side and shadow outside it.
   let minX = 0, minY = 0, maxX = box.w * scale, maxY = box.h * scale;
   let ex0 = Infinity, ey0 = Infinity, ex1 = -Infinity, ey1 = -Infinity;
   for (const e of edges) {
@@ -248,7 +247,7 @@ export function renderSticker(
     acc[i * 4 + 2] = c[2] * a + acc[i * 4 + 2] * k;
     acc[i * 4 + 3] = a + acc[i * 4 + 3] * k;
   };
-  const T = hex(colors.text), S = hex(colors.secondary);
+  const T = hex(colors.text);
   if (colors.background !== null) {
     const B = hex(colors.background);
     for (let i = 0; i < W * H; i++) over(i, B, 1);
@@ -277,10 +276,6 @@ export function renderSticker(
     const soft = blurR > 0 ? blur(shifted, W, H, blurR) : shifted;
     const C = hex(sticker.shadow.color);
     for (let i = 0; i < W * H; i++) over(i, C, soft[i]);
-  }
-  for (let i = 0; i < W * H; i++) {
-    const d = dist[i];
-    over(i, S, inside[i] ? 1 : Math.min(1, Math.max(0, r + 0.5 - d)));
   }
   if (bands > 0) {
     const side = hex(sticker.depth.color);

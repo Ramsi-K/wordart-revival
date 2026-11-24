@@ -47,7 +47,7 @@ describe('sticker export (R12.2)', () => {
   const bungee = starter('bungee');
   const box = { w: 600, h: 200 };
 
-  it('produces a PNG blob, 2x the box, with a transparent background, letters in the text colour and a white border (R8.4)', async () => {
+  it('produces a PNG blob, 2x the box, with a transparent background, letters in the text colour and no extra border, like the canvas (R8.4, Ramsi Day 4)', async () => {
     const pixels = renderSticker(bungee, 'MAKE SOME MISCHIEF', box, { ...DEFAULT_DOC.colors, text: '#7a1fa2' });
     const blob = await encodePng(pixels);
     expect(blob.type).toBe('image/png');
@@ -68,7 +68,7 @@ describe('sticker export (R12.2)', () => {
       }
     }
     expect(primary).toBeGreaterThan(1000);
-    expect(border).toBeGreaterThan(1000);
+    expect(border).toBe(0);
     expect(clear).toBeGreaterThan(png.width * png.height * 0.2);
   });
 

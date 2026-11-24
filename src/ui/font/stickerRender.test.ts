@@ -43,7 +43,7 @@ describe('sticker image with a sticker style (R9a, R12.2)', () => {
       for (let x = 0; x < p.width; x++) {
         const i = (y * p.width + x) * 4;
         if (p.rgba[i + 3] !== 255) continue;
-        if (p.rgba[i] === 255 && p.rgba[i + 1] === 255) continue; // border
+        if (p.rgba[i] === 255 && p.rgba[i + 1] === 255) continue; // white pixels
         if (p.rgba[i] > 200 && p.rgba[i + 1] < 100 && p.rgba[i + 2] < 100) redLeft++;
         if (y < p.height * 0.35 && p.rgba[i + 1] > p.rgba[i + 2]) topG++;
         if (y > p.height * 0.65 && p.rgba[i + 2] > p.rgba[i + 1]) bottomB++;

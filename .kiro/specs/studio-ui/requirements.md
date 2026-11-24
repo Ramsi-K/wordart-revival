@@ -29,7 +29,7 @@ Out of scope: lowercase and digits (spec 6), colour inside the font file.
 
 ## Glossary
 
-- **Primary colour / secondary colour:** the two swatches left of the palette, as in Paint. The Fill tool pours the primary colour (left click) or secondary colour (right click). Secondary also colours the sticker border.
+- **Primary colour / secondary colour:** the two swatches left of the palette, as in Paint. The Fill tool pours the primary colour (left click) or secondary colour (right click).
 - **Text colour / background colour:** the colours the Fill tool has poured onto the letters and onto the canvas background. Defaults: white letters on Kiro purple (#7a1fa2), to match the Kiro icon (Ramsi, Day 4).
 - **Pop-out:** the small panel that opens under a toolbar icon with that effect's sliders, as in the mockup.
 - **Pinned pop-out:** a pop-out kept open as a small floating window.
@@ -172,7 +172,7 @@ The goal is the look of the original WordArt gallery tiles (Ramsi's reference, D
 ### R12. Downloads
 
 1. **Download font (.otf)** (button, toolbar and menu) SHALL ask for a font name (spec 1 R3.3, R3.4 rules and messages), then download the `.otf`.
-2. **Download sticker (.png)**: a button next to the big Download font button, plus File → Export sticker image, SHALL download a PNG of the canvas text drawn with its full sticker style (shape, fill, outline, depth, shadow), a rounded border in the secondary colour (white by default, as in the mockup), the background as in R8.4, at 2× the on-screen size, **cropped to the text box** (for curved shapes, the box around the laid-out letters plus the border).
+2. **Download sticker (.png)**: a button next to the big Download font button, plus File → Export sticker image, SHALL download a PNG of the canvas text drawn with its full sticker style (shape, fill, outline, depth, shadow), no extra border (it must match the canvas; Ramsi, Day 4), the background as in R8.4, at 2× the on-screen size, **cropped to the text box** (for curved shapes, the box around the laid-out letters plus the border).
 
 ### R13. Status bar and help
 
