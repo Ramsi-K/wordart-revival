@@ -3,6 +3,7 @@ import { createMusicPlayer } from '../music';
 import type { MusicPlayer } from '../music';
 import { useStudio } from '../state/StudioContext';
 import { AppIcon } from './AppIcon';
+import { messageDialog } from './actions';
 
 /** Title bar with the app icon and three working buttons: Music, Fullscreen, Quit (R1.3, R1.4). */
 export function TitleBar({ title }: { title: string }) {
@@ -30,7 +31,12 @@ export function TitleBar({ title }: { title: string }) {
 
   const toggleFullscreen = () => {
     const p = document.fullscreenElement ? document.exitFullscreen?.() : document.documentElement.requestFullscreen?.();
-    p?.catch(() => dispatch({ type: 'view', change: { notice: 'Fullscreen is not available here.' } }));
+    // A refused request (some browsers, embeds without permission) gets a message box, not just a status line
+    // that the button's own hover hint would cover (Ramsi, Day 4: the button seemed to do nothing).
+    const refused = () =>
+      dispatch({ type: 'view', change: { dialog: messageDialog('info', 'Your browser did not allow fullscreen here. Press F11 to go fullscreen instead.') } });
+    if (!p) refused();
+    else p.catch(refused);
   };
 
   const hint = (text: string) => ({

@@ -8,12 +8,16 @@ body,
 }
 body {
   background: #008080;
-  overflow: hidden;
+  overflow: auto;
 }
+/* The app fills the window, but never shrinks below a usable size: in a small browser window
+   the page scrolls instead of cutting the app off (Ramsi, Day 4). */
 .studio {
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-height: 820px;
+  min-width: 1180px;
   box-sizing: border-box;
 }
 .studio > .title-bar {
