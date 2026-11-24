@@ -1,0 +1,64 @@
+{
+  "name": "MARSH MELT",
+  "approvedBy": "Ramsi",
+  "approvedOn": "2026-11-24",
+  "style": {
+    "version": 1,
+    "starter": "abrilfatface",
+    "base": {
+      "envelope": "none",
+      "strength": 100,
+      "hole": "none",
+      "holeSize": 100
+    },
+    "thickness": {
+      "horizontal": 0,
+      "vertical": 0,
+      "diagonal": 0,
+      "curves": 0,
+      "bottom": 0,
+      "top": 0,
+      "inner": 0
+    },
+    "shape": {
+      "width": 115,
+      "height": 100,
+      "slant": 0,
+      "wave": 0,
+      "waveLength": 1.5,
+      "curve": 0,
+      "bounce": 0,
+      "gap": 20
+    },
+    "thinLimit": 20,
+    "effects": {
+      "melt": {
+        "amount": 220,
+        "seed": 17
+      },
+      "twist": {
+        "angle": 0
+      },
+      "rough": {
+        "amount": 0,
+        "seed": 0
+      },
+      "pixel": {
+        "grid": 0
+      },
+      "flip": "none",
+      "corners": {
+        "radius": 18
+      },
+      "outline": {
+        "on": false,
+        "wall": 40
+      },
+      "inline": {
+        "on": false,
+        "width": 10,
+        "inset": 20
+      }
+    }
+  }
+}

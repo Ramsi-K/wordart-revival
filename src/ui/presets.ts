@@ -1,10 +1,16 @@
 // The 12 WordArt Gallery presets (R9): a starter font, a font style, a sticker style and a background colour each.
-// Four are Ramsi's approved golden examples (their style.json files are imported, read only, so the gallery and the
-// golden tests use the same data). The other eight are Ramsi's 8 presets. Sticker looks are proposals that Ramsi
-// approves or changes (R9.5).
+// Ten font styles are golden examples, imported read only so the gallery and the golden tests use the same data:
+// Ramsi's first four, and six of her 8 presets that between them use every effect. INKSTORM and LOVE POTION keep
+// their style here. Ramsi approved all 12 looks on Day 4.
 import cathedral from '../../.kiro/specs/style-engine/golden/cathedral/style.json';
 import cosmicCandy from '../../.kiro/specs/style-engine/golden/cosmic-candy/style.json';
 import futureRacerArcade from '../../.kiro/specs/style-engine/golden/future-racer-arcade/style.json';
+import marshMelt from '../../.kiro/specs/style-engine/golden/marsh-melt/style.json';
+import midnightMarquee from '../../.kiro/specs/style-engine/golden/midnight-marquee/style.json';
+import phantomWire from '../../.kiro/specs/style-engine/golden/phantom-wire/style.json';
+import licoriceTwist from '../../.kiro/specs/style-engine/golden/licorice-twist/style.json';
+import arcadeAfterlife from '../../.kiro/specs/style-engine/golden/arcade-afterlife/style.json';
+import mirrorRealm from '../../.kiro/specs/style-engine/golden/mirror-realm/style.json';
 import theHollow from '../../.kiro/specs/style-engine/golden/the-hollow/style.json';
 import { readStyle } from '../engine/style/style';
 import type { Style } from '../engine/style/style';
@@ -68,17 +74,17 @@ export const PRESETS: readonly Preset[] = [
     textColor: '#ff66cc', background: '#2b0a4a', sample: 'COSMIC CANDY',
   },
   {
-    name: 'MARSH MELT', starter: 'abrilfatface', style: {"version":1,"starter":"abrilfatface","base":{"envelope":"none","strength":100,"hole":"none","holeSize":100},"thickness":{"horizontal":0,"vertical":0,"diagonal":0,"curves":0,"bottom":0,"top":0,"inner":0},"shape":{"width":115,"height":100,"slant":0,"wave":0,"waveLength":1.5,"curve":0,"bounce":0,"gap":20},"thinLimit":20,"effects":{"melt":{"amount":220,"seed":17},"twist":{"angle":0},"rough":{"amount":0,"seed":0},"pixel":{"grid":0},"flip":"none","corners":{"radius":18},"outline":{"on":false,"wall":40},"inline":{"on":false,"width":10,"inset":20}}},
+    name: 'MARSH MELT', starter: marshMelt.style.starter, style: marshMelt.style,
     sticker: { shape: 'inflate', fill: DEFAULT_STICKER.fill, outline: DEFAULT_STICKER.outline, depth: { on: true, angle: 90, length: 12, color: '#2d6a1f', shade: true }, shadow: DEFAULT_STICKER.shadow },
     textColor: '#9cff57', background: '#0d2b1a', sample: 'MARSH MELT',
   },
   {
-    name: 'MIDNIGHT MARQUEE', starter: 'bungee', style: {"version":1,"starter":"bungee","base":{"envelope":"none","strength":100,"hole":"none","holeSize":100},"thickness":{"horizontal":0,"vertical":0,"diagonal":0,"curves":0,"bottom":0,"top":0,"inner":0},"shape":{"width":95,"height":100,"slant":0,"wave":0,"waveLength":1.5,"curve":0,"bounce":0,"gap":45},"thinLimit":20,"effects":{"melt":{"amount":0,"seed":0},"twist":{"angle":0},"rough":{"amount":0,"seed":0},"pixel":{"grid":0},"flip":"none","corners":{"radius":10},"outline":{"on":false,"wall":40},"inline":{"on":true,"width":12,"inset":22}}},
+    name: 'MIDNIGHT MARQUEE', starter: midnightMarquee.style.starter, style: midnightMarquee.style,
     sticker: { shape: 'fadeRight', fill: { kind: 'gradient', from: '#fff7a8', to: '#ffb000', direction: 'down' }, outline: DEFAULT_STICKER.outline, depth: DEFAULT_STICKER.depth, shadow: { on: true, dx: 8, dy: 8, blur: 4, color: '#000010' } },
     textColor: '#ffe066', background: '#101030', sample: 'MIDNIGHT MARQUEE',
   },
   {
-    name: 'PHANTOM WIRE', starter: 'poppins', style: {"version":1,"starter":"poppins","base":{"envelope":"none","strength":100,"hole":"none","holeSize":100},"thickness":{"horizontal":0,"vertical":0,"diagonal":0,"curves":0,"bottom":0,"top":0,"inner":0},"shape":{"width":100,"height":115,"slant":0,"wave":0,"waveLength":1.5,"curve":0,"bounce":0,"gap":55},"thinLimit":20,"effects":{"melt":{"amount":0,"seed":0},"twist":{"angle":0},"rough":{"amount":0,"seed":0},"pixel":{"grid":0},"flip":"none","corners":{"radius":0},"outline":{"on":true,"wall":18},"inline":{"on":false,"width":10,"inset":20}}},
+    name: 'PHANTOM WIRE', starter: phantomWire.style.starter, style: phantomWire.style,
     sticker: { shape: 'doubleWave', fill: DEFAULT_STICKER.fill, outline: { on: true, color: '#00ffff', width: 4 }, depth: DEFAULT_STICKER.depth, shadow: { on: true, dx: 0, dy: 0, blur: 12, color: '#00ffff' } },
     textColor: '#ffffff', background: '#05051a', sample: 'PHANTOM WIRE',
   },
@@ -88,17 +94,17 @@ export const PRESETS: readonly Preset[] = [
     textColor: '#f2f2f2', background: '#2a0f0f', sample: 'INKSTORM',
   },
   {
-    name: 'LICORICE TWIST', starter: 'sourcesans3', style: {"version":1,"starter":"sourcesans3","base":{"envelope":"none","strength":100,"hole":"none","holeSize":100},"thickness":{"horizontal":25,"vertical":35,"diagonal":0,"curves":30,"bottom":0,"top":0,"inner":0},"shape":{"width":115,"height":100,"slant":0,"wave":0,"waveLength":1.5,"curve":0,"bounce":0,"gap":35},"thinLimit":20,"effects":{"melt":{"amount":0,"seed":0},"twist":{"angle":24},"rough":{"amount":0,"seed":0},"pixel":{"grid":0},"flip":"none","corners":{"radius":16},"outline":{"on":false,"wall":40},"inline":{"on":false,"width":10,"inset":20}}},
+    name: 'LICORICE TWIST', starter: licoriceTwist.style.starter, style: licoriceTwist.style,
     sticker: { shape: 'wave', fill: { kind: 'gradient', from: '#ff3030', to: '#400000', direction: 'down' }, outline: { on: true, color: '#ffffff', width: 4 }, depth: DEFAULT_STICKER.depth, shadow: { on: true, dx: 6, dy: 10, blur: 8, color: '#000000' } },
     textColor: '#ff3030', background: '#f5e6c8', sample: 'LICORICE TWIST',
   },
   {
-    name: 'ARCADE AFTERLIFE', starter: 'bungee', style: {"version":1,"starter":"bungee","base":{"envelope":"none","strength":100,"hole":"none","holeSize":100},"thickness":{"horizontal":0,"vertical":0,"diagonal":0,"curves":0,"bottom":0,"top":0,"inner":0},"shape":{"width":100,"height":100,"slant":0,"wave":0,"waveLength":1.5,"curve":0,"bounce":0,"gap":40},"thinLimit":20,"effects":{"melt":{"amount":0,"seed":0},"twist":{"angle":0},"rough":{"amount":0,"seed":0},"pixel":{"grid":65},"flip":"none","corners":{"radius":0},"outline":{"on":false,"wall":40},"inline":{"on":false,"width":10,"inset":20}}},
+    name: 'ARCADE AFTERLIFE', starter: arcadeAfterlife.style.starter, style: arcadeAfterlife.style,
     sticker: { shape: 'chevronUp', fill: DEFAULT_STICKER.fill, outline: DEFAULT_STICKER.outline, depth: { on: true, angle: 45, length: 20, color: '#ff00ff', shade: true }, shadow: { on: true, dx: 10, dy: 10, blur: 0, color: '#202020' } },
     textColor: '#39ff14', background: '#000000', sample: 'ARCADE AFTERLIFE',
   },
   {
-    name: 'MIRROR REALM', starter: 'zillaslab', style: {"version":1,"starter":"zillaslab","base":{"envelope":"none","strength":100,"hole":"none","holeSize":100},"thickness":{"horizontal":0,"vertical":0,"diagonal":0,"curves":0,"bottom":0,"top":0,"inner":0},"shape":{"width":100,"height":115,"slant":0,"wave":0,"waveLength":1.5,"curve":0,"bounce":0,"gap":30},"thinLimit":20,"effects":{"melt":{"amount":0,"seed":0},"twist":{"angle":0},"rough":{"amount":3,"seed":9},"pixel":{"grid":0},"flip":"mirror","corners":{"radius":0},"outline":{"on":false,"wall":40},"inline":{"on":false,"width":10,"inset":20}}},
+    name: 'MIRROR REALM', starter: mirrorRealm.style.starter, style: mirrorRealm.style,
     sticker: { shape: 'archDown', fill: { kind: 'gradient', from: '#c0f0ff', to: '#7a5cff', direction: 'diagonal' }, outline: { on: true, color: '#ffffff', width: 5 }, depth: { on: true, angle: -45, length: 12, color: '#3a3a7a', shade: true }, shadow: DEFAULT_STICKER.shadow },
     textColor: '#c0f0ff', background: '#101a30', sample: 'MIRROR REALM',
   },
