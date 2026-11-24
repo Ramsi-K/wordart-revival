@@ -315,3 +315,25 @@ Smallest reasonable choices made while implementing, recorded as asked.
 - **Task 7, corner rounding choices:** (a) Concave and convex corners are both rounded. (b) Turns above 179.9 degrees (cusps) are treated as 179.9 so the trim stays finite; the 45% limit then decides. (c) The arc handles lie along the tangents of the trimmed neighbours at the cut points, which equals the corner tangents for lines and keeps cubic neighbours smooth. (d) A contour with no sharp corner is returned as the same object. (e) A trailing line back to the start keeps the implied-closing form only when its tag equals its geometric tag; otherwise it stays explicit so its tag survives. (f) `splitCubic` and `Cubic` are now exported from `contour-ops.ts`.
 - **Task 10, envelope strength sub-range tightened to 30..70 (was 30..80):** the readability test (200 seeds, symmetric Hausdorff under 0.03 in a unit box counts as near-identical) found one failure, seed 601845: Heart envelope at strength 76 with Square holes on Zilla Slab made O and Q near-identical (0.0294). As the design says, the sub-range was tightened, not the check. The 200 seeds are `i * 7919 + 1`; with 30..70 all pass.
 - **Task 10, details the design left open:** (a) The number of families is 2 + floor(3 r), so 2 to 4, and "pick again" is a draw without replacement: a conflicting family is dropped from the pool, so a surprise can have fewer than 2 families only if the pool runs out (it cannot with 11 families). (b) Pixel grid is a multiple of 10 (20, 30, 40, 50) so it matches the playground slider step. (c) "Envelope: one of the 8 shapes, Holes: one of the 6" means every id except `none`. (d) `thinLimit` stays at its default. (e) The distinctness check uses 64 samples per outline against the exact other polyline, both ways; the nonzero ink check scans a 48-row grid. (f) The playground Surprise me button shows the seed it used, so a look can be found again.
+
+## Melt revision (Day 3)
+
+Ramsi asked for a juicier Melt after seeing it render as thin spikes.
+
+- **Cause:** the drip profile was `cos²`, a bell curve. Only the exact centre
+  of a stem's bottom moved the full length, so every stem became a V-spike.
+- **Profile:** flat for |u| ≤ 0.45, then a `cos²` shoulder to 0 at |u| = 1.
+  The bottom of the drip moves as a block, giving a U-shaped tip.
+- **Width:** half-width = max(0.28 × foot width, 0.045 × cap) × (0.8..1.2,
+  seeded) × drip width %. About half a stem, so it hangs from the letter.
+- **Length:** amount × (0.7..1.0, seeded), was (0.4..1.0).
+- **Teardrop:** dx = (x − x0) × BULGE × (dy / length), BULGE = 0.5. With a
+  linear weight the map u → u(1 + 0.5 p(u)) stays increasing, so the outline
+  never folds. A first try with 0.6 and a cubed weight did fold, leaving white
+  slivers inside Abril Fatface's serifs.
+- **Overlapping drips** use the larger displacement, not the sum, so no drip
+  exceeds its own length.
+- P4 now allows sideways movement below 0.5 cap (bounded by BULGE × 0.5 cap)
+  and still requires every point above 0.5 cap to stay exactly where it was.
+- Surprise me keeps width 100 and draws no extra random number, so every
+  existing seed gives the same style as before.

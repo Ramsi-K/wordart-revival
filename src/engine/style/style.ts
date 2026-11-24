@@ -27,7 +27,7 @@ export type Style = {
 export const FLIP_IDS = ['none', 'mirror', 'upside'] as const;
 export type FlipId = (typeof FLIP_IDS)[number];
 export type Effects = {
-  melt: { amount: number; seed: number };
+  melt: { amount: number; seed: number; width: number }; // width: percent of the foot (Day 3)
   twist: { angle: number };
   rough: { amount: number; seed: number };
   /** 0 = off, otherwise 10..120. */
@@ -67,7 +67,7 @@ export const STYLE_RANGES = {
   },
   thinLimit: { min: 5, max: 50, default: 20 },
   effects: {
-    melt: { amount: { min: 0, max: 300, default: 0 }, seed: { min: 0, max: 2 ** 31 - 1, default: 0 } },
+    melt: { amount: { min: 0, max: 300, default: 0 }, seed: { min: 0, max: 2 ** 31 - 1, default: 0 }, width: { min: 50, max: 200, default: 100 } },
     twist: { angle: { min: -90, max: 90, default: 0 } },
     rough: { amount: { min: 0, max: 40, default: 0 }, seed: { min: 0, max: 2 ** 31 - 1, default: 0 } },
     pixel: { grid: { min: 10, max: 120, default: 0 } }, // below 10 reads as 0 (off); each starter has its own lower max, see pixelMaxFor
@@ -90,7 +90,7 @@ export const DEFAULT_STYLE: Style = {
   shape: { width: 100, height: 100, slant: 0, wave: 0, waveLength: 1.5, curve: 0, bounce: 0, gap: 0 },
   thinLimit: 20,
   effects: {
-    melt: { amount: 0, seed: 0 },
+    melt: { amount: 0, seed: 0, width: 100 },
     twist: { angle: 0 },
     rough: { amount: 0, seed: 0 },
     pixel: { grid: 0 },
@@ -187,7 +187,7 @@ function readEffects(json: Record<string, unknown>, warnings: string[]): Effects
     inlineOn = false;
   }
   return {
-    melt: { amount: num('melt', 'amount', R.melt.amount), seed: num('melt', 'seed', R.melt.seed) },
+    melt: { amount: num('melt', 'amount', R.melt.amount), seed: num('melt', 'seed', R.melt.seed), width: num('melt', 'width', R.melt.width) },
     twist: { angle: num('twist', 'angle', R.twist.angle) },
     rough: { amount: num('rough', 'amount', R.rough.amount), seed: num('rough', 'seed', R.rough.seed) },
     pixel: { grid: pixelGrid },

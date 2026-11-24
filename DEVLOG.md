@@ -2,6 +2,42 @@
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 
+## Day 3: Melt gets juicier (Ramsi: "make melt JUICIERR")
+
+Rendering the gallery preset candidates through the real exporter showed
+Melt was the weakest effect: at amount 220, "drips" were thin V-spikes under
+each stem, closer to extra serifs than melting wax. For the Halloween demo
+moment that was not good enough.
+
+**Cause, found by reading the code:** the drip profile was `cos²`, a bell
+curve. Only the exact centre of a stem's bottom moved the full length, so
+every stem was pulled into a point.
+
+**Three render rounds, compared before/after on Bungee, Creepster, Abril
+Fatface and Poppins** (`docs/images/melt-before-after.png`):
+
+1. Flat-topped profile with rounded shoulders: no more spikes, but the drips
+   read as "stems got longer".
+2. Added a teardrop swell at the tip. It made white slivers inside Abril's
+   serifs: the outline was folding over itself. Worked out why on paper: with
+   a cubed weight and 0.6 swell, the sideways map stops increasing.
+3. Narrower drips (about half a stem, so they hang from the letter), a 0.5
+   swell with a linear weight (provably never folds), longer drips. Now
+   Bungee has round-ended drips under every stem, and Poppins' E and L
+   bottom bars sag like warm wax.
+
+New control: **Drip width** (50 to 200%), in the playground and the style
+format (old styles load with 100). FontForge validation of all four fonts: no
+open or wrong-direction contours, no blank letters. 72 tests across melt,
+style, golden and the 200-seed surprise suite pass; goldens unchanged, and
+every existing Surprise seed still gives the same font. The "drips fall
+straight down" part of P4 now allows the tip's sideways swell (bounded), and
+still requires every point above half the cap height to stay exactly put.
+
+**Kiro features used:** FontForge MCP (validation), the FontForge venv's
+Pillow for real-font proof sheets, spec updated in the same change
+(`effects-pack/requirements.md` R1, `design.md` "Melt revision").
+
 ## Day 3: Spec 4 done, all eight effects plus Surprise me
 
 **The workflow:** 10 tasks, 30 agent steps (coder, independent reviewer,

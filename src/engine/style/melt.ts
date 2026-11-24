@@ -1,6 +1,6 @@
 // Melt (spec 4, R1): drips hang from the lowest parts of each letter.
-// A displacement field: points move straight down by a smooth bump, so drips
-// stay connected and keep the letter's outline.
+// A displacement field: points move down (and the tip swells sideways into a
+// drop), so drips stay connected and keep the letter's outline.
 import { flatten, signedArea } from '../geometry';
 import type { FontModel, GlyphModel, Point } from '../types';
 import type { StageContext } from './context';
@@ -43,8 +43,11 @@ export function findFeet(g: GlyphModel, cap: number): Foot[] {
   return feet;
 }
 
-/** 1 to 3 seeded drips for a letter. */
-export function pickDrips(g: GlyphModel, amount: number, seed: number, ctx: StageContext): Drip[] {
+/**
+ * 1 to 3 seeded drips for a letter. `widthPct` scales every drip's width
+ * (100 = about the width of the foot it hangs from).
+ */
+export function pickDrips(g: GlyphModel, amount: number, seed: number, ctx: StageContext, widthPct = 100): Drip[] {
   const feet = findFeet(g, ctx.cap);
   if (feet.length === 0) return [];
   const r = rng(seed, g.unicode);
@@ -53,14 +56,37 @@ export function pickDrips(g: GlyphModel, amount: number, seed: number, ctx: Stag
   const drips: Drip[] = [];
   for (let i = 0; i < n; i++) {
     const foot = pool.splice(Math.floor(r() * pool.length), 1)[0];
-    const length = amount * ctx.scale * (0.4 + 0.6 * r());
-    const w = foot.width * (0.5 + 0.4 * r());
-    drips.push({ x0: foot.x, w, length });
+    const length = amount * ctx.scale * (0.7 + 0.3 * r());
+    // Half-width: about half the foot, so the drip hangs from the letter
+    // instead of stretching the whole stem; never thinner than a small drop.
+    const half = Math.max(foot.width * 0.28, 0.045 * ctx.cap) * (0.8 + 0.4 * r()) * (widthPct / 100);
+    drips.push({ x0: foot.x, w: half, length });
   }
   return drips;
 }
 
-const bump = (u: number): number => (Math.abs(u) < 1 ? Math.cos((Math.PI * u) / 2) ** 2 : 0);
+/**
+ * Drip profile across its width, u in -1..1. A flat plateau over the middle
+ * 45% moves the whole bottom of the stem down together (a fat column, not a
+ * spike), then a smooth shoulder rounds it off, so the tip is a soft U.
+ * Before Day 3 this was cos^2, a bell curve that pulled every stem into a
+ * thin V-shaped spike.
+ */
+const PLATEAU = 0.45;
+/**
+ * How much the tip swells sideways. Kept at 0.5 with a linear weight: the
+ * x mapping u -> u * (1 + BULGE * profile(u)) then stays increasing, so the
+ * outline can never fold over itself (0.6 with a cubed weight did, leaving
+ * white slivers in Abril Fatface's serifs).
+ */
+export const BULGE = 0.5;
+export const dripProfile = (u: number): number => {
+  const a = Math.abs(u);
+  if (a >= 1) return 0;
+  if (a <= PLATEAU) return 1;
+  const t = (a - PLATEAU) / (1 - PLATEAU);
+  return Math.cos((Math.PI * t) / 2) ** 2;
+};
 
 export function applyMelt(model: FontModel, e: Effects['melt'], ctx: StageContext): FontModel {
   if (e.amount === 0) return model;
@@ -68,14 +94,25 @@ export function applyMelt(model: FontModel, e: Effects['melt'], ctx: StageContex
   const glyphs = model.glyphs.map((g) => {
     if (g.contours.length === 0) return g;
     const cut: GlyphModel = { ...g, contours: g.contours.map((c) => subdivide(c, cap / 24)) };
-    const drips = pickDrips(cut, e.amount, e.seed, ctx);
+    const drips = pickDrips(cut, e.amount, e.seed, ctx, e.width ?? 100);
     if (drips.length === 0) return cut;
     const move = (p: Point): Point => {
       const fall = smoothstep((0.5 * cap - p.y) / (0.5 * cap));
       if (fall === 0) return p;
+      // Overlapping drips do not add up past the longest one, so a drip never
+      // grows beyond its own length.
       let dy = 0;
-      for (const d of drips) dy += d.length * bump((p.x - d.x0) / d.w) * fall;
-      return { x: p.x, y: p.y - dy };
+      let dx = 0;
+      for (const d of drips) {
+        const here = d.length * dripProfile((p.x - d.x0) / d.w) * fall;
+        if (here > dy) {
+          dy = here;
+          // Teardrop: the further a point has dripped, the more it swells
+          // sideways, so the tip is a round drop on a thinner neck.
+          dx = (p.x - d.x0) * BULGE * (here / d.length);
+        }
+      }
+      return { x: p.x + dx, y: p.y - dy };
     };
     return { ...cut, contours: cut.contours.map((c) => warpContour(c, move)) };
   });

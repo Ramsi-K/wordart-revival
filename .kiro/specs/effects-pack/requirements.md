@@ -56,10 +56,11 @@ never bent afterwards.
 
 **User story:** As a user, I want letters that look like they are melting, for Halloween.
 
-1. Controls: amount 0 to 300 per 1000 em (default 0), seed (whole number).
+1. Controls: amount 0 to 300 per 1000 em (default 0), seed (whole number), drip width 50 to 200% (default 100, added Day 3).
 2. Drips SHALL hang from the **lowest parts of each letter** (the bottoms of stems, legs and bowls), like real paint (Open question 1).
-3. Each letter SHALL get 1 to 3 drips. Their positions among the lowest parts and their lengths (between 40% and 100% of the amount) SHALL come from the seed and the letter, so letters melt differently but repeatably.
-4. A drip SHALL be smooth and rounded at its end, and connected to the letter (no floating blobs).
+3. Each letter SHALL get 1 to 3 drips. Their positions among the lowest parts and their lengths (between 70% and 100% of the amount; 40% before Day 3) SHALL come from the seed and the letter, so letters melt differently but repeatably.
+4. A drip SHALL be smooth and rounded at its end, swelling slightly into a drop, and connected to the letter (no floating blobs). It SHALL be narrower than the stem it hangs from (about half), so it reads as a drip and not a longer stem. The outline SHALL never fold over itself.
+6. **Juicier Melt (Day 3, approved by Ramsi):** the first version used a bell-shaped profile that pulled every stem into a thin V-spike. Replaced by a flat-topped profile with rounded shoulders (a U-shaped tip), a sideways swell at the tip, narrower drips, and longer lengths. See design.md.
 5. Points above 50% of cap height SHALL NOT move.
 
 ### R2. Twist

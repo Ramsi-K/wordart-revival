@@ -21,7 +21,7 @@ const E = STYLE_RANGES.effects;
 const arbSeed = fc.integer({ min: 0, max: 2 ** 31 - 1 });
 const arbEffects: fc.Arbitrary<Style['effects']> = fc
   .record({
-    melt: fc.record({ amount: arbIn(E.melt.amount), seed: arbSeed }),
+    melt: fc.record({ amount: arbIn(E.melt.amount), seed: arbSeed, width: arbIn(E.melt.width) }),
     twist: fc.record({ angle: arbIn(E.twist.angle) }),
     rough: fc.record({ amount: arbIn(E.rough.amount), seed: arbSeed }),
     pixel: fc.record({ grid: fc.oneof(fc.constant(0), arbIn(E.pixel.grid)) }),
@@ -172,7 +172,7 @@ describe('effects section (spec 4, rules 1 and 2)', () => {
   });
   it('fills missing effect fields and clamps out-of-range ones', () => {
     const r = ok({ ...DEFAULT_STYLE, effects: { melt: { amount: 999 }, twist: { angle: -500 }, flip: 'sideways', pixel: { grid: 4 } } });
-    expect(r.style.effects.melt).toEqual({ amount: 300, seed: 0 });
+    expect(r.style.effects.melt).toEqual({ amount: 300, seed: 0, width: 100 });
     expect(r.style.effects.twist.angle).toBe(-90);
     expect(r.style.effects.flip).toBe('none');
     expect(r.style.effects.pixel.grid).toBe(0);
@@ -202,10 +202,10 @@ describe('effects section (spec 4, rules 1 and 2)', () => {
     expect(isDefaultStyle(DEFAULT_STYLE)).toBe(true);
     const withFx = (effects: Style['effects']) => isDefaultStyle({ ...DEFAULT_STYLE, effects });
     const e = DEFAULT_STYLE.effects;
-    expect(withFx({ ...e, melt: { amount: 1, seed: 0 } })).toBe(false);
+    expect(withFx({ ...e, melt: { amount: 1, seed: 0, width: 100 } })).toBe(false);
     expect(withFx({ ...e, flip: 'mirror' })).toBe(false);
     expect(withFx({ ...e, outline: { on: true, wall: 40 } })).toBe(false);
-    expect(withFx({ ...e, melt: { amount: 0, seed: 99 } })).toBe(true); // the seed only matters once melt is on
+    expect(withFx({ ...e, melt: { amount: 0, seed: 99, width: 160 } })).toBe(true); // the seed only matters once melt is on
   });
   it('round-trips any in-range effects through JSON', () => {
     fc.assert(fc.property(arbEffects, (effects) => {

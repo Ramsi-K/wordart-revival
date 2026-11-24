@@ -80,7 +80,7 @@ export function surprise(seed: number): Surprise {
         break;
       }
       case 'melt':
-        style.effects.melt = { amount: int(R.melt[0], R.melt[1]), seed: int(0, 2 ** 31 - 1) };
+        style.effects.melt = { amount: int(R.melt[0], R.melt[1]), seed: int(0, 2 ** 31 - 1), width: 100 }; // no extra random draw: existing seeds keep their style
         break;
       case 'twist':
         style.effects.twist.angle = int(R.twist[0], R.twist[1]);

@@ -7,7 +7,7 @@ import { loadFont } from '../load';
 import type { FontModel } from '../types';
 import { subdivide } from './contour-ops';
 import { capHeight } from './metrics';
-import { applyMelt, pickDrips } from './melt';
+import { BULGE, applyMelt, pickDrips } from './melt';
 import { STYLE_RANGES } from './style';
 
 const models = new Map<string, FontModel>();
@@ -21,19 +21,20 @@ const ids = STARTER_FONTS.map((f) => f.id);
 const ctxOf = (m: FontModel) => ({ cap: capHeight(m), scale: m.metrics.unitsPerEm / 1000 });
 const seedArb = fc.integer({ min: 0, max: STYLE_RANGES.effects.melt.seed.max });
 const amountArb = fc.double({ min: 1, max: 300, noNaN: true }).map((n) => n + 0);
+const widthArb = fc.integer({ min: STYLE_RANGES.effects.melt.width.min, max: STYLE_RANGES.effects.melt.width.max });
 
 describe('applyMelt', () => {
   it.each(ids)('P1: amount 0 returns its input object (%s)', (id) => {
     const m = models.get(id) as FontModel;
-    expect(applyMelt(m, { amount: 0, seed: 123 }, ctxOf(m))).toBe(m);
+    expect(applyMelt(m, { amount: 0, seed: 123, width: 100 }, ctxOf(m))).toBe(m);
   });
 
   it.each(ids)('P4: melt leaves every point above 0.5 cap unchanged (%s)', (id) => {
     const m = models.get(id) as FontModel;
     const ctx = ctxOf(m);
     fc.assert(
-      fc.property(amountArb, seedArb, (amount, seed) => {
-        const out = applyMelt(m, { amount, seed }, ctx);
+      fc.property(amountArb, seedArb, widthArb, (amount, seed, width) => {
+        const out = applyMelt(m, { amount, seed, width }, ctx);
         out.glyphs.forEach((g, gi) => {
           // Compare against the cut original: cutting only adds points on the same outline.
           const cut = g.contours.length === 0 ? [] : m.glyphs[gi].contours.map((c) => subdivide(c, ctx.cap / 24));
@@ -53,7 +54,9 @@ describe('applyMelt', () => {
                 expect(p.y).toBe(a[i].y);
               }
               expect(Number.isFinite(p.x) && Number.isFinite(p.y)).toBe(true);
-              expect(p.x).toBe(a[i].x); // drips fall straight down
+              // Drips fall down; only the swelling tip moves sideways, by at most
+              // BULGE times its distance from the drip centre (< 0.5 cap here).
+              expect(Math.abs(p.x - a[i].x)).toBeLessThanOrEqual(BULGE * 0.5 * ctx.cap);
               expect(p.y).toBeLessThanOrEqual(a[i].y + 1e-9);
             });
           });
@@ -66,8 +69,8 @@ describe('applyMelt', () => {
   it.each(ids)('P5: the same melt twice gives identical output (%s)', (id) => {
     const m = models.get(id) as FontModel;
     fc.assert(
-      fc.property(amountArb, seedArb, (amount, seed) => {
-        expect(applyMelt(m, { amount, seed }, ctxOf(m))).toEqual(applyMelt(m, { amount, seed }, ctxOf(m)));
+      fc.property(amountArb, seedArb, widthArb, (amount, seed, width) => {
+        expect(applyMelt(m, { amount, seed, width }, ctxOf(m))).toEqual(applyMelt(m, { amount, seed, width }, ctxOf(m)));
       }),
       { numRuns: 8 },
     );
@@ -90,7 +93,7 @@ describe('applyMelt', () => {
   it.each(ids)('drips stay connected: contour count is unchanged and drips are at most 100% of the amount (%s)', (id) => {
     const m = models.get(id) as FontModel;
     const ctx = ctxOf(m);
-    const out = applyMelt(m, { amount: 200, seed: 7 }, ctx);
+    const out = applyMelt(m, { amount: 200, seed: 7, width: 100 }, ctx);
     out.glyphs.forEach((g, i) => {
       expect(g.contours.length).toBe(m.glyphs[i].contours.length);
       expect(g.advanceWidth).toBe(m.glyphs[i].advanceWidth);

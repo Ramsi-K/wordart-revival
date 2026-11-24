@@ -346,6 +346,9 @@ export function Playground() {
         <Slider label="Melt" unit="" min={STYLE_RANGES.effects.melt.amount.min} max={STYLE_RANGES.effects.melt.amount.max} step={1}
           value={style.effects.melt.amount} neutral={0}
           onChange={(amount) => setEffects({ ...style.effects, melt: { ...style.effects.melt, amount } })} />
+        <Slider label="Drip width" unit="%" min={STYLE_RANGES.effects.melt.width.min} max={STYLE_RANGES.effects.melt.width.max} step={5}
+          value={style.effects.melt.width} neutral={100} disabled={style.effects.melt.amount === 0}
+          onChange={(width) => setEffects({ ...style.effects, melt: { ...style.effects.melt, width } })} />
         <button disabled={style.effects.melt.amount === 0} style={{ padding: '4px 10px', marginBottom: 12 }}
           onClick={() => setEffects({ ...style.effects, melt: { ...style.effects.melt, seed: Math.floor(Math.random() * 2 ** 31) } })}>
           Reroll melt
