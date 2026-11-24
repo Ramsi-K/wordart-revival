@@ -1,8 +1,8 @@
 name: Deploy to GitHub Pages
 
+# Runs only when started by hand (Actions > Deploy to GitHub Pages > Run workflow).
+# It cannot deploy while the repo is private, so running it on every push only sent failure emails.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
