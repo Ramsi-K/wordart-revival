@@ -10,6 +10,7 @@ import {
   type Edge,
 } from './contour-ops';
 import { applyCorners } from './corners';
+import { applyOutline } from './outline';
 import { smoothstep } from './effects-util';
 import { GROUP_IDS, STYLE_RANGES, type Effects, type GroupId, type Style } from './style';
 import type { Dir } from './tags';
@@ -192,6 +193,17 @@ function applyContour(
       a1[k] = Math.max(a1[k], -thinShare * t[(k + 1) % n]);
     }
   }
+  return moveContour(c, edges, a0, a1, thinShare, t);
+}
+/**
+ * Moves every point of a contour by its own signed amount (positive = away
+ * from the ink): a0[k] at the start of edge k, a1[k] at its end. `t` (stroke
+ * thickness per edge start) caps inward moves at `thinShare` of the thickness.
+ */
+function moveContour(
+  c: Contour, edges: Edge[], a0: number[], a1: number[], thinShare: number, t: number[] | undefined,
+): Contour {
+  const n = edges.length;
   if (a0.every((x) => x === 0) && a1.every((x) => x === 0)) return c;
 
   // Move each on-curve point. deltas[k] is the point where edge k starts.
@@ -274,6 +286,26 @@ function applyContour(
 }
 
 /**
+ * Moves every point of every contour inward (into the ink) by `amount(t)`,
+ * where t is the stroke thickness at that point, with the same corner and
+ * curve rules as thickness. No point moves further than half the thickness, so
+ * opposite sides of a stroke never cross. Used by Outline and Inline.
+ */
+export function offsetGlyph(g: GlyphModel, amount: (thickness: number) => number, _ctx: StageContext): GlyphModel {
+  if (g.contours.length === 0) return g;
+  return {
+    ...g,
+    contours: g.contours.map((c, ci) => {
+      const edges = toEdges(c);
+      const n = edges.length;
+      if (n === 0) return c;
+      const t = thicknessOf(g, ci);
+      const a = t.map((x) => -Math.max(0, amount(x)));
+      return moveContour(c, edges, a, a.map((_, k) => a[(k + 1) % n]), 1, t);
+    }),
+  };
+}
+/**
  * Stroke stage. Returns the input object when every group is 0 (R1.3).
  * The thinning limit is `style.thinLimit` percent of the stroke thickness;
  * null means no limit (tuning only).
@@ -321,5 +353,5 @@ export function highlightEdges(g: GlyphModel, group: GroupId, cap: number): { d:
 
 /** Stroke stage effects: corner rounding first, so Outline and Inline (later tasks) follow the rounded shape. */
 export function applyStrokeEffects(model: FontModel, effects: Effects, ctx: StageContext): FontModel {
-  return applyCorners(model, effects.corners, ctx);
+  return applyOutline(applyCorners(model, effects.corners, ctx), effects.outline, ctx);
 }

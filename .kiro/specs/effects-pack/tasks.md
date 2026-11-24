@@ -43,7 +43,7 @@ methods to `design.md`.
   - Tests: P1, P8; smooth points unchanged; arcs respect the 45% limit.
   - _Requirements: R8_
 
-- [ ] 8. Outline
+- [x] 8. Outline
   - Refactor `stroke.ts` to expose `offsetGlyph` with no behaviour change (stroke tests and golden test unchanged), then `outline.ts`. Playground: toggle + wall slider.
   - Tests: P1, P9; thin strokes stay solid (no slivers); outline follows thickened shape; exported font renders hollow letters (check one letter's filled area against expectation).
   - _Requirements: R6_

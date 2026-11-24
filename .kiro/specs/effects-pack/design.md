@@ -173,6 +173,13 @@ outline follows the thickened shape (R6.5).
 P9 measures the band: at sample points where `t ≥ 2w + 2`, the distance from
 the outer edge to the inner contour is `w` within 1 unit.
 
+Implementation note (task 8, a choice the spec left open): the stroke thickness
+`t` is measured at on-curve points only. A starter O can have one curve
+running from a hairline to a thick stem (Abril Fatface), so the stem got the
+hairline's thickness and the wall there came out about 10 units instead of 30. `applyOutline` therefore cuts every contour into pieces no longer than
+`cap / 16` (spec 3 `subdivide`, tags kept) before offsetting. `applyStroke`
+itself is unchanged. `cap / 32` was about 10 times slower for little gain.
+
 ### Inline (`inline.ts`, R7)
 
 Same machinery, two offsets, inset `d`, line width `w`:

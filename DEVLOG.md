@@ -1,6 +1,45 @@
 # DevLog
+
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 
+## Day 3: Outline, the classic hollow WordArt letters (spec 4 task 8)
+
+**What was done.** `stroke.ts` now exports `offsetGlyph`: the existing
+point-moving code split out of `applyContour` with no behaviour change. The
+golden test passed untouched, which proves the four approved looks did not
+move. `outline.ts` adds every letter's inner shape, moved in by the wall and
+reversed, so the nonzero fill cuts it out. No boolean geometry library was
+needed. The playground has an Outline toggle (it turns Inline off) and a wall
+slider.
+
+**What the tests caught.** The new "exported O renders hollow" test samples
+the re-parsed .otf in all six fonts. It failed only for Abril Fatface: 81% of
+the band samples were ink, and the stems had a 10-unit wall instead of 30. The
+cause was a spec 3 assumption. Stroke thickness is measured at on-curve points,
+and Abril's O runs one long curve from a 21-unit hairline to a 205-unit stem.
+Cutting contours into short pieces before offsetting raised the score to 96%.
+The spec-driven split paid off: P9 in design.md set the bar, and the test
+built from it found a bug no slider demo would have shown.
+
+**What failed.** Halfway through, the shell-leak guard stopped the run at 28 of
+32 shells. It did exactly what it was built for, and Ramsi cleaned up so the work
+could continue. Kiro's first two tries at the hollow-O test were wrong (a
+y-flip of opentype.js paths, and a P9 rectangle too thick for the thickness
+ray). Both were test bugs, fixed before anything shipped.
+
+**The reviewer agent approved it, with two honest notes.** It confirmed the
+refactor is pure extraction (the golden test is unchanged and no existing test
+was weakened), and it spotted a circular import between `stroke.ts` and
+`outline.ts`. That is harmless today, but it should be untangled before Inline
+(task 9) adds a second cycle. It also pointed out that P9 runs on one synthetic
+glyph, with the real fonts covered by the hollow-O check. The spec gap on how to
+measure thickness along long curves is now written down in design.md, with the
+cap/16 choice (cap/32 scored 98% but ran about 10x slower and broke the thin-bar
+test).
+**Checks.** `npm test`: 430 of 430 passed in 24 files (818 s).
+`npm run build`: passed.
+
+**Next:** task 9, Inline, which reuses `offsetGlyph` twice.
 
 ## Day 3: Spec 5 drafted from Ramsi's mockup, and the guard learns to step aside
 
@@ -36,7 +75,9 @@ paused. Used twice now (32 and 28 shells closed), with no lost work.
 
 **Kiro features used:** spec-driven development (spec 5 requirements),
 steering (design direction rewritten), hooks (guard with a manual override).
+
 ## Day 2: Spec 4 task 7, Corner rounding
+
 - Added **Corner rounding** (`corners.ts`): every corner that turns by more than
   30 degrees becomes a cubic arc, trimmed at most 45% of the shorter neighbouring
   edge so arcs never overlap. Smooth points are untouched. It runs first in the
@@ -65,7 +106,9 @@ steering (design direction rewritten), hooks (guard with a manual override).
   passed, golden unchanged. `npm run build` passed.
 - **Next:** task 8, then Outline and Inline, which will build on the rounded
   shape.
+
 ## Day 2: Spec 4 task 6, Pixel
+
 - Added **Pixel**: an 8-bit blocky look. Every curve is flattened to straight
   pieces, every point snaps to a grid of `grid x scale` units, repeated and
   straight-through points are removed, and contours that end with no area or the
@@ -92,7 +135,9 @@ steering (design direction rewritten), hooks (guard with a manual override).
   `npm run build` passed.
 - **Next:** Flip and the remaining effects-pack tasks, then the Surprise me
   randomizer.
+
 ## Day 2: Spec 4 task 5, Rough
+
 - Added **Rough**: a wobbly, hand-drawn edge. Each contour is cut into pieces of
   cap height / 40, then every on-curve point moves along its outward normal by
   seeded noise. Handles travel with their node. The Finish stage runs it after

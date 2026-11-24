@@ -344,6 +344,13 @@ export function Playground() {
           onChange={(radius) => setEffects({ ...style.effects, corners: { radius } })} />
         <div style={{ fontSize: 13, margin: '8px 0 6px' }}>Flip</div>
         <Chips options={FLIPS} value={style.effects.flip} onChange={(flip) => setEffects({ ...style.effects, flip })} />
+        <label style={{ display: 'block', fontSize: 13, margin: '12px 0 6px' }}>
+          <input type="checkbox" checked={style.effects.outline.on}
+            onChange={(ev) => setEffects({ ...style.effects, outline: { ...style.effects.outline, on: ev.target.checked }, inline: { ...style.effects.inline, on: false } })} /> Outline
+        </label>
+        <Slider label="Outline wall" unit="" min={STYLE_RANGES.effects.outline.wall.min} max={STYLE_RANGES.effects.outline.wall.max} step={1}
+          value={style.effects.outline.wall} neutral={STYLE_RANGES.effects.outline.wall.default} disabled={!style.effects.outline.on}
+          onChange={(wall) => setEffects({ ...style.effects, outline: { ...style.effects.outline, wall } })} />
         <h2 style={{ fontSize: 14, margin: '20px 0 4px', color: C.accent }}>Tuning (temporary)</h2>
         <div style={{ fontSize: 11, color: C.dim, marginBottom: 8 }}>
           How far thinning may cut into a stroke, as a share of its thickness at each point.

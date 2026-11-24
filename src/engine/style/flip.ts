@@ -11,7 +11,7 @@ const same = (a: Point, b: Point): boolean => a.x === b.x && a.y === b.y;
  * Reverse a contour's direction and keep each edge's construction tag.
  * (`reverseContour` in geometry.ts drops tags, so Flip has its own.)
  */
-function reverseTagged(c: Contour): Contour {
+export function reverseTagged(c: Contour): Contour {
   if (c.segments.length === 0) return c;
   const forward: TaggedSegment[] = [...(c.segments as TaggedSegment[])];
   if (!same(forward[forward.length - 1].to, c.start)) forward.push({ kind: 'line', to: c.start });
