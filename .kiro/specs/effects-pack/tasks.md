@@ -38,7 +38,7 @@ methods to `design.md`.
   - Tests: P1, P7; no zero-length pieces or zero-area contours; flipped contours dropped.
   - _Requirements: R4_
 
-- [ ] 7. Corner rounding
+- [x] 7. Corner rounding
   - `corners.ts`. Playground: radius slider.
   - Tests: P1, P8; smooth points unchanged; arcs respect the 45% limit.
   - _Requirements: R8_

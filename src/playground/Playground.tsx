@@ -339,6 +339,9 @@ export function Playground() {
         <Slider label="Pixel grid (0 = off)" unit="" min={0} max={STYLE_RANGES.effects.pixel.grid.max} step={10}
           value={style.effects.pixel.grid} neutral={0}
           onChange={(grid) => setEffects({ ...style.effects, pixel: { grid } })} />
+        <Slider label="Corner radius" unit="" min={STYLE_RANGES.effects.corners.radius.min} max={STYLE_RANGES.effects.corners.radius.max} step={1}
+          value={style.effects.corners.radius} neutral={0}
+          onChange={(radius) => setEffects({ ...style.effects, corners: { radius } })} />
         <div style={{ fontSize: 13, margin: '8px 0 6px' }}>Flip</div>
         <Chips options={FLIPS} value={style.effects.flip} onChange={(flip) => setEffects({ ...style.effects, flip })} />
         <h2 style={{ fontSize: 14, margin: '20px 0 4px', color: C.accent }}>Tuning (temporary)</h2>

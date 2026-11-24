@@ -9,6 +9,7 @@ import {
   add, cross, dirOf, dot, fromEdges, len, mul, norm, sub, tangentEnd, tangentStart, toEdges,
   type Edge,
 } from './contour-ops';
+import { applyCorners } from './corners';
 import { smoothstep } from './effects-util';
 import { GROUP_IDS, STYLE_RANGES, type Effects, type GroupId, type Style } from './style';
 import type { Dir } from './tags';
@@ -318,7 +319,7 @@ export function highlightEdges(g: GlyphModel, group: GroupId, cap: number): { d:
 }
 
 
-/** Hook for Stroke stage effects (corner rounding, outline, inline). Empty until those tasks. */
-export function applyStrokeEffects(model: FontModel, _effects: Effects, _ctx: StageContext): FontModel {
-  return model;
+/** Stroke stage effects: corner rounding first, so Outline and Inline (later tasks) follow the rounded shape. */
+export function applyStrokeEffects(model: FontModel, effects: Effects, ctx: StageContext): FontModel {
+  return applyCorners(model, effects.corners, ctx);
 }

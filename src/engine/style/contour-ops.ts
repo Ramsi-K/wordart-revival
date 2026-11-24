@@ -19,9 +19,9 @@ export const lerp = (a: Point, b: Point, t: number): Point => ({ x: a.x + (b.x -
 export const dist = (a: Point, b: Point): number => Math.hypot(b.x - a.x, b.y - a.y);
 
 // ---------- cutting and warping ----------
-type Cubic = { p0: Point; c1: Point; c2: Point; p3: Point };
+export type Cubic = { p0: Point; c1: Point; c2: Point; p3: Point };
 
-function splitCubic(c: Cubic, t: number): [Cubic, Cubic] {
+export function splitCubic(c: Cubic, t: number): [Cubic, Cubic] {
   const a = lerp(c.p0, c.c1, t), b = lerp(c.c1, c.c2, t), d = lerp(c.c2, c.p3, t);
   const e = lerp(a, b, t), f = lerp(b, d, t), m = lerp(e, f, t);
   return [{ p0: c.p0, c1: a, c2: e, p3: m }, { p0: m, c1: f, c2: d, p3: c.p3 }];

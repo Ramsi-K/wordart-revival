@@ -1,6 +1,35 @@
 # DevLog
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 
+## Day 2: Spec 4 task 7, Corner rounding
+- Added **Corner rounding** (`corners.ts`): every corner that turns by more than
+  30 degrees becomes a cubic arc, trimmed at most 45% of the shorter neighbouring
+  edge so arcs never overlap. Smooth points are untouched. It runs first in the
+  Stroke effects, so Outline and Inline will follow the rounded shape. The
+  playground has a "Corner radius" slider (0 to 100).
+- **Kiro features used:** the spec (requirements R8, design, tasks) told Kiro
+  exactly what "done" meant, so the task came back with the 45% limit, the
+  30 degree threshold and tag preservation each covered by a test. The
+  reviewer agent read the diff cold and approved it, and still found real
+  weak spots: the no-new-crossings property test ran only 2 random radii per
+  font (it also loops over radii 1, 37 and 100, so it is thinner than it
+  looks), and arcs next to curved edges are only approximately circular
+  because the handles follow the cut-point tangents. It also flagged that
+  unrelated edits (steering, shell reaper, studio-ui spec) sat in the tree so
+  they would not be swept into this commit. That kind of catch is why I like
+  having a second Kiro agent look before anything lands.
+- **Spec questions and choices** (written into design.md): concave corners are
+  rounded too; cusps are capped at 179.9 degrees so the trim stays finite;
+  arc handles follow the trimmed neighbours' tangents; contours with no sharp
+  corner come back as the same object; an explicit trailing line keeps its tag
+  when that differs from the geometric one.
+- **What failed:** the first `npm run build` stopped on a TypeScript error in
+  `corners.test.ts` (tag typing). Vitest had passed, so only the build
+  caught it. Fixed, then the build passed.
+- **Results:** `corners.test.ts` 17 tests passed. `npm test` 23 files, 415 tests
+  passed, golden unchanged. `npm run build` passed.
+- **Next:** task 8, then Outline and Inline, which will build on the rounded
+  shape.
 ## Day 2: Spec 4 task 6, Pixel
 - Added **Pixel**: an 8-bit blocky look. Every curve is flattened to straight
   pieces, every point snaps to a grid of `grid x scale` units, repeated and
