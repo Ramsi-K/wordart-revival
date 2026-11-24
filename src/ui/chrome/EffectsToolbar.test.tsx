@@ -6,6 +6,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { EFFECT_GROUPS } from '../controls/effectGroups';
 import { STICKER_GROUPS } from '../controls/stickerGroups';
+import { DEFAULT_STICKER } from '../font/stickerStyle';
 import { canUndo } from '../state/history';
 import { StudioApp } from '../StudioApp';
 import { DEFAULT_DOC, initialState, reducer } from '../state/studio';
@@ -55,7 +56,7 @@ describe('Effects toolbar (R3.2 to R3.4)', () => {
     expect(within(bar).getAllByRole('button')).toHaveLength(EFFECT_GROUPS.length + 1);
     const wa = screen.getByRole('toolbar', { name: 'WordArt toolbar' });
     for (const g of STICKER_GROUPS) expect(within(wa).getByRole('button', { name: g.label })).toBeTruthy();
-    expect(within(wa).getAllByRole('button')).toHaveLength(STICKER_GROUPS.length + 1);
+    expect(within(wa).getAllByRole('button')).toHaveLength(STICKER_GROUPS.length + 2);
   });
   it('Surprise WordArt changes only the sticker style and text colour, as one undo step', async () => {
     const { probe, user } = setup();
@@ -66,6 +67,18 @@ describe('Effects toolbar (R3.2 to R3.4)', () => {
     expect(after.style).toEqual(before.style);
     expect(after.starter).toBe(before.starter);
     expect(after.sticker).not.toEqual(before.sticker);
+  });
+  it('Reset WordArt removes all WordArt styling as one undo step and keeps the font (Ramsi, Day 4)', async () => {
+    const { probe, user } = setup();
+    expect((icon('Reset WordArt') as HTMLButtonElement).disabled).toBe(true);
+    await user.click(icon('Surprise WordArt'));
+    const styled = probe.current!.history.present;
+    await user.click(icon('Reset WordArt'));
+    const after = probe.current!.history.present;
+    expect(after.sticker).toEqual(DEFAULT_STICKER);
+    expect(after.style).toEqual(styled.style);
+    expect(after.starter).toBe(styled.starter);
+    expect(probe.current!.history.past).toHaveLength(2);
   });
   it('choosing a starter font in the Font row is one undo step', async () => {
     const { probe, user } = setup();

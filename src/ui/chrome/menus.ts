@@ -30,7 +30,7 @@ export const MENUS: readonly Menu[] = [
   },
   {
     id: 'effects', label: 'Effects',
-    items: [...EFFECT_GROUPS.map((e) => a('effects.' + e.id)), 'separator', a('effects.surprise'), a('sticker.surprise')],
+    items: [...EFFECT_GROUPS.map((e) => a('effects.' + e.id)), 'separator', a('effects.surprise'), a('sticker.surprise'), a('sticker.reset')],
   },
   {
     id: 'help', label: 'Help',

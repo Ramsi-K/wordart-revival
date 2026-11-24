@@ -8,6 +8,7 @@ import { STARTER_FONTS } from '../../fonts/catalog';
 import { stepZoom, zoomPan } from '../panels/boxes';
 import { buildSticker } from '../font/build';
 import { surpriseSticker } from '../font/stickerSurprise';
+import { DEFAULT_STICKER, isDefaultSticker } from '../font/stickerStyle';
 import { docToJson } from '../state/persist';
 import { downloadBlob } from './download';
 import { EFFECT_GROUPS, findGroup, resetGroupDoc } from '../controls/effectGroups';
@@ -159,6 +160,11 @@ const ACTION_LIST: ActionDef[] = [
       const r = surprise((Date.now() + surpriseCounter++) >>> 0);
       c.dispatch({ type: 'doc', change: { starter: r.starter, style: r.style } });
     },
+  },
+  {
+    id: 'sticker.reset', label: 'Reset WordArt', hint: 'Remove all WordArt styling. The font stays.',
+    run: (c) => c.dispatch({ type: 'doc', change: { sticker: DEFAULT_STICKER } }),
+    enabled: (s) => !isDefaultSticker(s.history.present.sticker),
   },
   {
     id: 'sticker.surprise', label: 'Surprise WordArt', hint: 'Random WordArt styling. The font stays.',

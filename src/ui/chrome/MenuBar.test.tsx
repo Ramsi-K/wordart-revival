@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from '@testing-library/react';
+import { DEFAULT_STICKER } from '../font/stickerStyle';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_STYLE } from '../../engine/style/style';
@@ -44,6 +45,7 @@ function busyState(starter: string, popout = 'slant'): StudioState {
   const act = (a: Action) => (s = reducer(s, a));
   act({ type: 'doc', change: { text: 'ONE' } });
   act({ type: 'doc', change: { style: { ...DEFAULT_STYLE, shape: { ...DEFAULT_STYLE.shape, slant: 10 } } } });
+  act({ type: 'doc', change: { sticker: { ...DEFAULT_STICKER, shape: 'archUp' } } });
   act({ type: 'doc', change: { text: 'TWO' } });
   act({ type: 'undo' });
   act({ type: 'view', change: { openPopout: popout } });
@@ -73,8 +75,8 @@ describe('menu table (R2)', () => {
       'Zoom in', 'Zoom out', 'Fit canvas', 'Show original outline', 'Show Alphabet window', 'Status bar',
     ]);
     expect(labels('font')).toEqual([...STARTER_FONTS.map((f) => f.displayName), 'Name your font…', 'Font information and credits']);
-    expect(labels('effects')).toHaveLength(19);
-    expect(labels('effects').slice(17)).toEqual(['Surprise font', 'Surprise WordArt']);
+    expect(labels('effects')).toHaveLength(20);
+    expect(labels('effects').slice(17)).toEqual(['Surprise font', 'Surprise WordArt', 'Reset WordArt']);
     expect(labels('help')).toEqual(['How to use', 'Install your font', 'Keyboard shortcuts', 'About and credits']);
   });
   it('every menu item names an action that exists, with a hint', () => {
