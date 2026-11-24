@@ -9,7 +9,7 @@ import { DEFAULT_STYLE } from '../../engine/style/style';
 import type { FontModel } from '../../engine/types';
 import { STARTER_FONTS } from '../../fonts/catalog';
 import { DEFAULT_DOC } from '../state/studio';
-import { encodePng, layoutSticker, renderSticker, STICKER_SCALE } from './sticker';
+import { encodePng, layoutSticker, letterAt, renderSticker, STICKER_SCALE } from './sticker';
 
 function starter(id: string): FontModel {
   const f = STARTER_FONTS.find((s) => s.id === id)!;
@@ -47,8 +47,8 @@ describe('sticker export (R12.2)', () => {
   const bungee = starter('bungee');
   const box = { w: 600, h: 200 };
 
-  it('produces a PNG blob, 2x the box, with a transparent background, purple letters and a white border', async () => {
-    const pixels = renderSticker(bungee, 'MAKE SOME MISCHIEF', box, DEFAULT_DOC.colors);
+  it('produces a PNG blob, 2x the box, with a transparent background, letters in the text colour and a white border (R8.4)', async () => {
+    const pixels = renderSticker(bungee, 'MAKE SOME MISCHIEF', box, { ...DEFAULT_DOC.colors, text: '#7a1fa2' });
     const blob = await encodePng(pixels);
     expect(blob.type).toBe('image/png');
     const png = readPng(new Uint8Array(await blob.arrayBuffer()));
@@ -72,6 +72,38 @@ describe('sticker export (R12.2)', () => {
     expect(clear).toBeGreaterThan(png.width * png.height * 0.2);
   });
 
+  it('a poured background colour fills the whole image (R8.4)', () => {
+    const p = renderSticker(bungee, 'MAKE SOME MISCHIEF', box, { ...DEFAULT_DOC.colors, background: '#ffff00' });
+    for (const i of [0, p.width - 1, (p.height - 1) * p.width, p.width * p.height - 1]) {
+      expect([...p.rgba.subarray(i * 4, i * 4 + 4)]).toEqual([255, 255, 0, 255]);
+    }
+    let text = 0;
+    for (let i = 0; i < p.width * p.height; i++) {
+      expect(p.rgba[i * 4 + 3]).toBe(255);
+      if (p.rgba[i * 4] === 0 && p.rgba[i * 4 + 1] === 0 && p.rgba[i * 4 + 2] === 0) text++;
+    }
+    expect(text).toBeGreaterThan(1000);
+  });
+  it('letterAt finds the ink of the laid-out letters and not the gaps or counters (R8.3)', () => {
+    const b = { w: 400, h: 200 };
+    // Centre of the only letter's outline box, in box units.
+    const centre = (ch: string) => {
+      const layout = layoutSticker(bungee, ch, b.w, b.h);
+      const line = layout.lines[0];
+      const g = line.glyphs[0];
+      const pts = g.contours.flatMap((c) => [c.start, ...c.segments.map((s) => s.to)]);
+      const k = layout.size / bungee.metrics.unitsPerEm;
+      const cx = (Math.min(...pts.map((p) => p.x)) + Math.max(...pts.map((p) => p.x))) / 2;
+      const cy = (Math.min(...pts.map((p) => p.y)) + Math.max(...pts.map((p) => p.y))) / 2;
+      return { x: line.x + cx * k, y: line.baseline - cy * k };
+    };
+    const i = centre('I');
+    expect(letterAt(bungee, 'I', b, i.x, i.y)).toBe(true);
+    expect(letterAt(bungee, 'I', b, 2, 2)).toBe(false);
+    expect(letterAt(bungee, 'I', b, b.w - 2, i.y)).toBe(false);
+    const o = centre('O');
+    expect(letterAt(bungee, 'O', b, o.x, o.y)).toBe(false);
+  });
   it('grows the image instead of clipping letters that reach outside the box', () => {
     const slanted = applyStyle(starter('creepster'), { ...DEFAULT_STYLE, shape: { ...DEFAULT_STYLE.shape, slant: 30 } });
     const p = renderSticker(slanted, 'WIDE', { w: 300, h: 100 }, DEFAULT_DOC.colors);

@@ -41,9 +41,9 @@ function setup() {
 }
 
 describe('Alphabet window (R7)', () => {
-  it('shows A to Z in the primary colour (R7.1)', async () => {
+  it('shows A to Z in the text colour (R7.1)', async () => {
     const probe = { current: null } as Probe;
-    const start = initialState({ ...DEFAULT_DOC, colors: { primary: '#123456', secondary: '#ffffff' } });
+    const start = initialState({ ...DEFAULT_DOC, colors: { primary: '#abcdef', secondary: '#ffffff', text: '#123456', background: null } });
     render(
       <Harness start={start} probe={probe}>
         <AlphabetWindow />

@@ -28,22 +28,22 @@ const setup = () => {
 const btn = (name: string) => screen.getByRole('button', { name });
 
 describe('Toolbox (R5)', () => {
-  it('has Select, Text, Hand, Zoom, Shapes, Holes and Surprise me, each named with a tooltip', () => {
+  it('has Select, Text, Hand, Zoom, Fill, Shapes, Holes and Surprise me, each named with a tooltip', () => {
     setup();
     const bar = screen.getByRole('toolbar', { name: 'Toolbox tools' });
     const names = within(bar).getAllByRole('button').map((b) => b.getAttribute('aria-label'));
-    expect(names).toEqual(['Select', 'Text', 'Hand', 'Zoom', 'Shapes', 'Holes', 'Surprise me']);
+    expect(names).toEqual(['Select', 'Text', 'Hand', 'Zoom', 'Fill', 'Shapes', 'Holes', 'Surprise me']);
     for (const n of names) expect(btn(n!).getAttribute('title')).toBeTruthy();
   });
 
-  it('Select, Text, Hand and Zoom set view.tool and the active one shows pressed (R5.2)', async () => {
+  it('Select, Text, Hand, Zoom and Fill set view.tool and the active one shows pressed (R5.2)', async () => {
     const { probe, user } = setup();
     expect(btn('Select').getAttribute('aria-pressed')).toBe('true');
-    for (const [name, tool] of [['Text', 'text'], ['Hand', 'hand'], ['Zoom', 'zoom'], ['Select', 'select']] as const) {
+    for (const [name, tool] of [['Text', 'text'], ['Hand', 'hand'], ['Zoom', 'zoom'], ['Fill', 'fill'], ['Select', 'select']] as const) {
       await user.click(btn(name));
       expect(probe.current!.view.tool).toBe(tool);
       expect(btn(name).getAttribute('aria-pressed')).toBe('true');
-      for (const other of ['Select', 'Text', 'Hand', 'Zoom'].filter((n) => n !== name)) {
+      for (const other of ['Select', 'Text', 'Hand', 'Zoom', 'Fill'].filter((n) => n !== name)) {
         expect(btn(other).getAttribute('aria-pressed')).toBe('false');
       }
     }

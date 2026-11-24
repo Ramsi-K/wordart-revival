@@ -1,18 +1,20 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { PointerEvent } from 'react';
+import { letterAt } from '../font/sticker';
 import { useEditedFont } from '../font/useEditedFont';
 import { useStudio } from '../state/StudioContext';
-import { CANVAS_SIZE } from '../state/studio';
+import { CANVAS_SIZE, DEFAULT_BACKGROUND } from '../state/studio';
 import { clampZoom, fitZoom, stepZoom, zoomPan } from './boxes';
 import { TextBox } from './TextBox';
 export const CAPTION = 'YOUR LETTERS. YOUR FONT.';
 /** Canvas area: the cream canvas, text box, caption, zoom and pan (R6). */
 export function Canvas() {
   const { state, dispatch } = useStudio();
-  const { starter, style, box } = state.history.present;
+  const { starter, style, box, text, colors } = state.history.present;
   const { tool, zoom, pan, showOriginal, fitTick } = state.view;
-  const { family, originalFamily } = useEditedFont(starter, style);
+  const { model, family, originalFamily } = useEditedFont(starter, style);
   const viewport = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const handDrag = useRef<{ x: number; y: number; pan: { x: number; y: number } } | null>(null);
   const setZoom = (to: number, pointer?: { x: number; y: number }) => {
     const z = clampZoom(to);
@@ -47,7 +49,26 @@ export function Canvas() {
       dispatch({ type: 'view', change: { pan: { x: v.scrollLeft, y: v.scrollTop } } });
     }
   };
+  // Fill tool (R8.3): the letters take the text colour, the rest of the canvas the background colour.
+  // Letters are hit-tested with the edited glyph outlines; the box bounds stand in while they load.
+  const pour = (e: PointerEvent<HTMLDivElement>) => {
+    const r = stage.current?.getBoundingClientRect();
+    if (!r) return;
+    const x = (e.clientX - r.left) / zoom;
+    const y = (e.clientY - r.top) / zoom;
+    if (x < 0 || y < 0 || x > CANVAS_SIZE.w || y > CANVAS_SIZE.h) return;
+    const bx = x - box.x, by = y - box.y;
+    const inBox = bx >= 0 && by >= 0 && bx <= box.w && by <= box.h;
+    const onLetters = inBox && (model ? letterAt(model, text, box, bx, by) : true);
+    const colour = e.button === 2 ? colors.secondary : colors.primary;
+    const next = onLetters ? { ...colors, text: colour } : { ...colors, background: colour };
+    if (next.text !== colors.text || next.background !== colors.background) dispatch({ type: 'doc', change: { colors: next } });
+  };
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (tool === 'fill') {
+      if (e.button === 0 || e.button === 2) pour(e);
+      return;
+    }
     if (e.button !== 0) return;
     if (tool === 'hand') {
       e.currentTarget.setPointerCapture?.(e.pointerId);
@@ -101,12 +122,18 @@ export function Canvas() {
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
+        onContextMenu={(e) => tool === 'fill' && e.preventDefault()}
       >
         <div className="canvas-sizer" style={{ width: CANVAS_SIZE.w * zoom, height: CANVAS_SIZE.h * zoom }}>
           <div
+            ref={stage}
             className="canvas-stage"
-            style={{ width: CANVAS_SIZE.w, height: CANVAS_SIZE.h, transform: `scale(${zoom})` }}
+            style={{
+              width: CANVAS_SIZE.w, height: CANVAS_SIZE.h, transform: `scale(${zoom})`,
+              background: colors.background ?? DEFAULT_BACKGROUND,
+            }}
             data-testid="canvas-stage"
+            data-letters={model ? 'outlines' : 'box'}
           >
             <TextBox family={family} originalFamily={originalFamily} />
             <div

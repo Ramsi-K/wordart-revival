@@ -44,15 +44,20 @@ are not changed. Requirements refer to `requirements.md`, design to `design.md`.
   - Floating, draggable, closeable, edge highlighting on hover.
   - _Requirements: R7_
 
-- [ ] 9. Colour palette
-  - 28 colours, primary and secondary, canvas and Alphabet use primary.
+- [x] 9. Colour palette
+  - 28 colours, primary and secondary. Clicking a colour switches to the Fill tool (paint-can cursor, also in the toolbox).
+  - Fill: click letters sets text colour, click background sets background colour; left = primary, right = secondary; one undo step each; saved in the doc. Canvas, Alphabet and sticker use them.
   - _Requirements: R8_
 
-- [ ] 10. WordArt Gallery and presets
-  - `presets.ts` (golden JSON imports + 8 starter presets), `GalleryDialog`, File → New.
-  - Tests: every preset passes `readStyle` with no warnings; tiles render.
-  - _Requirements: R9_
-
+- [ ] 10. Sticker styles, WordArt Gallery, Download sticker
+  - Sticker style data (shape, fill, outline, depth, shadow) in the doc, style file and share link; defaults change nothing.
+  - Pure layout function for Straight + 12 shapes (R9a.1), shaping the whole multi-line text box as one block, with property tests; canvas renderer for fill, outline, 3D depth and shadow.
+  - Sticker toolbar group with Shape, Fill, Outline, Depth and Shadow pop-outs; paint can sets solid fill.
+  - `presets.ts`: 12 presets (4 goldens + Ramsi's 8), each font + font style + its own sticker style (R9.5). `GalleryDialog`, File → New.
+  - Download sticker (.png) button next to Download font; PNG uses the full sticker style, cropped to the drawn letters plus border, depth and shadow.
+  - Tests: every preset passes `readStyle` with no warnings and has a unique shape; tiles render; layout properties; sticker crop includes depth and shadow.
+  - Screenshot the gallery with Playwright for Ramsi.
+  - _Requirements: R9, R9a, R12.2_
 - [ ] 11. Title bar buttons and app icon
   - Music (Web Audio loop), Fullscreen, Quit dialog and QuitScreen with Restart, app icon.
   - Ramsi (Day 3): every title-bar button must really work, including when the app is embedded on itch.io (fullscreen inside an iframe: handle a refused request with a clear message, and document that the itch.io page needs its fullscreen option enabled).

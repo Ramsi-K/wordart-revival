@@ -1,5 +1,51 @@
 # DevLog
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 4 (2026-11-24): Studio UI task 9, the Colour palette and Fill tool
+**What was done.** The Paint-style palette is real: 28 classic colours in a
+14 x 2 grid (`src/ui/panels/Palette.tsx`) with the primary/secondary swatch
+pair. Left click sets the primary colour, right click the secondary, each as one
+undo step, and either click switches to the new Fill tool (paint-can cursor, and
+a Fill button in the Toolbox). Fill pours on pointer down: on a letter it sets
+the text colour, on the background it sets the background colour, left = primary,
+right = secondary. The doc now stores `{ primary, secondary, text, background }`,
+the canvas, text box, Alphabet window and sticker renderer all use them, and style
+files saved before this task still load with the defaults and no warning.
+Letters versus background is decided by the real glyph outlines (`letterAt`, nonzero
+rule), so a click in the gap between two letters pours the background, and the
+hole inside an O counts as background. Checks: `npx tsc --noEmit` clean,
+`npx vitest run src/ui src/engine/style/golden.test.ts` 16 files, 283 tests passed
+(golden unchanged), `npm run build` passed. Full suite not run, as the tech rules
+say for UI tasks 9-13.
+**Choices where the spec was silent** (also in `design.md`):
+- `background` is `null` until something is poured. It looks white, and the sticker
+  stays transparent while it is `null` (R8.4). Pouring white still makes it opaque.
+- The default primary stays the mockup purple `#7a1fa2`, so the first pour gives
+  the mockup look. Default text is black, secondary white.
+- Style files without `text`/`background` load silently with defaults; invalid
+  values reset all colours with a warning.
+- Clicks outside the 1200 x 700 stage do nothing. The canvas default changed from
+  cream to white.
+- The paint-can cursor is an inline SVG with a crosshair fallback.
+- The Help → How to use sentence (R8.5) is left for the Help dialogs task, which is
+  still a placeholder.
+**Kiro features used.**
+- *Spec (studio-ui).* Task 9 in `tasks.md` was rewritten before coding to say
+  "clicking a colour switches to the Fill tool", and task 10 was widened to cover
+  sticker styles. The coder worked from those lines and the requirements R8, so
+  the agreed Fill behaviour was in the spec, not in anyone's memory. The coder also
+  updated four existing tests because requirements changed (R5.1, R6.5, R7.1, R8.4),
+  and said so in its notes instead of loosening them quietly.
+- *Reviewer agent.* Verdict APPROVED with no findings on the first pass.
+- *Workflow steps.* Implement, review, finalize ran as separate steps, each with a
+  written hand-off in `.agents/`, which is why this entry can list exact test counts.
+**What failed or surprised us.** The session-start hook warned that 24 of 32 Git
+Bash shells were leaked by finished agent sessions. The earlier Day 3 commit had to
+be done by hand after the guard blocked the shell and the IDE crashed, so this time
+the finalize step kept shell calls few. The hook did its job: Kiro saw the warning
+before it got to 32 and did not need a recovery.
+**Next.** Task 10: sticker styles, the WordArt Gallery with 12 presets, and the
+Download sticker button.
+
 ## Day 4 (2026-11-24): Studio UI task 7, the Toolbox
 
 ## Day 3: Spec 5 task 8, the Alphabet window (committed by hand after an IDE crash)

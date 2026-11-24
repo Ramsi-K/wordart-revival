@@ -39,7 +39,7 @@ function Letter({ glyph, base, edges, model, fill }: { glyph: GlyphModel; base: 
     </svg>
   );
 }
-/** Floating window with A to Z in the current style and primary colour (R7). */
+/** Floating window with A to Z in the current style and text colour (R7). */
 export function AlphabetWindow() {
   const { state, dispatch } = useStudio();
   const { alphabet, edgeGroup } = state.view;
@@ -68,7 +68,7 @@ export function AlphabetWindow() {
             const glyph = edited.glyphs.find((g) => g.char === ch);
             if (!glyph) return null;
             return (
-              <Letter key={ch} glyph={glyph} model={edited} fill={colors.primary}
+              <Letter key={ch} glyph={glyph} model={edited} fill={colors.text}
                 base={baseModel?.glyphs.find((g) => g.char === ch)} edges={group} />
             );
           })}

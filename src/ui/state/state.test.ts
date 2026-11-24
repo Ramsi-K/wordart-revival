@@ -45,7 +45,7 @@ const docArb: fc.Arbitrary<Doc> = fc.record({
   starter: fc.constantFrom(...STARTER_FONTS.map((f) => f.id)),
   style: styleArb,
   text: fc.string({ unit: 'grapheme', maxLength: 40 }),
-  colors: fc.record({ primary: hexArb, secondary: hexArb }),
+  colors: fc.record({ primary: hexArb, secondary: hexArb, text: hexArb, background: fc.option(hexArb, { nil: null }) }),
   box: fc.record({
     x: fc.integer({ min: 0, max: 1000 }), y: fc.integer({ min: 0, max: 600 }),
     w: fc.integer({ min: 1, max: 1200 }), h: fc.integer({ min: 1, max: 700 }),
@@ -130,7 +130,7 @@ describe('reducer', () => {
       { starter: 'poppins' },
       { style: { ...DEFAULT_STYLE, shape: { ...DEFAULT_STYLE.shape, slant: 10 } } },
       { text: 'HELLO' },
-      { colors: { primary: '#ff0000', secondary: '#000000' } },
+      { colors: { primary: '#ff0000', secondary: '#000000', text: '#00ff00', background: '#0000ff' } },
       { box: { x: 1, y: 2, w: 3, h: 4 } },
     ];
     for (const change of changes) {
@@ -277,6 +277,20 @@ describe('persistence', () => {
     expect(r.ok && r.warnings.some((w) => w.includes('nope'))).toBe(true);
   });
 
+  it('files saved before the Fill tool keep their palette and get the default text and background colours', () => {
+    const file = JSON.parse(docToJson(DEFAULT_DOC));
+    file.colors = { primary: '#ff0000', secondary: '#00ff00' };
+    const r = parseDocJson(JSON.stringify(file));
+    expect(r.ok && r.doc.colors).toEqual({ primary: '#ff0000', secondary: '#00ff00', text: '#000000', background: null });
+    expect(r.ok && r.warnings).toEqual([]);
+  });
+  it('a bad text or background colour resets the colours with a warning', () => {
+    const file = JSON.parse(docToJson(DEFAULT_DOC));
+    file.colors = { primary: '#ff0000', secondary: '#00ff00', text: '#000000', background: 'blue' };
+    const r = parseDocJson(JSON.stringify(file));
+    expect(r.ok && r.doc.colors).toEqual(DEFAULT_DOC.colors);
+    expect(r.ok && r.warnings.some((w) => w.includes('colours'))).toBe(true);
+  });
   it('out-of-range style values are clamped with a warning, bad colours reset', () => {
     const file = JSON.parse(docToJson(DEFAULT_DOC));
     file.style.shape.slant = 999;

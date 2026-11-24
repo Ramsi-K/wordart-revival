@@ -51,7 +51,7 @@ const edited: Doc = {
   starter: 'poppins',
   style: { ...DEFAULT_STYLE, shape: { ...DEFAULT_STYLE.shape, slant: 12 } },
   text: 'HELLO THERE',
-  colors: { primary: '#ff8800', secondary: '#000000' },
+  colors: { primary: '#ff8800', secondary: '#000000', text: '#112233', background: '#ffeedd' },
   box: { x: 50, y: 60, w: 700, h: 250 },
 };
 

@@ -8,11 +8,15 @@ export type Doc = {
   starter: string; // catalog id
   style: Style;
   text: string;
-  colors: { primary: string; secondary: string };
+  /** Palette swatches (primary, secondary) and the poured colours (R8). `background` is null until one is poured. */
+  colors: Colors;
   box: { x: number; y: number; w: number; h: number }; // canvas units
 };
 
-export type Tool = 'select' | 'text' | 'hand' | 'zoom';
+export type Colors = { primary: string; secondary: string; text: string; background: string | null };
+/** Background shown while none has been poured (R8.4). */
+export const DEFAULT_BACKGROUND = '#ffffff';
+export type Tool = 'select' | 'text' | 'hand' | 'zoom' | 'fill';
 export type DialogId = string;
 
 export type View = {
@@ -44,7 +48,7 @@ export const DEFAULT_DOC: Doc = {
   starter: 'bungee',
   style: DEFAULT_STYLE,
   text: 'MAKE SOME MISCHIEF',
-  colors: { primary: '#7a1fa2', secondary: '#ffffff' },
+  colors: { primary: '#7a1fa2', secondary: '#ffffff', text: '#000000', background: null },
   box: { x: 100, y: 200, w: 1000, h: 300 },
 };
 

@@ -18,6 +18,13 @@ const TOOL_ICONS: Record<Tool, ReactNode> = {
       <path d="M13 13l6 6" strokeWidth="2.5" />
     </>
   ),
+  fill: (
+    <>
+      <path d="M3 10l6-6 8 8-6 6z" fill="#fff" />
+      <path d="M3 10h14" />
+      <path d="M17 12c1.5 2 2.5 3.5 2.5 4.5a1.3 1.3 0 01-2.6 0c0-1 .1-2.5.1-4.5z" fill="#000" />
+    </>
+  ),
 };
 
 const TOOLS: { id: Tool; label: string; hint: string }[] = [
@@ -25,6 +32,7 @@ const TOOLS: { id: Tool; label: string; hint: string }[] = [
   { id: 'text', label: 'Text', hint: 'Text: click the text box and type your own words.' },
   { id: 'hand', label: 'Hand', hint: 'Hand: drag to move the canvas around.' },
   { id: 'zoom', label: 'Zoom', hint: 'Zoom: click to zoom in, Shift+click to zoom out.' },
+  { id: 'fill', label: 'Fill', hint: 'Fill: click the letters or the background to pour a colour. Right click pours the second colour.' },
 ];
 
 function Icon({ children }: { children: ReactNode }) {
@@ -137,7 +145,7 @@ function ShapeDropdown({ kind }: { kind: Kind }) {
   );
 }
 
-/** The left toolbox (R5): Select, Text, Hand, Zoom, Shapes, Holes and Surprise me. */
+/** The left toolbox (R5): Select, Text, Hand, Zoom, Fill, Shapes, Holes and Surprise me. */
 export function Toolbox() {
   const studio = useStudio();
   const hint = useHint('Surprise me: try a random look.');

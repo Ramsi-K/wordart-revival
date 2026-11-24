@@ -29,11 +29,15 @@ Out of scope: lowercase and digits (spec 6), colour inside the font file.
 
 ## Glossary
 
-- **Primary colour / secondary colour:** the two swatches left of the palette, as in Paint. Primary colours the letters on the canvas. Secondary colours the sticker border.
+- **Primary colour / secondary colour:** the two swatches left of the palette, as in Paint. The Fill tool pours the primary colour (left click) or secondary colour (right click). Secondary also colours the sticker border.
+- **Text colour / background colour:** the colours the Fill tool has poured onto the letters and onto the canvas background. Defaults: black letters, white background.
 - **Pop-out:** the small panel that opens under a toolbar icon with that effect's sliders, as in the mockup.
 - **Pinned pop-out:** a pop-out kept open as a small floating window.
 - **Preset:** a named, saved style with its starter font (spec 3 R7 style file plus a starter id).
-- **Sticker:** an image of the canvas text in the chosen colours with a border, for sharing.
+- **Sticker:** an image of the canvas text in the chosen colours and sticker shape, with a border, for sharing.
+- **Sticker shape:** how the whole line of text is laid out on the canvas (straight, arch, wave and so on), like the classic WordArt shapes. It affects only the canvas and the sticker, never the font file.
+- **Sticker style:** how the text is drawn, like a tile in the original WordArt gallery: sticker shape, fill (solid or gradient), letter outline, 3D depth and shadow. Canvas and sticker only, never the font file.
+- **Preset:** a gallery tile: starter font + font style + sticker style + background colour.
 
 ## Requirements
 
@@ -81,6 +85,7 @@ Out of scope: lowercase and digits (spec 6), colour inside the font file.
    - **Magnifier:** click to zoom in, Shift+click to zoom out.
    - **Shapes:** one button with a small grid of shapes, like Paint's shape tool. Clicking it opens a dropdown of the envelope shapes (spec 3 R2.1). Choosing one applies it.
    - **Holes:** same, for hole shapes (spec 3 R2.4).
+   - **Fill (paint can):** click the letters to colour them, click the canvas background to colour it (R8).
    - **Surprise me (🎲):** applies a new surprise (spec 4 R9).
 2. The active tool SHALL show as pressed, and the status bar SHALL say what it does.
 
@@ -90,27 +95,64 @@ Out of scope: lowercase and digits (spec 6), colour inside the font file.
 2. The default preview text SHALL be **MAKE SOME MISCHIEF**.
 3. The text SHALL sit in a text box with 8 resize handles, as in the mockup. With the Select tool, dragging the box moves it, dragging a handle resizes it, and the text grows or shrinks to fill the box and wraps onto lines.
 4. The box SHALL stay inside the canvas.
-5. The text SHALL be drawn in the primary colour. **Show original outline** (View) SHALL draw the starter font's outline behind it.
+5. The text SHALL be drawn in the text colour on the background colour (R8). **Show original outline** (View) SHALL draw the starter font's outline behind it.
 6. Zoom: 25% to 400%, with Fit canvas. Pan with the Hand tool or the scroll bars.
 7. A short caption under the box SHALL read **YOUR LETTERS. YOUR FONT.**, as in the mockup.
 
 ### R7. Alphabet window
 
-1. A floating, draggable window titled **Alphabet** SHALL show A to Z in the current style, in the primary colour, as in the mockup.
+1. A floating, draggable window titled **Alphabet** SHALL show A to Z in the current style, in the text colour, as in the mockup.
 2. It SHALL be closeable (View → Show Alphabet window brings it back) and remember its position during the session.
 3. Hovering a thickness group's icon or pop-out SHALL highlight that group's edges on the Alphabet letters, as the playground does now.
 
 ### R8. Colours
 
 1. The palette SHALL show 28 colours in two rows, as in Paint. Left click sets the primary colour, right click sets the secondary colour.
-2. Colours affect only the canvas, Alphabet window and sticker. The downloaded font has no colour (fonts cannot hold it), and Help → How to use SHALL say so in one sentence.
+2. Clicking a palette colour SHALL also switch to the Fill tool, and the cursor SHALL become a paint can over the canvas.
+3. With the Fill tool, clicking the letters SHALL set the text colour and clicking anywhere else on the canvas SHALL set the background colour. Left click pours the primary colour, right click the secondary colour. Each pour is one undo step and is saved with the document.
+4. The sticker PNG SHALL use the text colour for the letters. Its background SHALL be transparent while the background colour is the default white, and the background colour once one has been poured.
+5. Colours affect only the canvas, Alphabet window and sticker. The downloaded font has no colour (fonts cannot hold it), and Help → How to use SHALL say so in one sentence.
 
 ### R9. WordArt Gallery (presets)
 
-1. File → New SHALL open a **WordArt Gallery** dialog: a grid of preset tiles, like the original WordArt gallery. Each tile shows the preset's name and a word rendered in its style.
-2. The gallery SHALL include Ramsi's golden examples (Future Racer Arcade, Cathedral, The Hollow, Cosmic Candy) and new presets, with a spooky Halloween touch in names and choice (Open question 3).
-3. Choosing a tile SHALL load its starter font and style (undoable). A "Blank" tile SHALL load the plain starter font.
-4. Tiles SHALL render with the engine, not from saved images, so they always match the current engine.
+The goal is the look of the original WordArt gallery tiles (Ramsi's reference, Day 4): the whole text, bent or tilted, with a gradient fill, a 3D extruded side and/or a shadow. A shape alone is not enough.
+
+1. File → New SHALL open a **WordArt Gallery** dialog: a grid of preset tiles, like the original WordArt gallery. Each tile shows the preset's name and a word drawn with its font style and full sticker style.
+2. There SHALL be 12 presets: Ramsi's golden examples (Future Racer Arcade, Cathedral, The Hollow, Cosmic Candy) and her 8 presets (MARSH MELT, MIDNIGHT MARQUEE, PHANTOM WIRE, INKSTORM, LICORICE TWIST, ARCADE AFTERLIFE, MIRROR REALM, LOVE POTION).
+3. Choosing a tile SHALL load its starter font, font style, sticker style and background colour as one undo step. A "Blank" tile SHALL load the plain starter font with the default sticker style.
+4. Tiles SHALL render with the engine and the sticker renderer, not from saved images.
+5. Each preset SHALL have its **own, different** sticker shape, and the 12 together SHALL look clearly different from each other (mix of solid and gradient fills, with and without 3D depth, with and without shadow). Starting shapes:
+
+   | Preset | Sticker shape |
+   |---|---|
+   | Future Racer Arcade | Slant Up |
+   | Cathedral | Arch Up |
+   | The Hollow | Deflate |
+   | Cosmic Candy | Circle |
+   | MARSH MELT | Inflate |
+   | MIDNIGHT MARQUEE | Fade Right |
+   | PHANTOM WIRE | Double Wave |
+   | INKSTORM | Cascade Up |
+   | LICORICE TWIST | Wave |
+   | ARCADE AFTERLIFE | Chevron Up |
+   | MIRROR REALM | Arch Down |
+   | LOVE POTION | Can Up |
+
+   The coder proposes the fill, outline, depth and shadow for each. All of it is plain data in `presets.ts`; Ramsi approves or changes every look in task 14.
+
+### R9a. Sticker styles
+
+1. **Shape:** Straight (default) plus 12 shapes modelled on the classic WordArt shapes (Microsoft's `MsoPresetTextEffectShape` list): Arch Up, Arch Down, Circle, Wave, Double Wave, Slant Up, Chevron Up, Cascade Up (letters grow along a rising line), Inflate (letters grow to the middle, then shrink), Deflate (the reverse), Fade Right (perspective: the right side recedes, letters get shorter) and Can Up (letters stretched tall along a slight upward curve). Each letter is placed, rotated and scaled; bending the inside of a letter is not required.
+   The shape applies to the **whole text box**, not one word: a full sentence, wrapped onto several lines, bends as one block (as in WordArt). Each line follows its own copy of the shape, stacked inside the box, so lines never overlap or cross. Moving or resizing the box (R6.3) moves or resizes the shaped block.
+2. **Fill:** solid (one colour) or gradient (two colours, direction: top to bottom, left to right, or diagonal), applied across the whole text box as in the reference tile.
+3. **Outline:** off, or a letter outline with colour and width.
+4. **3D depth:** off, or an extruded side behind the letters, with direction, length and side colour (the side may shade darker towards the back), as in the grey reference tile.
+5. **Shadow:** off, or a shadow with offset, blur and colour.
+6. A **Sticker** group on the effects toolbar SHALL have pop-outs for Shape (thumbnail grid), Fill, Outline, Depth and Shadow, built like the effect pop-outs (live icons, single undo per drag, reset). In the Fill pop-out, each gradient colour is a swatch: click a swatch, then a palette colour.
+7. The paint can (R8) keeps working: pouring on the letters sets a solid fill in that colour; pouring on the background sets the background colour.
+8. The sticker style SHALL be saved with the document, undoable, and never change the downloaded font. Help → How to use SHALL say so in the same sentence as colours.
+9. Layout SHALL be a pure function (text metrics for every line, box size and shape in, per-letter position, angle and scale out) with property tests: finite values, letters in order along the path, Straight matches the plain layout, every shape stays inside its box, and with several lines no two lines overlap.
+10. The sticker style is part of the style file / share link (old files without it load with the default).
 
 ### R10. Undo and redo
 
@@ -127,7 +169,7 @@ Out of scope: lowercase and digits (spec 6), colour inside the font file.
 ### R12. Downloads
 
 1. **Download font (.otf)** (button, toolbar and menu) SHALL ask for a font name (spec 1 R3.3, R3.4 rules and messages), then download the `.otf`.
-2. **Export sticker image** SHALL download a PNG of the canvas text: letters in the primary colour, a rounded border in the secondary colour (white by default, as in the mockup), on a transparent background, at 2× the on-screen size.
+2. **Download sticker (.png)**: a button next to the big Download font button, plus File → Export sticker image, SHALL download a PNG of the canvas text drawn with its full sticker style (shape, fill, outline, depth, shadow), a rounded border in the secondary colour (white by default, as in the mockup), the background as in R8.4, at 2× the on-screen size, **cropped to the text box** (for curved shapes, the box around the laid-out letters plus the border).
 
 ### R13. Status bar and help
 

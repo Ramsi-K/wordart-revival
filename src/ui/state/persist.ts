@@ -63,8 +63,18 @@ export function docFromFile(json: unknown): DocResult {
 
   let colors = DEFAULT_DOC.colors;
   const c = json.colors;
-  if (isObject(c) && typeof c.primary === 'string' && typeof c.secondary === 'string' && HEX.test(c.primary) && HEX.test(c.secondary)) {
-    colors = { primary: c.primary, secondary: c.secondary };
+  const isHex = (v: unknown): v is string => typeof v === 'string' && HEX.test(v);
+  // Files from before the Fill tool have no text or background colour: those use the defaults quietly.
+  if (
+    isObject(c) && isHex(c.primary) && isHex(c.secondary) &&
+    (c.text === undefined || isHex(c.text)) &&
+    (c.background === undefined || c.background === null || isHex(c.background))
+  ) {
+    colors = {
+      primary: c.primary, secondary: c.secondary,
+      text: isHex(c.text) ? c.text : DEFAULT_DOC.colors.text,
+      background: isHex(c.background) ? c.background : null,
+    };
   } else {
     warnings.push('The colours are missing or not valid, using the default colours.');
   }

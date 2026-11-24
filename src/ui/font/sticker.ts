@@ -1,6 +1,6 @@
-// Sticker image (R12.2): the canvas text drawn from the edited glyph outlines, letters in the
-// primary colour with a rounded border in the secondary colour, on a transparent background,
-// at 2x the canvas size. Pure TypeScript (no <canvas>), so it runs and is tested in Node.
+// Sticker image (R12.2, R8.4): the canvas text drawn from the edited glyph outlines, letters in the
+// text colour with a rounded border in the secondary colour, on a transparent background (or the
+// poured background colour), at 2x the canvas size. Pure TypeScript (no <canvas>), so it runs and is tested in Node.
 import type { Contour, FontModel, GlyphModel } from '../../engine/types';
 import { fitFontSize } from '../panels/boxes';
 
@@ -62,6 +62,35 @@ export function layoutSticker(model: FontModel, text: string, w: number, h: numb
 }
 
 type Edge = { x0: number; y0: number; x1: number; y1: number };
+/** Flattened outlines of the laid-out text, in box units times `scale` (y down). */
+function layoutEdges(model: FontModel, layout: StickerLayout, scale: number): Edge[] {
+  const k = (layout.size / model.metrics.unitsPerEm) * scale;
+  const edges: Edge[] = [];
+  for (const line of layout.lines) {
+    let pen = line.x * scale;
+    const base = line.baseline * scale;
+    for (const g of line.glyphs) {
+      const ox = pen;
+      for (const c of g.contours) flatten(c, (x, y) => [ox + x * k, base - y * k], edges);
+      pen += g.advanceWidth * k;
+    }
+  }
+  return edges;
+}
+/**
+ * Fill tool hit test (R8.3): is the point (box units, from the box's top left) inside the ink of
+ * the letters, laid out as on the canvas? Nonzero rule, like the font itself.
+ */
+export function letterAt(model: FontModel, text: string, box: { w: number; h: number }, x: number, y: number): boolean {
+  const edges = layoutEdges(model, layoutSticker(model, text, box.w, box.h), 1);
+  let wind = 0;
+  for (const e of edges) {
+    if ((e.y0 <= y) === (e.y1 <= y)) continue;
+    const xc = e.x0 + ((y - e.y0) * (e.x1 - e.x0)) / (e.y1 - e.y0);
+    if (xc > x) wind += e.y1 > e.y0 ? 1 : -1;
+  }
+  return wind !== 0;
+}
 
 function flatten(c: Contour, map: (x: number, y: number) => [number, number], out: Edge[]): void {
   let [px, py] = map(c.start.x, c.start.y);
@@ -107,22 +136,12 @@ export function renderSticker(
   model: FontModel,
   text: string,
   box: { w: number; h: number },
-  colors: { primary: string; secondary: string },
+  colors: { text: string; secondary: string; background: string | null },
   scale = STICKER_SCALE,
 ): StickerPixels {
   const layout = layoutSticker(model, text, box.w, box.h);
-  const k = (layout.size / model.metrics.unitsPerEm) * scale;
   const r = (BORDER_RATIO * layout.size * scale) / 2;
-  const edges: Edge[] = [];
-  for (const line of layout.lines) {
-    let pen = line.x * scale;
-    const base = line.baseline * scale;
-    for (const g of line.glyphs) {
-      const ox = pen;
-      for (const c of g.contours) flatten(c, (x, y) => [ox + x * k, base - y * k], edges);
-      pen += g.advanceWidth * k;
-    }
-  }
+  const edges = layoutEdges(model, layout, scale);
   // Image bounds: the box at 2x, plus any ink and border outside it.
   let minX = 0, minY = 0, maxX = box.w * scale, maxY = box.h * scale;
   for (const e of edges) {
@@ -195,17 +214,20 @@ export function renderSticker(
     }
   }
 
-  // Letters over the border, anti-aliased by distance. Straight (not premultiplied) alpha for PNG.
-  const P = hex(colors.primary), S = hex(colors.secondary);
+  // Letters over the border over the background, anti-aliased by distance. Straight (not
+  // premultiplied) alpha for PNG. No background colour poured: transparent (R8.4).
+  const P = hex(colors.text), S = hex(colors.secondary);
+  const B = colors.background === null ? null : hex(colors.background);
   const rgba = new Uint8Array(W * H * 4);
   for (let i = 0; i < W * H; i++) {
     const d = dist[i];
     const fa = inside[i] ? Math.min(1, 0.5 + d) : Math.max(0, 0.5 - d);
     const ba = inside[i] ? 1 : Math.min(1, Math.max(0, r + 0.5 - d));
     const sb = ba * (1 - fa);
-    const a = fa + sb;
+    const bg = B ? 1 - fa - sb : 0;
+    const a = fa + sb + bg;
     if (a <= 0) continue;
-    for (let c = 0; c < 3; c++) rgba[i * 4 + c] = Math.round((P[c] * fa + S[c] * sb) / a);
+    for (let c = 0; c < 3; c++) rgba[i * 4 + c] = Math.round((P[c] * fa + S[c] * sb + (B ? B[c] * bg : 0)) / a);
     rgba[i * 4 + 3] = Math.round(a * 255);
   }
   return { width: W, height: H, rgba };

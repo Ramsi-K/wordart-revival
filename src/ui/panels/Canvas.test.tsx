@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useReducer, useMemo } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { StudioContext } from '../state/StudioContext';
 import { DEFAULT_DOC, DEFAULT_VIEW, initialState, reducer } from '../state/studio';
-import type { Doc, StudioState } from '../state/studio';
+import type { Action, Doc, StudioState } from '../state/studio';
 import { StudioApp } from '../StudioApp';
 import { Canvas, CAPTION } from './Canvas';
 // Only the network is mocked: the font bytes come from public/fonts.
@@ -25,12 +25,14 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 let latest: StudioState;
+let latestDispatch: (a: Action) => void;
 function Harness({ doc = DEFAULT_DOC, view = {} }: { doc?: Doc; view?: Partial<typeof DEFAULT_VIEW> }) {
   const [state, dispatch] = useReducer(reducer, doc, (d) => {
     const s = initialState(d);
     return { ...s, view: { ...s.view, ...view } };
   });
   latest = state;
+  latestDispatch = dispatch;
   const ctx = useMemo(() => ({ state, dispatch }), [state]);
   return (
     <StudioContext.Provider value={ctx}>
@@ -45,9 +47,10 @@ describe('Canvas and text box (R6)', () => {
     expect(screen.getByRole('textbox', { name: 'Preview text' }).textContent).toBe('MAKE SOME MISCHIEF');
     expect(screen.getByText(CAPTION)).toBeTruthy();
   });
-  it('draws the text in the primary colour with 8 handles (R6.3, R6.5)', () => {
+  it('draws the text in the text colour (black by default) on a white background, with 8 handles (R6.3, R6.5)', () => {
     render(<Harness />);
-    expect(screen.getByRole('textbox', { name: 'Preview text' }).style.color).toBe('rgb(122, 31, 162)');
+    expect(screen.getByRole('textbox', { name: 'Preview text' }).style.color).toBe('rgb(0, 0, 0)');
+    expect(screen.getByTestId('canvas-stage').style.background).toBe('rgb(255, 255, 255)');
     expect(box().querySelectorAll('.handle').length).toBe(8);
   });
   it('dragging the body moves the box as one undo step, inside the canvas (R6.3, R6.4)', () => {
@@ -125,5 +128,64 @@ describe('Canvas and text box (R6)', () => {
       await new Promise((r) => setTimeout(r, 300));
     });
     expect(screen.getByRole('textbox', { name: 'Preview text' }).textContent).toBe('MAKE SOME MISCHIEF');
+  });
+});
+describe('Fill tool (R8.2, R8.3)', () => {
+  const fillDoc: Doc = { ...DEFAULT_DOC, text: 'I', colors: { ...DEFAULT_DOC.colors, primary: '#ff0000', secondary: '#0000ff' } };
+  const stage = () => screen.getByTestId('canvas-stage');
+  // jsdom puts the stage at client (0, 0), so a canvas point is its client point times the zoom.
+  const pourAt = (x: number, y: number, button = 0) =>
+    fireEvent.pointerDown(screen.getByTestId('canvas-viewport'), {
+      clientX: x * latest.view.zoom, clientY: y * latest.view.zoom, button, pointerId: 1,
+    });
+  const ready = async () => {
+    render(<Harness doc={fillDoc} view={{ tool: 'fill', zoom: 1 }} />);
+    await waitFor(() => expect(stage().dataset.letters).toBe('outlines'));
+  };
+  const centre = { x: fillDoc.box.x + fillDoc.box.w / 2, y: fillDoc.box.y + fillDoc.box.h / 2 };
+  it('shows the paint-can cursor class over the canvas', () => {
+    render(<Harness view={{ tool: 'fill' }} />);
+    expect(screen.getByTestId('canvas-viewport').classList.contains('tool-fill')).toBe(true);
+  });
+  it('left click on a letter pours the primary colour into the text, one undo step', async () => {
+    await ready();
+    pourAt(centre.x, centre.y);
+    expect(latest.history.present.colors).toEqual({ ...fillDoc.colors, text: '#ff0000' });
+    expect(latest.history.past.length).toBe(1);
+    expect(screen.getByRole('textbox', { name: 'Preview text' }).style.color).toBe('rgb(255, 0, 0)');
+  });
+  it('left click beside the letters, inside the text box, pours into the background (glyph hit test)', async () => {
+    await ready();
+    pourAt(fillDoc.box.x + 2, fillDoc.box.y + 2);
+    expect(latest.history.present.colors).toEqual({ ...fillDoc.colors, background: '#ff0000' });
+    expect(stage().style.background).toBe('rgb(255, 0, 0)');
+  });
+  it('right click pours the secondary colour and the browser menu is suppressed', async () => {
+    await ready();
+    pourAt(10, 10, 2);
+    expect(latest.history.present.colors.background).toBe('#0000ff');
+    pourAt(centre.x, centre.y, 2);
+    expect(latest.history.present.colors.text).toBe('#0000ff');
+    expect(latest.history.past.length).toBe(2);
+    expect(fireEvent.contextMenu(screen.getByTestId('canvas-viewport'))).toBe(false);
+  });
+  it('each pour undoes on its own', async () => {
+    await ready();
+    pourAt(10, 10);
+    pourAt(centre.x, centre.y, 2);
+    act(() => latestDispatch({ type: 'undo' }));
+    expect(latest.history.present.colors).toEqual({ ...fillDoc.colors, background: '#ff0000' });
+    act(() => latestDispatch({ type: 'undo' }));
+    expect(latest.history.present.colors).toEqual(fillDoc.colors);
+  });
+  it('clicks outside the canvas area do nothing', async () => {
+    await ready();
+    pourAt(5000, 5000);
+    expect(latest.history.past.length).toBe(0);
+  });
+  it('other tools do not pour', () => {
+    render(<Harness doc={fillDoc} view={{ tool: 'select', zoom: 1 }} />);
+    pourAt(10, 10);
+    expect(latest.history.present.colors).toEqual(fillDoc.colors);
   });
 });

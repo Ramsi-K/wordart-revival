@@ -12,6 +12,7 @@ import { StatusBar } from './chrome/StatusBar';
 import { useShortcuts } from './chrome/useShortcuts';
 import { AlphabetWindow } from './panels/AlphabetWindow';
 import { Canvas } from './panels/Canvas';
+import { Palette } from './panels/Palette';
 import { StudioContext, useStudio } from './state/StudioContext';
 import { chooseStartDoc, saveAutosave, sharePayload } from './state/persist';
 import type { StartDoc } from './state/persist';
@@ -85,7 +86,9 @@ function Shell({ warning }: { warning?: string }) {
             </main>
           </div>
           <div className="studio-bottom">
-            <div className="studio-palette" role="group" aria-label="Colour palette" />
+            <div className="studio-palette">
+              <Palette />
+            </div>
             <button type="button" className="download-button" onClick={() => runAction('file.download', studio)}>
               Download font
             </button>

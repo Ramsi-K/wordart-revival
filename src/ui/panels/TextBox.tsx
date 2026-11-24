@@ -94,7 +94,7 @@ export function TextBox({ family, originalFamily }: Props) {
         style={{
           ...textStyle,
           fontFamily: family ? `'${family}', sans-serif` : 'sans-serif',
-          color: colors.primary,
+          color: colors.text,
           opacity: family ? 1 : 0,
         }}
         contentEditable={isEditing || canEdit ? 'plaintext-only' : false}
