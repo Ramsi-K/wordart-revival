@@ -62,6 +62,14 @@ describe('exportFont', () => {
     const order = [...CHARSET, ' '].map((c) => parsed.charToGlyphIndex(c));
     expect(order).toEqual(order.map((_, i) => i + 1));
   });
+  it('names every glyph with a valid, unique PostScript name (standard names for digits and symbols)', () => {
+    const font = opentype.parse(exportFont(model, names, starter));
+    const all = Array.from({ length: font.glyphs.length }, (_, i) => font.glyphs.get(i).name);
+    for (const n of all) expect(n, String(n)).toMatch(/^[A-Za-z.][A-Za-z0-9._]*$/);
+    expect(new Set(all).size).toBe(all.length);
+    const byChar = (c: string) => font.glyphs.get(font.charToGlyphIndex(c)).name;
+    expect([byChar('a'), byChar('A'), byChar('0'), byChar('('), byChar('#'), byChar(' ')]).toEqual(['a', 'A', 'zero', 'parenleft', 'numbersign', 'space']);
+  });
   it('keeps every advance width through export and re-import', () => {
     const again = loadFont(bytes, starter.id);
     expect(again.glyphs.map((g) => [g.char, g.advanceWidth])).toEqual(

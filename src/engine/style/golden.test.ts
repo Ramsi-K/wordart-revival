@@ -152,5 +152,5 @@ describe('golden examples (R9.3)', () => {
         `approval (R9.4); any difference not caused by a known fix (R2.6, R3.9) is an engine bug. ` +
         `Comparison (grey = reference, red = new): ${file}\n${lines}`,
     );
-  }, 120_000);
+  }, 300_000); // 76 characters: about 55 s alone, up to 2.5x longer when the full suite runs in parallel
 });

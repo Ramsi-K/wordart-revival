@@ -23,9 +23,22 @@ function toPath(contours: Contour[]): opentype.Path {
   return path;
 }
 
+/**
+ * Standard (Adobe Glyph List) names for every non-letter in the character set. CFF glyph names
+ * must be valid PostScript names: "(" and ")" are delimiters, and apps and validators expect
+ * "zero", "period" and so on. Letters are their own standard names.
+ */
+export const GLYPH_NAMES: Readonly<Record<string, string>> = {
+  ' ': 'space', '0': 'zero', '1': 'one', '2': 'two', '3': 'three', '4': 'four', '5': 'five',
+  '6': 'six', '7': 'seven', '8': 'eight', '9': 'nine', '.': 'period', ',': 'comma',
+  ';': 'semicolon', ':': 'colon', '!': 'exclam', '?': 'question', "'": 'quotesingle',
+  '"': 'quotedbl', '-': 'hyphen', '(': 'parenleft', ')': 'parenright', '&': 'ampersand',
+  '@': 'at', '#': 'numbersign',
+};
+export const glyphName = (ch: string): string => GLYPH_NAMES[ch] ?? ch;
 function toGlyph(g: GlyphModel): opentype.Glyph {
   return new opentype.Glyph({
-    name: g.char === ' ' ? 'space' : g.char,
+    name: glyphName(g.char),
     unicode: g.unicode,
     advanceWidth: g.advanceWidth,
     path: toPath(g.contours),
