@@ -1,6 +1,19 @@
 # DevLog
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 5 (2026-11-25): Spec 6 task 10, Help, README and DevLog
+
+**What was done.**
+- How to use and Install your font now say which characters the font contains: 26 capitals, 26 lowercase letters, 10 digits and 14 symbols. The text is built from `CHARSET` in `src/engine/charset.ts`, so the dialogs cannot drift from what the export holds.
+- The README says what the downloaded font contains (76 characters) and that characters like `%` are left out.
+
+**Kiro features used.**
+- **Spec tasks.** Requirement R7.3 and the task text named the two dialogs and the files to change, so this was a small, precise edit.
+- **Tests.** One new Help dialog test checks both dialogs against the character groups.
+
+**What surprised us.** Nothing broke. The Help text could have been typed by hand, but reading it from the engine constants is one less thing to keep in sync.
+
+**What is next.** Task 11 (golden references for the new characters, stops for Ramsi's approval), then the final check.
 ## Day 5 (2026-11-25): Spec 6 task 9, Alphabet panel tabs
 **What was done.**
 - The Alphabet panel has three tabs: `ABC`, `abc` and `123 & symbols` (24 characters). The open tab is kept in `view.alphabet.tab`, default `ABC`, and survives closing and reopening the panel. The grid keeps 7 columns and 11px text. The panel grew about 10 px for the tab row.

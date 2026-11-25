@@ -2,6 +2,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
+import { CAPITALS, DIGITS, LOWERCASE, SYMBOLS } from '../../engine/charset';
 import { STARTER_FONTS } from '../../fonts/catalog';
 import { SHORTCUTS } from '../shortcuts';
 import { DialogHost } from './DialogHost';
@@ -41,6 +42,14 @@ describe('Help dialogs (R13.2)', () => {
     expect(d.textContent).toContain('Font Book');
   });
 
+  it.each([/^How to use/, /^Install your font/])('%s lists the character set the font contains (R7.3)', async (item) => {
+    await openHelp(item);
+    const text = screen.getByRole('dialog').textContent ?? '';
+    for (const part of [CAPITALS, LOWERCASE, DIGITS, SYMBOLS.split('').join(' ')]) expect(text).toContain(part);
+    expect(text).toContain('26 capitals');
+    expect(text).toContain('26 lowercase letters');
+    expect(text).toContain('10 digits');
+  });
   it('Keyboard shortcuts is generated from the shortcut table', async () => {
     await openHelp(/^Keyboard shortcuts/);
     const d = screen.getByRole('dialog', { name: 'Keyboard shortcuts' });

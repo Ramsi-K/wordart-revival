@@ -101,7 +101,7 @@ Tasks 5 and 11 stop for Ramsi's choices.
     the tab is remembered when the panel closes and reopens.
   - _Requirements: R7.2_
 
-- [ ] 10. Help, README and DevLog
+- [x] 10. Help, README and DevLog
   - How to use and Install your font list the character set (R7.3). README: what the downloaded
     font contains.
   - DevLog entry for the spec so far.

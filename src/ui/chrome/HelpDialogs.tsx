@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { CAPITALS, DIGITS, LOWERCASE, SYMBOLS } from '../../engine/charset';
 import { STARTER_FONTS } from '../../fonts/catalog';
 import { useStudio } from '../state/StudioContext';
 import { SHORTCUTS } from '../shortcuts';
@@ -24,6 +25,14 @@ function HelpWindow({ title, width, children }: { title: string; width: number; 
   );
 }
 
+/** The characters the downloaded font contains (R7.3), read from the engine's character set. */
+function CharacterList() {
+  return (
+    <p>
+      The font contains {CAPITALS.length} capitals ({CAPITALS}), {LOWERCASE.length} lowercase letters ({LOWERCASE}), {DIGITS.length} digits ({DIGITS}) and these symbols: {SYMBOLS.split('').join(' ')}
+    </p>
+  );
+}
 function HowToUse() {
   return (
     <HelpWindow title="How to use" width={460}>
@@ -36,6 +45,7 @@ function HowToUse() {
       <p>
         Colours and sticker styles are for the canvas and the sticker image only, so the downloaded font never contains them.
       </p>
+      <CharacterList />
     </HelpWindow>
   );
 }
@@ -44,6 +54,7 @@ function InstallFont() {
   return (
     <HelpWindow title="Install your font" width={460}>
       <p>Download your font first. It is an .otf file.</p>
+      <CharacterList />
       <p>
         <strong>Windows:</strong>
       </p>

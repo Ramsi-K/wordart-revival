@@ -12,7 +12,8 @@ for the coder notes and reviews of every task Kiro built in a workflow.
 
 ![The Studio with the Cathedral preset: font effects on the Font row, an arched WordArt shape with 3D depth, and the A-Z of the downloadable font in the Alphabet panel](docs/images/studio.png)
 
-- **Download font** saves the letters in the Alphabet panel as a real, installable `.otf`.
+- **Download font** saves a real, installable `.otf`. It contains 76 characters: capitals A-Z, lowercase a-z,
+  digits 0-9 and the symbols `. , ; : ! ? ' " - ( ) & @ #`. Other characters, such as `%`, are not in the font.
 - **Download sticker (.png)** saves the picture on the canvas, with its WordArt shape, colours,
   3D depth and shadow.
 
