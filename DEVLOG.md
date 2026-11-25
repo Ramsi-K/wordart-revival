@@ -342,7 +342,7 @@ again: `npx vitest run src/ui src/engine/style/golden.test.ts` passed 24 files a
 tests with the golden examples unchanged, and the build passed, all without memory
 trouble. `check-kiro-not-ignored` still guards `.kiro/` for the submission.
 **Spec ambiguity choices.** The itch.io page URL in the README
-(`ramsi-k.itch.io/wordart-revival`) is a placeholder assumption, to be corrected once
+(`ramsi-k.itch.io/wordart-font-generator`) is a placeholder assumption, to be corrected once
 Ramsi creates the page. The zip is not committed. design.md got a short note.
 **What surprised us.** Nothing broke. The full `npm test` was skipped in the coder step
 on purpose, per the steering rule, and runs at the final check.
