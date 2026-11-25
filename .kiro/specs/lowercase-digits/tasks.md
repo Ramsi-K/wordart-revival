@@ -117,7 +117,7 @@ Tasks 5 and 11 stop for Ramsi's choices.
   - Tests: golden test passes on the full set.
   - _Requirements: R8.2_
 
-- [ ] 12. Final check
+- [x] 12. Final check
   - Full suite once (`timeout 3000 npm test`) and `npm run test:perf`.
   - FontForge validation of one exported font per starter with a few effects: no open or
     wrong-direction contours.

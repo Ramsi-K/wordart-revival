@@ -203,3 +203,23 @@ Alphabet tab. The download builds all 77 characters once and can show a short "b
 - The pilot's "hole pokes out" at +200 thickening (Abril `g`, two Surprise styles) is a counter
   closing and flipping under heavy thickening, which R2.3 allows. Capitals do the same today
   (Poppins `A` at Diagonal +200, Creepster `A D Q R` at Inner +200), so it was left alone.
+## Final check (task 12, Day 5)
+- Full suite (`npm test`): 60 files, 875 tests, all passed, 496 s. `npm run test:perf`: 2 files,
+  4 tests passed. The golden test passes on all 76 characters.
+- `npm run build` and `npm run zip:itch`: built, `wordart-revival-itch.zip` 26 files, 743 KiB.
+  The JS bundle is 617 kB (186.8 kB gzip), which triggers Vite's 500 kB chunk notice only.
+- FontForge, one export per starter (Poppins, Bungee, Abril Fatface, Creepster, Source Sans 3,
+  Zilla Slab) with Melt 60, Rough 10, Corners 20 and Outline 30 stacked: every font re-opens with
+  78 glyphs (76 characters, `.notdef`, `space`), **0 open contours, no wrong-direction flag**.
+  Self-intersection is flagged on 72 to 76 glyphs per font. That is expected (Outline and Rough
+  overlap ink on purpose). "Too many points (PostScript limit 1500)" is flagged on 7 (Creepster)
+  to 45 (Abril Fatface) glyphs, from Melt plus Outline adding points. Open question, not fixed:
+  whether to cap point counts for the heaviest stacks.
+- FontForge also flags a "bad glyph name" on the 13 punctuation glyphs, because the engine names
+  glyphs by the literal character (`,` `@` `#` ...). Not changed here. Naming them `uniXXXX`
+  would be a small export change for a later decision.
+- Playwright through the Studio on Bungee: typed `Hello World 2026! a@b #1 (x)` (kept as typed
+  in the box), switched all three Alphabet tabs, "Download font" opened the name dialog and
+  saved `MixedCaseCheck-Regular.otf` in about 0.5 s (76 of 76 characters in the cmap, family and
+  PostScript name renamed), "Download sticker (.png)" saved `wordart-style-sticker.png`. No page
+  errors. Bungee draws lowercase in capital shapes, so its `abc` tab looks like `ABC`.

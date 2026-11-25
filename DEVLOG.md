@@ -1,6 +1,18 @@
 # DevLog
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 5 (2026-11-25): Spec 6 task 12, final check
+**What was done.**
+- Full suite: 60 files, 875 tests passed in 496 s. `npm run test:perf`: 4 tests passed. The golden test passes on all 76 characters and no reference was touched.
+- `npm run zip:itch` built the app and a 26-file, 743 KiB zip.
+- FontForge opened one effect-laden export for each of the 6 starter fonts (Melt 60, Rough 10, Corners 20 and Outline 30 stacked): 78 glyphs each, 0 open contours, no wrong-direction contours.
+- A browser run through the Studio typed mixed-case text, opened all three Alphabet tabs and saved both downloads. The font had 76 of 76 characters and was renamed.
+**Kiro features used.**
+- **Spec task.** Task 12 listed each check, so the run was a checklist and the results went into `research.md`.
+- **Reviewer agent.** Approved, and caught that this DEVLOG entry was missing. It also confirmed the two open findings below.
+- **FontForge and Playwright MCP.** FontForge inspected the exported fonts. Playwright drove the real Studio, not a mock.
+**What surprised us.** The heaviest stacks (Melt plus Outline) pass 1500 points on 7 glyphs in Creepster and 45 in Abril Fatface, which is FontForge's PostScript limit. Exports still re-parse. Also, 13 punctuation glyphs are named by the literal character, and FontForge flags the names. Neither is fixed. Both are recorded in `research.md` for Ramsi to decide.
+**What is next.** Ramsi decides on a point cap and `uniXXXX` glyph names. Spec 6 is otherwise done.
 ## Day 5 (2026-11-25): Spec 6 task 11, golden references for the new characters
 
 **What was done.**
