@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import * as fc from 'fast-check';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { STARTER_FONTS } from '../../fonts/catalog';
+import { CAPITALS } from '../charset';
 import { flatten, signedArea } from '../geometry';
 import { loadFont } from '../load';
 import type { Contour, FontModel, GlyphModel, Point } from '../types';
@@ -21,7 +22,7 @@ const ctxOf = (m: FontModel): StageContext => {
 beforeAll(() => {
   for (const f of STARTER_FONTS) {
     const b = readFileSync(join(process.cwd(), 'public', 'fonts', f.id, f.file));
-    models.set(f.id, tagModel(loadFont(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer, f.id)));
+    models.set(f.id, tagModel(loadFont(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer, f.id, CAPITALS))); // capitals only until task 3 of spec 6 (zones)
   }
 });
 

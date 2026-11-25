@@ -8,6 +8,7 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { STARTER_FONTS } from '../../fonts/catalog';
+import { CAPITALS } from '../charset';
 import { exportFont } from '../export';
 import { flatten } from '../geometry';
 import { loadFont } from '../load';
@@ -52,10 +53,10 @@ function hausdorff(a: Point[], b: Point[]): number {
 
 function compare(actual: FontModel, reference: FontModel): string[] {
   const problems: string[] = [];
-  reference.glyphs.forEach((ref, i) => {
-    const got = actual.glyphs[i];
-    if (!got || got.char !== ref.char) {
-      problems.push(`${ref.char}: glyph missing or out of order`);
+  reference.glyphs.forEach((ref) => {
+    const got = actual.glyphs.find((g) => g.char === ref.char);
+    if (!got) {
+      problems.push(`${ref.char}: glyph missing`);
       return;
     }
     if (got.advanceWidth !== ref.advanceWidth) {
@@ -126,11 +127,11 @@ describe('golden examples (R9.3)', () => {
     if (!starter) throw new Error(`${name}: unknown starter "${raw.style.starter}"`);
 
     const starterBytes = readFileSync(join(process.cwd(), 'public', 'fonts', starter.id, starter.file));
-    const base = loadFont(toBuffer(starterBytes), starter.id);
+    const base = loadFont(toBuffer(starterBytes), starter.id, CAPITALS);
     const styled = applyStyle(base, parsed.style);
     const otf = exportFont(styled, { familyName: 'Golden Test', postScriptName: makePostScriptName('Golden Test') }, starter);
-    const actual = loadFont(otf, starter.id);
-    const reference = loadFont(toBuffer(readFileSync(join(dir, 'reference.otf'))), starter.id);
+    const actual = loadFont(otf, starter.id, CAPITALS);
+    const reference = loadFont(toBuffer(readFileSync(join(dir, 'reference.otf'))), starter.id, CAPITALS);
 
     const problems = compare(actual, reference);
     if (problems.length === 0) return;

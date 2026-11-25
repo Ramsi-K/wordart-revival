@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { it } from 'vitest';
 import { exportFont } from '../src/engine/export';
 import { loadFont } from '../src/engine/load';
+import { CAPITALS } from '../src/engine/charset';
 import { makePostScriptName } from '../src/engine/naming';
 import { STARTER_FONTS } from '../src/fonts/catalog';
 import { DEFAULT_STYLE, applyStyle, surprise, type Style } from '../src/engine/style';
@@ -35,7 +36,7 @@ it('exports one font per effect', () => {
   const load = (id: string) => {
     const s = STARTER_FONTS.find((x) => x.id === id)!;
     const b = readFileSync(join(__dirname, '../public/fonts', s.id, s.file));
-    return { s, m: loadFont(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer, s.id) };
+    return { s, m: loadFont(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer, s.id, CAPITALS) };
   };
   const write = (label: string, id: string, style: Style) => {
     const { s, m } = load(id);

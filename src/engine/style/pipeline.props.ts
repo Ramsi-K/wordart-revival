@@ -8,6 +8,7 @@ import fc from 'fast-check';
 import * as opentype from 'opentype.js';
 import { describe, expect, it } from 'vitest';
 import { STARTER_FONTS } from '../../fonts/catalog';
+import { CHARSET } from '../charset';
 import { exportFont } from '../export';
 import { flatten } from '../geometry';
 import { loadFont } from '../load';
@@ -76,7 +77,7 @@ export function pipelineProperties(id: string): void {
       );
     }, 300_000);
 
-    it('P3: any style exports, re-parses, has A-Z, finite coordinates, whole widths', () => {
+    it('P3: any style exports, re-parses, has the whole character set, finite coordinates, whole widths', () => {
       fc.assert(
         fc.property(arbStyle, (s) => {
           const out = applyStyle(m, s);
@@ -85,7 +86,7 @@ export function pipelineProperties(id: string): void {
             for (const c of g.contours) for (const p of flatten(c, 4)) expect(Number.isFinite(p.x) && Number.isFinite(p.y)).toBe(true);
           }
           const font = opentype.parse(exportOf(out));
-          for (let i = 0; i < 26; i++) expect(font.charToGlyphIndex(String.fromCharCode(65 + i))).toBeGreaterThan(0);
+          for (const c of CHARSET) expect(font.charToGlyphIndex(c)).toBeGreaterThan(0);
           expect(font.glyphs.length).toBe(out.glyphs.length + 1);
           for (let i = 0; i < font.glyphs.length; i++) {
             const g = font.glyphs.get(i);

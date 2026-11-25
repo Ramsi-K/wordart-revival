@@ -4,6 +4,7 @@ import fc from 'fast-check';
 import * as opentype from 'opentype.js';
 import { describe, expect, it } from 'vitest';
 import { STARTER_FONTS } from '../fonts/catalog';
+import { CAPITALS, CHARSET } from './charset';
 import { flatten, samplePoints, signedArea } from './geometry';
 import { FontLoadError, MissingGlyphsError, commandsToContours, loadFont } from './load';
 import { contoursToCommands } from './path-commands';
@@ -180,7 +181,7 @@ describe('commandsToContours properties', () => {
   });
 });
 
-const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const ALPHABET = CAPITALS;
 
 describe('loadFont (real starter fonts)', () => {
   const read = (id: string): ArrayBuffer => {
@@ -190,13 +191,14 @@ describe('loadFont (real starter fonts)', () => {
     return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
   };
 
-  it.each(STARTER_FONTS.map((f) => f.id))('%s loads with A-Z plus space', (id) => {
+  it.each(STARTER_FONTS.map((f) => f.id))('%s loads with the whole character set plus space', (id) => {
     const model = loadFont(read(id), id);
     expect(model.starterId).toBe(id);
-    expect(model.glyphs.map((g) => g.char).join('')).toBe(`${ALPHABET} `);
-    expect(model.glyphs.slice(0, 26).every((g) => g.contours.length > 0)).toBe(true);
-    expect(model.glyphs[26].contours).toEqual([]);
-    expect(model.glyphs[26].advanceWidth).toBeGreaterThan(0);
+    expect(model.glyphs.map((g) => g.char).join('')).toBe(`${CHARSET} `);
+    expect(model.glyphs).toHaveLength(77);
+    expect(model.glyphs.slice(0, 76).every((g) => g.contours.length > 0)).toBe(true);
+    expect(model.glyphs[76].contours).toEqual([]);
+    expect(model.glyphs[76].advanceWidth).toBeGreaterThan(0);
     expect(model.metrics.unitsPerEm).toBeGreaterThan(0);
   });
 
@@ -245,7 +247,7 @@ describe('loadFont (real starter fonts)', () => {
     }
   });
 
-  it('lists every missing letter in MissingGlyphsError', () => {
+  it('lists every missing character in MissingGlyphsError', () => {
     const glyphs = [new opentype.Glyph({ name: '.notdef', advanceWidth: 500, path: new opentype.Path() })];
     for (const c of 'ABCDEFGHIJKLMNOPQRSTUVWXY'.replace(/[CQ]/g, '')) {
       const path = new opentype.Path();
@@ -264,12 +266,20 @@ describe('loadFont (real starter fonts)', () => {
       glyphs,
     });
     try {
-      loadFont(font.toArrayBuffer(), 'partial');
+      loadFont(font.toArrayBuffer(), 'partial', CAPITALS);
       expect.unreachable();
     } catch (e) {
       expect(e).toBeInstanceOf(MissingGlyphsError);
       expect((e as MissingGlyphsError).missing).toEqual(['C', 'Q', 'Z']);
       expect((e as MissingGlyphsError).file).toBe('partial');
+    }
+    // By default the whole character set is required, so the lowercase, digits and symbols are listed too.
+    try {
+      loadFont(font.toArrayBuffer(), 'partial');
+      expect.unreachable();
+    } catch (e) {
+      const missing = (e as MissingGlyphsError).missing;
+      expect(missing).toEqual(Array.from(CHARSET).filter((c) => !CAPITALS.includes(c) || 'CQZ'.includes(c)));
     }
   });
 });

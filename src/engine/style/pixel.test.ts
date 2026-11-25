@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import fc from 'fast-check';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { STARTER_FONTS } from '../../fonts/catalog';
+import { CAPITALS } from '../charset';
 import { flatten, signedArea } from '../geometry';
 import { loadFont } from '../load';
 import type { FontModel } from '../types';
@@ -14,7 +15,7 @@ const models = new Map<string, FontModel>();
 beforeAll(() => {
   for (const f of STARTER_FONTS) {
     const b = readFileSync(join(process.cwd(), 'public', 'fonts', f.id, f.file));
-    models.set(f.id, loadFont(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer, f.id));
+    models.set(f.id, loadFont(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer, f.id, CAPITALS)); // capitals only until task 6 of spec 6 (Pixel maximums)
   }
 });
 const ids = STARTER_FONTS.map((f) => f.id);

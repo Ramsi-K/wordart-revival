@@ -1,5 +1,30 @@
 # DevLog
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 5 (2026-11-25): Spec 6 task 2, the character set in the engine and the export
+**What was done.**
+- New `src/engine/charset.ts` defines capitals, lowercase, digits and symbols once. `CHARSET` has
+  76 characters, and `groupOf` tells which group a character belongs to.
+- `loadFont` now takes the characters to load and defaults to all 76. `MissingGlyphsError` lists the
+  missing characters, not letters. The export writes 77 glyphs (76 plus `.notdef`) in `CHARSET` order.
+- The export checks in `.kiro/steering/font-engine.md` now say "the character set" instead of A-Z.
+- The golden test compares by character and still loads with capitals only.
+- The app is unchanged for users. The Studio, the playground, the golden tool and the effects export
+  all pass the capitals explicitly, so the text box and the 10 golden references stay on A-Z until task 8.
+**Kiro features used.**
+- **Reviewer agent.** Round 1 caught that flipping the `loadFont` default meant four call sites would
+  quietly start loading lowercase and symbols. The coder passed the capitals at each one, and the
+  reviewer then approved. A one-word default change would have changed the app without a failing test.
+- **Specs.** Task 2 said "the app is unchanged for users", so the reviewer had a concrete line to check
+  the diff against, and `git status` showed no change under the golden folders.
+- **Steering.** The font-engine rule file is edited as part of the task, so the rules and the code
+  changed together.
+**What surprised us.**
+- With 76 characters, 8 tests in `stroke.test.ts` and `pixel.test.ts` failed. Top/Bottom still use
+  capital height until task 3, and Pixel erases `-` until task 6. Those two files now load capitals
+  only, with a comment naming the task that restores the full set. The engine was not changed to hide it.
+- Checks: 66 targeted tests, then 343 UI and golden tests, and the build, all pass. The full suite ran
+  once before the last two test-file edits, and has to run once more before the spec closes.
+**What is next.** Task 3: font zones and Top/Bottom rule B.
 ## Day 5 (2026-11-25): Spec 6 task 1, the other four starter fonts
 
 **What was done.**

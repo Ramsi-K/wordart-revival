@@ -47,7 +47,7 @@
 
 ## Export checks
 
-- Every export must re-parse with `opentype.js` and contain A-Z.
+- Every export must re-parse with `opentype.js` and contain the character set (`CHARSET` in `src/engine/charset.ts`, 76 characters).
 - Compare glyph count and advance widths against the **edited font that was meant
   to be exported**, not against the starter font.
 - Exported family names must differ from the starter font's name (OFL reserved-name rule),
@@ -58,7 +58,7 @@
 
 - The default style leaves outlines unchanged.
 - The same style applied twice gives identical results.
-- Any in-range style exports a font with A-Z and finite coordinates.
+- Any in-range style exports a font with the character set and finite coordinates.
 - Thinning never turns a stroke inside out.
 - Export then re-import gives the same glyph count and the same advance widths
   as the edited font that was exported.

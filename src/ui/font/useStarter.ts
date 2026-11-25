@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { loadFont } from '../../engine/load';
+import { CAPITALS } from '../../engine/charset';
 import type { FontModel } from '../../engine/types';
 import { STARTER_FONTS } from '../../fonts/catalog';
 import { starterFontUrl } from '../../fonts/url';
@@ -16,7 +17,7 @@ export function loadStarter(id: string): Promise<LoadedStarter> {
       if (!r.ok) throw new Error(`Could not load ${starter.displayName} (${r.status})`);
       return r.arrayBuffer();
     })
-    .then((bytes) => ({ model: loadFont(bytes, id), bytes }));
+    .then((bytes) => ({ model: loadFont(bytes, id, CAPITALS), bytes }));
   // A failed load is not cached, so a retry can succeed.
   p.catch(() => cache.delete(id));
   cache.set(id, p);

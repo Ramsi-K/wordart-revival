@@ -34,7 +34,7 @@ function toGlyph(g: GlyphModel): opentype.Glyph {
 
 /**
  * Build an OpenType/CFF font (`.otf`) from the model (R3.1). Glyph 0 is an
- * empty `.notdef`, then A-Z, then space (R3.7). Contours are reversed into
+ * empty `.notdef`, then the character set in CHARSET order, then space (R3.7). Contours are reversed into
  * CFF winding (R3.2). Name, copyright and license fields carry the credit (R3.5).
  * `unitsPerEm` is passed through unchanged (R3.8).
  */

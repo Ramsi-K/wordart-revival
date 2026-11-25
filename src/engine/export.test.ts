@@ -4,6 +4,7 @@ import fc from 'fast-check';
 import * as opentype from 'opentype.js';
 import { describe, expect, it } from 'vitest';
 import { STARTER_FONTS } from '../fonts/catalog';
+import { CHARSET } from './charset';
 import { exportFont } from './export';
 import { flatten, signedArea } from './geometry';
 import { commandsToContours, loadFont } from './load';
@@ -55,6 +56,18 @@ describe('exportFont', () => {
     expect(parsed.unitsPerEm).toBe(model.metrics.unitsPerEm);
   });
 
+  it('exports 77 glyphs: .notdef, the character set in CHARSET order, then space', () => {
+    expect(model.glyphs.map((g) => g.char).join('')).toBe(`${CHARSET} `);
+    expect(parsed.glyphs.length).toBe(78);
+    const order = [...CHARSET, ' '].map((c) => parsed.charToGlyphIndex(c));
+    expect(order).toEqual(order.map((_, i) => i + 1));
+  });
+  it('keeps every advance width through export and re-import', () => {
+    const again = loadFont(bytes, starter.id);
+    expect(again.glyphs.map((g) => [g.char, g.advanceWidth])).toEqual(
+      model.glyphs.map((g) => [g.char, g.advanceWidth]),
+    );
+  });
   it('writes family name, copyright and license into the name table', () => {
     const n = parsed.names.windows ?? parsed.names.unicode;
     expect(n.fontFamily.en).toBe('Test Remix');

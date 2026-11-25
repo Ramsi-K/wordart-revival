@@ -33,6 +33,6 @@ export type FontModel = {
   /** Catalog id, e.g. "poppins". */
   starterId: string;
   metrics: FontMetrics;
-  /** A-Z in order, then space. */
+  /** The character set in CHARSET order, then space. */
   glyphs: GlyphModel[];
 };

@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { exportFont } from '../engine/export';
 import { loadFont } from '../engine/load';
+import { CAPITALS } from '../engine/charset';
 import { resolveFamilyName } from '../engine/naming';
 import type { FontModel, GlyphModel } from '../engine/types';
 import { STARTER_FONTS } from '../fonts/catalog';
@@ -226,7 +227,7 @@ export function Playground() {
     setMessage('');
     fetch(starterFontUrl(starter))
       .then((r) => r.arrayBuffer())
-      .then((buf) => setModel(loadFont(buf, starter.id)))
+      .then((buf) => setModel(loadFont(buf, starter.id, CAPITALS)))
       .catch((err: unknown) => setMessage(`Could not load ${starter.displayName}: ${String(err)}`));
   }, [starter]);
 

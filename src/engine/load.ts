@@ -1,4 +1,5 @@
 import * as opentype from 'opentype.js';
+import { CHARSET } from './charset';
 import { quadToCubic } from './geometry';
 import { normalizeWinding } from './normalize';
 import type { PathCommand } from './path-commands';
@@ -87,12 +88,12 @@ export class FontLoadError extends Error {
   }
 }
 
-/** One or more of A-Z is missing from the font (R1.4). */
+/** One or more characters of the character set are missing from the font (R1.4). */
 export class MissingGlyphsError extends Error {
   readonly file: string;
   readonly missing: string[];
   constructor(file: string, missing: string[]) {
-    super(`Font "${file}" is missing letters: ${missing.join(', ')}`);
+    super(`Font "${file}" is missing characters: ${missing.join(', ')}`);
     this.name = 'MissingGlyphsError';
     this.file = file;
     this.missing = missing;
@@ -112,18 +113,18 @@ function glyphFor(font: opentype.Font, index: number, char: string): GlyphModel 
 }
 
 /**
- * Parse a starter font into a FontModel: A-Z found through the character map,
- * converted, cleaned and winding-normalized, plus a space glyph (design: load.ts).
- * `starterId` names the file in error messages.
+ * Parse a starter font into a FontModel: the characters `chars` (default: the whole
+ * CHARSET) found through the character map, converted, cleaned and winding-normalized,
+ * plus a space glyph (design: load.ts). `starterId` names the file in error messages.
  */
-export function loadFont(buffer: ArrayBuffer, starterId: string): FontModel {
+export function loadFont(buffer: ArrayBuffer, starterId: string, chars: string = CHARSET): FontModel {
   let font: opentype.Font;
   try {
     font = opentype.parse(buffer);
   } catch (e) {
     throw new FontLoadError(starterId, e instanceof Error ? e.message : String(e));
   }
-  const letters = Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i));
+  const letters = Array.from(chars);
   const indexes = letters.map((c) => font.charToGlyphIndex(c));
   const missing = letters.filter((_, i) => indexes[i] === 0);
   if (missing.length > 0) throw new MissingGlyphsError(starterId, missing);

@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { it } from 'vitest';
 import { exportFont } from '../src/engine/export';
 import { loadFont } from '../src/engine/load';
+import { CAPITALS } from '../src/engine/charset';
 import { resolveFamilyName } from '../src/engine/naming';
 import { STARTER_FONTS } from '../src/fonts/catalog';
 import { applyStyle, readStyle } from '../src/engine/style';
@@ -25,7 +26,7 @@ it('builds golden reference fonts', () => {
     const starter = STARTER_FONTS.find((s) => s.id === st.starter);
     if (!starter) throw new Error(`${name}: unknown starter font ${st.starter}`);
     const buf = readFileSync(join(__dirname, '../public/fonts', starter.id, starter.file));
-    const model = loadFont(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer, starter.id);
+    const model = loadFont(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer, starter.id, CAPITALS);
     const style = readStyle(st);
     if (!style.ok) throw new Error(`${name}: ${style.error}`);
     const edited = applyStyle(model, style.style);

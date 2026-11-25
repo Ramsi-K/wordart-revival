@@ -16,7 +16,7 @@ Tasks 5 and 11 stop for Ramsi's choices.
   - No app or engine code changes.
   - _Requirements: R1, R2_
 
-- [ ] 2. Character set in the engine and the export
+- [x] 2. Character set in the engine and the export
   - `src/engine/charset.ts` (design §1): `CHARSET`, the groups and `groupOf`.
   - `loadFont(buffer, id, chars = CHARSET)`. `MissingGlyphsError` lists the missing characters.
     Export order follows `CHARSET`. Update the `FontModel` doc comment.
