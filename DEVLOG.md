@@ -1,5 +1,36 @@
 # DevLog
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 5 (2026-11-25): Spec 6 task 1, the other four starter fonts
+
+**What was done.**
+- Reran the two-font pilot checks on Bungee, Creepster, Source Sans 3 and Zilla Slab: 160-style
+  checks, coverage, plain, effects, zones and Shapes sheets, and 28 exported fonts (7 per font)
+  validated in FontForge, 77 glyphs each. The 4 check files and 12 sheets are in
+  `.kiro/specs/lowercase-digits/pilot/`, and `research.md` has a new section for them.
+- No app or engine code changed. The build passes and the 11 golden examples are unchanged.
+
+**Kiro features used.**
+- **Workflow steps with a stop condition.** Task 1 said "if a font shows a problem the pilot
+  didn't, stop and report it". The coder stopped on one, Pixel on Zilla Slab, and the
+  orchestrator answered "record it, no engine change". That kept a research task from becoming
+  an engine change.
+- **Reviewer agent.** It checked the timings in `research.md` against the check files (2.41 to
+  2.87 times), and spotted that `checks-sourcesans3.md` lists some Pixel characters twice
+  (`BOPQBOPQ`). It also noticed that the pilot's "nothing goes fully blank" line was true for
+  only two fonts, and the coder had already corrected it.
+- **Specs.** The finding went straight into task 5 as a sentence, so it is in front of Ramsi
+  when she picks the Pixel maximums.
+
+**What surprised us.**
+- On Zilla Slab, Pixel at grid 80 erases `-`, and at grid 120 (its maximum) it erases `: ! ' -`.
+  The spec 3 test only looks at capitals, so nothing would have caught this. No other font loses
+  a character under Pixel.
+- Source Sans 3 capital M under Surprise 9 gets one FontForge wrong-direction flag. It is a
+  self-crossing capital, and the coder says it is not new. The reviewer could not re-run it, so
+  task 2 should confirm it shows in the plain capitals too.
+
+**What is next.** Task 2: the character set in the engine and the export.
+
 ## Day 4 (2026-11-24, evening): Font row, WordArt row, records and a real app icon
 **What was done.**
 - **Toolbars** (`d905d10`, `1aa786d`): Ramsi drew the layout, and Kiro built it.

@@ -8,7 +8,7 @@ once before review. UI tasks (8–10) follow the light test rule in `.kiro/steer
 
 Tasks 5 and 11 stop for Ramsi's choices.
 
-- [ ] 1. Check the other four starter fonts
+- [x] 1. Check the other four starter fonts
   - Rerun the pilot checks from `research.md` (rules, effect sheets, FontForge sample) on Bungee,
     Creepster, Source Sans 3 and Zilla Slab. Add the results to `research.md` and the sheets to
     `pilot/`.
@@ -49,7 +49,9 @@ Tasks 5 and 11 stop for Ramsi's choices.
 - [ ] 5. Pixel maximums (stops for Ramsi)
   - `tools/pixel-ladder.ts` and the `npm run pixel-ladder` script: per starter, all 76 characters
     at grids 40, 50, 60 and so on up to today's maximum (design §4).
-  - **Stop:** send the sheets to Ramsi and wait for her maximum per font.
+  - **Stop:** send the sheets to Ramsi and wait for her maximum per font. Zilla Slab's ladder must
+    show `- : ! '` at every grid (they vanish at 80 and 120 today, see `research.md`), and the
+    maximum she picks for Zilla must keep them visible.
   - Then set `PIXEL_MAX_BY_STARTER` with her choices and the date in the comment.
   - Guard test: no preset or golden example uses a grid above its font's maximum. If one does,
     stop and ask.
