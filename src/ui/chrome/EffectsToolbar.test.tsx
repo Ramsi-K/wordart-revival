@@ -262,11 +262,11 @@ describe('controls (R4.1, R4.4, R4.5, R10.2)', () => {
     );
     await user.click(icon('Pixel'));
     const range = within(screen.getByRole('group', { name: 'Pixel controls' })).getByRole('slider');
-    expect(range.getAttribute('max')).toBe('80');
+    expect(range.getAttribute('max')).toBe('60');
     const box = screen.getByRole('spinbutton', { name: /Pixel size/ });
     fireEvent.change(box, { target: { value: '5' } });
     expect(probe.current!.history.present.style.effects.pixel.grid).toBe(0);
     fireEvent.change(box, { target: { value: '500' } });
-    expect(probe.current!.history.present.style.effects.pixel.grid).toBe(80);
+    expect(probe.current!.history.present.style.effects.pixel.grid).toBe(60);
   });
 });

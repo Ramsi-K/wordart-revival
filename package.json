@@ -14,6 +14,7 @@
     "export:starters": "vitest run --config tools/vitest.export.config.ts tools/export-starters.ts",
     "golden": "vitest run --config tools/vitest.export.config.ts tools/make-golden.ts",
     "reap-shells": "node tools/reap-shells.mjs --clean",
+    "pixel-ladder": "vitest run --config tools/vitest.export.config.ts tools/pixel-ladder.ts",
     "export:effects": "vitest run --config tools/vitest.export.config.ts tools/export-effects.ts",
     "test:perf": "vitest run --config tools/vitest.perf.config.ts"
   },

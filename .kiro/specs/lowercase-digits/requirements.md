@@ -104,6 +104,14 @@ for Ramsi to pick.
 3. IF a new maximum is lower than the grid an approved preset or golden example uses, THEN that
    preset changes. The system SHALL NOT change it without Ramsi's approval. ARCADE AFTERLIFE uses
    grid 65 on Bungee.
+4. Ramsi's maximums (Day 5): Source Sans 3 60, Poppins 80, Bungee 100, Abril Fatface 60,
+   Creepster 80, Zilla Slab 60. Bungee stays above ARCADE AFTERLIFE's grid of 65, so no preset
+   changes.
+5. IF snapping to the requested grid would make any separate piece (contour) of a character
+   disappear (the hyphen of Abril Fatface and Zilla Slab, the dot of i and j, the dots of
+   `! ? : ;`), THEN that character alone SHALL use the largest whole grid at or below the requested
+   grid that keeps every piece. A character that only breaks apart (a, e) SHALL NOT trigger this;
+   the lower maximums handle that. The result SHALL be deterministic.
 
 ### R6. Speed
 

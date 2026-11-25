@@ -68,35 +68,53 @@ function pixelContour(c: Contour, g: number): Contour | null {
 }
 
 /**
- * Largest grid (per 1000 em) at which no letter A-Z of the starter goes blank,
- * rounded down to a multiple of 10. Measured on Day 3: Source Sans 3's T goes
- * blank at 89, Poppins first loses a letter at 112, the others are safe at 120.
- * Decided with Ramsi: each font gets its own maximum. `pixel.test.ts` proves
- * every grid up to each maximum keeps every letter.
+ * Largest Pixel grid (per 1000 em) of each starter font, picked by Ramsi on Day 5 (spec 6, R5) from
+ * the pixel-ladder sheets so that lowercase, digits and symbols stay recognisable. A requested grid
+ * above this is clamped to it. Characters that lose a whole piece at the clamped grid (a hyphen, the
+ * dot of i or j) fall back to a finer grid, see `applyPixel`. `pixel.test.ts` proves no character and
+ * no piece of a character goes blank at any grid up to each maximum.
  */
 export const PIXEL_MAX_BY_STARTER: Readonly<Record<string, number>> = {
-  sourcesans3: 80,
-  poppins: 110,
+  sourcesans3: 60,
+  poppins: 80,
+  bungee: 100,
+  abrilfatface: 60,
+  creepster: 80,
+  zillaslab: 60,
 };
 export const PIXEL_MAX_DEFAULT = 120;
-
 export function pixelMaxFor(starterId: string): number {
   return PIXEL_MAX_BY_STARTER[starterId] ?? PIXEL_MAX_DEFAULT;
 }
-
+/** Snap every contour of one glyph to grid g. `whole` is false when any piece disappeared. */
+function pixelGlyph(gl: GlyphModel, g: number): { glyph: GlyphModel; whole: boolean } {
+  const out = gl.contours.map((c) => pixelContour(c, g));
+  const contours = out.filter((c): c is Contour => c !== null);
+  return { glyph: { ...gl, contours }, whole: contours.length === out.length };
+}
+/**
+ * A character that would lose a whole piece at the requested grid uses the largest whole grid below
+ * it that keeps every piece (spec 6, R5.4). Pieces that only break apart do not count. If no grid
+ * keeps them all (a piece that is empty to begin with), the requested grid is used.
+ */
+function pixelGlyphWithFallback(gl: GlyphModel, requested: number, unit: number): GlyphModel {
+  const first = pixelGlyph(gl, requested * unit);
+  if (first.whole) return first.glyph;
+  for (let grid = Math.ceil(requested) - 1; grid >= 1; grid--) {
+    const next = pixelGlyph(gl, grid * unit);
+    if (next.whole) return next.glyph;
+  }
+  return first.glyph;
+}
 export function applyPixel(
   model: FontModel,
   e: Effects['pixel'],
   ctx: StageContext,
 ): FontModel {
   if (!(e.grid > 0)) return model;
-  const g = Math.min(e.grid, pixelMaxFor(model.starterId)) * ctx.scale;
-  const glyphs = model.glyphs.map((gl): GlyphModel => {
-    if (gl.contours.length === 0) return gl;
-    const contours = gl.contours
-      .map((c) => pixelContour(c, g))
-      .filter((c): c is Contour => c !== null);
-    return { ...gl, contours };
-  });
+  const requested = Math.min(e.grid, pixelMaxFor(model.starterId));
+  const glyphs = model.glyphs.map((gl): GlyphModel =>
+    gl.contours.length === 0 ? gl : pixelGlyphWithFallback(gl, requested, ctx.scale),
+  );
   return { ...model, glyphs };
 }

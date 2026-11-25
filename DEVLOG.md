@@ -1,5 +1,20 @@
 # DevLog
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 5 (2026-11-25): Spec 6 task 5, Pixel maximums
+**What was done.**
+- Pixel now has one maximum grid for each of the six starters: Source Sans 3 60, Poppins 80, Bungee 100, Abril Fatface 60, Creepster 80, Zilla Slab 60. Ramsi chose them from contact sheets.
+- `npm run pixel-ladder` (`tools/pixel-ladder.ts`) draws all 76 characters per font at grids 40, 50, 60 and so on up to each font's old maximum. That tool made the sheets she judged.
+- `applyPixel` has a per-character fallback. If a character would lose a whole piece (the hyphen, the dot of i or j, the dots of `! ? : ;`), it uses the largest whole grid below the requested one that keeps every piece. Characters that only break apart are left alone, so capitals take the same path as before.
+- A guard test reads the golden styles and the presets and fails if any uses a grid above its font's maximum. ARCADE AFTERLIFE at 65 sits under Bungee's 100.
+**Kiro features used.**
+- **Stop points in the spec.** Task 5 was written to stop and wait for Ramsi's maximums, so the workflow paused, sent her the sheets and carried on with her numbers, which went into the code comment with the date.
+- **Reviewer agent.** Approved. It checked that the table matches her choices exactly and that no golden file or capital-letter code changed. It also noted that the new on-grid test is weaker than the old one, because a character passes on any finer whole grid.
+- **Golden references.** The golden test passed untouched.
+**What surprised us.**
+- The full suite had one failure: the EffectsToolbar test still expected 80 as the Source Sans 3 maximum. It is now 60, and the test was updated.
+- Fallback cost is not measured. `npm run test:perf` was not run for this task.
+- Checks: `timeout 3000 npm test` gave 840 passed and 1 failed (the toolbar test above). After the fix, `npx vitest run src/ui src/engine/style/golden.test.ts src/engine/style/pixel.test.ts` passed (25 files, 378 tests) and `npm run build` passed.
+**What is next.** Task 6, holes and thinning on the new characters. Run the Pixel timing test.
 ## Day 5 (2026-11-25): Spec 6 task 4, shapes option C
 **What was done.**
 - `envelopeGlyph` in `base.ts` now picks the height span per character. Capitals and digits keep `[0, cap]`, so their arithmetic is the same as before. Lowercase and symbols use their own ink extent, so descenders no longer collapse to hairlines under Arch and Heart.

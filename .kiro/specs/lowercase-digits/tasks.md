@@ -46,7 +46,7 @@ Tasks 5 and 11 stop for Ramsi's choices.
     capitals identical to before (P8 covers it); golden test unchanged.
   - _Requirements: R4_
 
-- [ ] 5. Pixel maximums (stops for Ramsi)
+- [x] 5. Pixel maximums (stops for Ramsi)
   - `tools/pixel-ladder.ts` and the `npm run pixel-ladder` script: per starter, all 76 characters
     at grids 40, 50, 60 and so on up to today's maximum (design §4).
   - **Stop:** send the sheets to Ramsi and wait for her maximum per font. Zilla Slab's ladder must
@@ -55,7 +55,13 @@ Tasks 5 and 11 stop for Ramsi's choices.
   - Then set `PIXEL_MAX_BY_STARTER` with her choices and the date in the comment.
   - Guard test: no preset or golden example uses a grid above its font's maximum. If one does,
     stop and ask.
-  - Tests: `pixel.test.ts` proves no character goes blank at any grid up to each maximum.
+  - Done with Ramsi on Day 5: maximums Source Sans 3 60, Poppins 80, Bungee 100, Abril Fatface 60,
+    Creepster 80, Zilla Slab 60. She also approved a per-character fallback in `applyPixel`: a
+    character that would lose a whole piece (hyphen, dot of i or j, dots of `! ? : ;`) uses the
+    largest whole grid at or below the requested one that keeps every piece (design §4).
+  - Tests: `pixel.test.ts` proves no character and no piece of a character goes blank at any whole
+    grid up to each maximum, for all 76 characters and all 6 fonts. The guard test passes
+    (ARCADE AFTERLIFE's 65 is below Bungee's 100).
   - _Requirements: R5_
 
 - [ ] 6. Holes and thinning on the new characters

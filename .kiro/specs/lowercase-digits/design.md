@@ -91,10 +91,18 @@ The horizontal centre and the top profile (Arch, Heart) work as today.
 - New dev tool `tools/pixel-ladder.ts` (run with `npm run pixel-ladder`). For each starter it
   renders all 76 characters at grids 40, 50, 60 and so on up to today's maximum, into
   `scratch/pixel-ladder/<font>.png`.
-- Ramsi picks one maximum per font. They go into `PIXEL_MAX_BY_STARTER` (`pixel.ts`), with the
-  date and her choice in the comment.
-- `pixel.test.ts` keeps its proof that no character goes blank at any grid up to each maximum,
-  now for all 76 characters.
+- Ramsi picked one maximum per font on Day 5: Source Sans 3 60, Poppins 80, Bungee 100,
+  Abril Fatface 60, Creepster 80, Zilla Slab 60. They are in `PIXEL_MAX_BY_STARTER` (`pixel.ts`),
+  with the date in the comment.
+- **Per-character fallback (R5.4, approved by Ramsi):** `applyPixel` snaps each character at the
+  requested grid (clamped to the font's maximum). If any contour of that character vanishes
+  (zero area, fewer than 3 points, or turned inside out), it retries the same character at each
+  whole grid below, one unit at a time, and keeps the first result in which every contour
+  survives. If none does, it keeps the requested result. Other characters are untouched, and a
+  character that only breaks apart keeps its contours, so it does not trigger the fallback.
+  Capitals at the new maximums are unaffected (golden test unchanged).
+- `pixel.test.ts` proves that no character and no piece of a character goes blank at any whole
+  grid up to each maximum, for all 76 characters and all 6 fonts.
 - **Guard:** a new test fails if any preset or golden example uses a grid above its font's new
   maximum (R5.3). ARCADE AFTERLIFE uses 65 on Bungee. If Ramsi picks a lower maximum for Bungee,
   we stop and decide together.
