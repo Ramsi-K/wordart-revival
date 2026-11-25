@@ -168,6 +168,14 @@ Existing properties extended to the full set, for all six fonts:
 - **P2** (deterministic) and **P7** (ink inside metrics): unchanged, now 77 glyphs.
 - **P3:** "has A-Z" becomes "has every character of `CHARSET`".
 - **P4** (thinning never turns a stroke inside out): runs over the new characters too.
+  Task 6 found two Creepster spots where the thinning limit's three rays missed the near side
+  of a slanted counter: the bar of `b` between its counters (rays read 146 units, the stroke is
+  76; all groups -150 kept 25%) and the `i` under its top-left serif (Top -65 kept 35%). For
+  lowercase, digits and symbols the limit now also caps the thickness at the largest circle
+  that touches the outline and fits in the ink (`ballThickness` in `stroke.ts`). **Capitals keep
+  the three-ray measure:** the circle would change A–Z slightly in 147 of 215 checked styles,
+  which would alter the golden references, and that needs Ramsi's approval. Outline and Inline
+  keep the three-ray measure for every character.
 
 New properties:
 

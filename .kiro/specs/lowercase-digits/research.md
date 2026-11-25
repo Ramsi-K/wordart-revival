@@ -188,3 +188,18 @@ at a few milliseconds.
 
 Design consequence: the live preview only needs the characters on the canvas plus the open
 Alphabet tab. The download builds all 77 characters once and can show a short "building" message.
+
+## Thinning width on the new characters (task 6, Day 5)
+
+- P10 (new hole shapes stay inside and never overlap) passed on all 76 characters in all six
+  fonts with no change.
+- P4 failed in two Creepster spots only: `b` with every group at -150 kept 19.4 of 76.2 units
+  between its counters, and `i` with Top -65 kept 32.4 of 93.2 under its serif (40% needed).
+  Nothing turned inside out.
+- Fix: a shrinking-ball cap on the thickness, for non-capitals only (design section 8).
+- **Candidate for later unification:** using the same cap for capitals passes P4 everywhere,
+  but changes capitals slightly in 147 of 215 checked font and style pairs. That needs new
+  golden references and Ramsi's approval, so it is left for a later decision.
+- The pilot's "hole pokes out" at +200 thickening (Abril `g`, two Surprise styles) is a counter
+  closing and flipping under heavy thickening, which R2.3 allows. Capitals do the same today
+  (Poppins `A` at Diagonal +200, Creepster `A D Q R` at Inner +200), so it was left alone.

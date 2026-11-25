@@ -23,7 +23,7 @@ const ctxOf = (m: FontModel): StageContext => {
 beforeAll(() => {
   for (const f of STARTER_FONTS) {
     const b = readFileSync(join(process.cwd(), 'public', 'fonts', f.id, f.file));
-    models.set(f.id, tagModel(loadFont(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer, f.id, CAPITALS))); // capitals only until task 3 of spec 6 (zones)
+    models.set(f.id, tagModel(loadFont(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer, f.id)));
   }
 });
 
@@ -39,8 +39,9 @@ describe('stroke stage', () => {
     for (const m of models.values()) expect(applyStroke(m, DEFAULT_STYLE, ctxOf(m))).toBe(m);
   });
 
-  it('reports 2 horizontal edges for Creepster (R3.11)', () => {
-    const m = models.get('creepster') as FontModel;
+  it('reports 2 horizontal edges for Creepster capitals (R3.11)', () => {
+    const full = models.get('creepster') as FontModel;
+    const m = { ...full, glyphs: full.glyphs.filter((g) => CAPITALS.includes(g.char)) };
     expect(groupEdgeCounts(m, measureZones(m)).horizontal).toBe(2);
     expect(groupEdgeCounts(m, measureZones(m)).vertical).toBeGreaterThan(2);
   });
@@ -297,5 +298,15 @@ describe('P4 thinning keeps the minimum stroke width', () => {
     const after = signedArea(flatten(applyStroke(m, style(v), ctxOf(m)).glyphs[gi].contours[0], 8));
     expect(Math.sign(after)).toBe(Math.sign(before)); // same direction
     expect(Math.abs(after)).toBeGreaterThan(0.5 * Math.abs(before)); // positive area, far from vanishing
+  });
+  // Shrunk counterexamples once P4 covered all 76 characters (spec 6 task 6). The three
+  // thickness rays missed the near side of Creepster's slanted counters, so the thinning
+  // limit read 146 units where the stroke is 76. Lowercase, digits and symbols now also cap
+  // the thickness with the shrinking ball; capitals keep the old measure.
+  it('example: Creepster b with every group at -150 keeps 40% of the bar between its counters', () => {
+    check(models.get('creepster') as FontModel, all(-150), 'creepster all -150'); // kept 19.4 of 76.2 before
+  });
+  it('example: Creepster i with Top at -65 keeps 40% under its top-left serif', () => {
+    check(models.get('creepster') as FontModel, { ...all(0), top: -65 }, 'creepster top -65'); // kept 32.4 of 93.2 before
   });
 });

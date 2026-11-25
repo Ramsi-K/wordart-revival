@@ -64,7 +64,7 @@ Tasks 5 and 11 stop for Ramsi's choices.
     (ARCADE AFTERLIFE's 65 is below Bungee's 100).
   - _Requirements: R5_
 
-- [ ] 6. Holes and thinning on the new characters
+- [x] 6. Holes and thinning on the new characters
   - Extend the hole and thinning tests to all 76 characters: P10 (holes stay inside), P4
     (thinning never inside out).
   - Fix only what fails. The pilot found a hole poking out of Abril's g at +200 and in two

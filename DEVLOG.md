@@ -1,50 +1,80 @@
 # DevLog
+
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
-## Day 5 (2026-11-25): Spec 6 task 5, Pixel maximums
+
+## Day 5 (2026-11-25): Spec 6 task 6, holes and thinning on the new characters
+
 **What was done.**
+
+- The hole test (P10) and the thinning test (P4) now run on all 76 characters in all six fonts.
+- P10 passed with no change: no new hole leaves its letter or overlaps another.
+- P4 failed in two Creepster spots. The bar of `b` between its counters kept 19 of 76 units with every group at -150, and the `i` kept 32 of 93 under its serif with Top at -65. The bound is 40%. The thinning limit measures stroke width with three rays, and on Creepster's slanted counters they missed the near side and read 146 units.
+- Fix: for lowercase, digits and symbols, the limit also caps the width at the largest circle that fits in the ink there. Capitals keep the old measure, so A to Z come out exactly as before. Both spots are kept as example tests.
+  **Kiro features used.**
+- **Property tests from the spec.** Widening P4 from 26 to 76 characters found the two Creepster spots on its first run. Nobody would have seen a 25% bar by eye in a 76-letter sheet.
+- **Workflow stop for a decision.** Fixing the measure for every letter passed P4, but a hash check of 215 font and style pairs showed capitals shifting in 147 of them. The workflow paused instead of quietly changing golden output, and the orchestrator chose option A: the new measure for non-capitals only. The same 215 hashes then matched exactly.
+- **Steering.** The font-engine rule "expressive distortion is the point" kept the +200 closed counters (the pilot's "hole pokes out" on Abril `g`) off the fix list. Capitals already do the same at +200.
+  **What surprised us.**
+- The pilot's worry was holes. The real problem was thinning, in a font the pilot did not cover.
+- Checks: `npm run build` passed. `timeout 3000 npm test` passed (58 files, 843 tests, 467 s). P4 with 200 runs passed.
+  **What is next.** Using the circle measure for capitals too is a candidate for later, with Ramsi's approval of new golden references. Then task 7, subset builds and chunked download.
+
+## Day 5 (2026-11-25): Spec 6 task 5, Pixel maximums
+
+**What was done.**
+
 - Pixel now has one maximum grid for each of the six starters: Source Sans 3 60, Poppins 80, Bungee 100, Abril Fatface 60, Creepster 80, Zilla Slab 60. Ramsi chose them from contact sheets.
 - `npm run pixel-ladder` (`tools/pixel-ladder.ts`) draws all 76 characters per font at grids 40, 50, 60 and so on up to each font's old maximum. That tool made the sheets she judged.
 - `applyPixel` has a per-character fallback. If a character would lose a whole piece (the hyphen, the dot of i or j, the dots of `! ? : ;`), it uses the largest whole grid below the requested one that keeps every piece. Characters that only break apart are left alone, so capitals take the same path as before.
 - A guard test reads the golden styles and the presets and fails if any uses a grid above its font's maximum. ARCADE AFTERLIFE at 65 sits under Bungee's 100.
-**Kiro features used.**
+  **Kiro features used.**
 - **Stop points in the spec.** Task 5 was written to stop and wait for Ramsi's maximums, so the workflow paused, sent her the sheets and carried on with her numbers, which went into the code comment with the date.
 - **Reviewer agent.** Approved. It checked that the table matches her choices exactly and that no golden file or capital-letter code changed. It also noted that the new on-grid test is weaker than the old one, because a character passes on any finer whole grid.
 - **Golden references.** The golden test passed untouched.
-**What surprised us.**
+  **What surprised us.**
 - The full suite had one failure: the EffectsToolbar test still expected 80 as the Source Sans 3 maximum. It is now 60, and the test was updated.
 - Fallback cost is not measured. `npm run test:perf` was not run for this task.
 - Checks: `timeout 3000 npm test` gave 840 passed and 1 failed (the toolbar test above). After the fix, `npx vitest run src/ui src/engine/style/golden.test.ts src/engine/style/pixel.test.ts` passed (25 files, 378 tests) and `npm run build` passed.
-**What is next.** Task 6, holes and thinning on the new characters. Run the Pixel timing test.
+  **What is next.** Task 6, holes and thinning on the new characters. Run the Pixel timing test.
+
 ## Day 5 (2026-11-25): Spec 6 task 4, shapes option C
+
 **What was done.**
+
 - `envelopeGlyph` in `base.ts` now picks the height span per character. Capitals and digits keep `[0, cap]`, so their arithmetic is the same as before. Lowercase and symbols use their own ink extent, so descenders no longer collapse to hairlines under Arch and Heart.
 - Flat marks (shorter than 0.25 of the cap height, such as `-` and `.`) get one width.
 - New property test P9: every character keeps at least 25% of its ink across 6 fonts, 8 envelopes and strengths 0 to 100 in steps of 10.
-**Kiro features used.**
+  **Kiro features used.**
 - **Property tests from the spec.** P9 was written from the design before the code was finished, and its first run found a real failure: under Diamond at 100%, the colon kept only 22.7% of its ink in Poppins and 24.8% in Zilla Slab. The pilot never tested Diamond, so the design's claim missed it. The coder added a 0.3 width floor for symbols and the test passed.
 - **Reviewer agent.** Approved. It confirmed capitals take the same arithmetic as before, and it flagged that the symbol floor is not yet in design section 3. It also pointed at possible baseline drift between lowercase letters with different overshoot, to check on the mixed-case sheets.
 - **Golden references.** The golden test passed untouched.
-**What surprised us.**
+  **What surprised us.**
 - The design's "at least 34%" claim was wrong for Diamond on the colon. Only running every envelope on every character showed it.
 - Checks: `npx vitest run src/engine/style/base.test.ts src/engine/style/golden.test.ts` (30 passed), `npm run build` clean, and the full suite passed once (58 files, 833 tests, 626 s).
-**What is next.** Add the symbol width floor to design section 3, and look at `:` under Diamond and at lowercase under Arch and Heart. Then task 5.
+  **What is next.** Add the symbol width floor to design section 3, and look at `:` under Diamond and at lowercase under Arch and Heart. Then task 5.
+
 ## Day 5 (2026-11-25): Spec 6 task 3, font zones and Top/Bottom rule B
+
 **What was done.**
+
 - `metrics.ts` has `measureZones` (cap from H, x-height from x, ascender from b d h k l, descender from g j p q y) and `bodyTop`, which gives x-height for a-z and cap height for everything else.
 - `StageContext` carries `zones`. The Stroke stage measures them on the Base output, as it already did for cap height, so Arch and Cathedral keep working.
 - Top and Bottom thickness now follow each glyph's own body. Ascenders and descenders get the full Top and Bottom effect through the existing clamp, with no extra code. `highlightEdges` and the Alphabet panel take the zones too.
 - For capitals the body equals the cap height, so their results are unchanged.
-**Kiro features used.**
+  **Kiro features used.**
 - **Specs.** Design section 2 spelled out the zone rule, so the coder and the reviewer worked from the same definition and the diff matched it closely.
 - **Reviewer agent.** Approved, and flagged three small gaps: the dev Playground highlights with starter zones, no test strokes a real lowercase glyph end to end, and most starters are only checked by x-height share.
 - **Golden references.** The golden test passed untouched, and `git status` showed no change in the golden folders.
-**What surprised us.**
+  **What surprised us.**
 - My first test assumed Bungee has no descender. It has -90, so the test now checks only that its x-height equals its cap height.
 - The pilot table only holds x-height shares, so ascender and descender values are checked exactly only for Creepster (750, 763, -66).
 - Checks: `npx tsc --noEmit` clean, 28 affected files pass, and the full suite passed once (58 files, 827 tests, 397 s).
-**What is next.** Task 4. The end-to-end lowercase stroke test is planned for task 6.
+  **What is next.** Task 4. The end-to-end lowercase stroke test is planned for task 6.
+
 ## Day 5 (2026-11-25): Spec 6 task 2, the character set in the engine and the export
+
 **What was done.**
+
 - New `src/engine/charset.ts` defines capitals, lowercase, digits and symbols once. `CHARSET` has
   76 characters, and `groupOf` tells which group a character belongs to.
 - `loadFont` now takes the characters to load and defaults to all 76. `MissingGlyphsError` lists the
@@ -53,7 +83,7 @@ Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 - The golden test compares by character and still loads with capitals only.
 - The app is unchanged for users. The Studio, the playground, the golden tool and the effects export
   all pass the capitals explicitly, so the text box and the 10 golden references stay on A-Z until task 8.
-**Kiro features used.**
+  **Kiro features used.**
 - **Reviewer agent.** Round 1 caught that flipping the `loadFont` default meant four call sites would
   quietly start loading lowercase and symbols. The coder passed the capitals at each one, and the
   reviewer then approved. A one-word default change would have changed the app without a failing test.
@@ -61,16 +91,18 @@ Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
   the diff against, and `git status` showed no change under the golden folders.
 - **Steering.** The font-engine rule file is edited as part of the task, so the rules and the code
   changed together.
-**What surprised us.**
+  **What surprised us.**
 - With 76 characters, 8 tests in `stroke.test.ts` and `pixel.test.ts` failed. Top/Bottom still use
   capital height until task 3, and Pixel erases `-` until task 6. Those two files now load capitals
   only, with a comment naming the task that restores the full set. The engine was not changed to hide it.
 - Checks: 66 targeted tests, then 343 UI and golden tests, and the build, all pass. The full suite ran
   once before the last two test-file edits, and has to run once more before the spec closes.
-**What is next.** Task 3: font zones and Top/Bottom rule B.
+  **What is next.** Task 3: font zones and Top/Bottom rule B.
+
 ## Day 5 (2026-11-25): Spec 6 task 1, the other four starter fonts
 
 **What was done.**
+
 - Reran the two-font pilot checks on Bungee, Creepster, Source Sans 3 and Zilla Slab: 160-style
   checks, coverage, plain, effects, zones and Shapes sheets, and 28 exported fonts (7 per font)
   validated in FontForge, 77 glyphs each. The 4 check files and 12 sheets are in
@@ -78,6 +110,7 @@ Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 - No app or engine code changed. The build passes and the 11 golden examples are unchanged.
 
 **Kiro features used.**
+
 - **Workflow steps with a stop condition.** Task 1 said "if a font shows a problem the pilot
   didn't, stop and report it". The coder stopped on one, Pixel on Zilla Slab, and the
   orchestrator answered "record it, no engine change". That kept a research task from becoming
@@ -90,6 +123,7 @@ Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
   when she picks the Pixel maximums.
 
 **What surprised us.**
+
 - On Zilla Slab, Pixel at grid 80 erases `-`, and at grid 120 (its maximum) it erases `: ! ' -`.
   The spec 3 test only looks at capitals, so nothing would have caught this. No other font loses
   a character under Pixel.
@@ -100,7 +134,9 @@ Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 **What is next.** Task 2: the character set in the engine and the export.
 
 ## Day 4 (2026-11-24, evening): Font row, WordArt row, records and a real app icon
+
 **What was done.**
+
 - **Toolbars** (`d905d10`, `1aa786d`): Ramsi drew the layout, and Kiro built it.
   - The File row holds New, Open, Save, Undo, Redo and the zoom controls.
   - The Font row holds the starter font picker, every font effect and **Surprise font**.
@@ -127,6 +163,7 @@ Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
   the 500 ms budget for Poppins and Creepster.
 
 **Kiro features used.**
+
 - **Playwright MCP:** checked every change in the real app. It caught the drawn dice (the pixel
   UI font showed the emoji as a black blob) and proved the PNG matched the canvas pixel for pixel
   once the border was gone.
@@ -136,6 +173,7 @@ Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
   the same engine the app uses.
 
 **What failed or surprised us.**
+
 - **Tooltips:** Kiro first wrote "Remove all WordArt styling. The font stays." It had pasted its
   own explanation of the request into the UI, and Ramsi called it out at once.
 - **Crash:** the IDE crashed again with about 3 GB free. Leftover helper processes from earlier
@@ -146,7 +184,9 @@ Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
 **What is next.** Laptop restart, then the full test suite once, then an itch.io upload test.
 
 ## Day 4 (2026-11-24): Ramsi's pass on the Studio, docking, typing, wave shapes
+
 **What was done.** Ramsi used the finished Studio and sent four notes. Each one is now a commit:
+
 - **Docked panels** (`92a406f`): the WordArt Gallery is permanently docked in a side column
   right of the canvas, with the Alphabet panel docked under it. File → New still opens it as a
   dialog. The new `DockPanel` component replaces the floating window, and spec R7 and R9 were
@@ -183,6 +223,7 @@ in the other the redirected `node --clean` printed "stdout is not a tty" and did
 Arcade bigger in its tile, run the full suite once, check timings, test an upload to itch.io.
 
 ## Day 4 (2026-11-24): Studio UI task 13, Publishing
+
 **What was done.** `npm run zip:itch` now builds the app and packs `dist/` into
 `wordart-revival-itch.zip` (25 files, 735 KiB) with the new `tools/zip-itch.mjs`, using
 `fflate` (MIT) as a dev dependency. `index.html` sits at the zip root and asset paths
@@ -200,7 +241,9 @@ Ramsi creates the page. The zip is not committed. design.md got a short note.
 **What surprised us.** Nothing broke. The full `npm test` was skipped in the coder step
 on purpose, per the steering rule, and runs at the final check.
 **What is next.** Task 14: manual browser validation with Ramsi.
+
 ## Day 4 (2026-11-24): Studio UI task 12, Help and credits
+
 **What was done.** The Help menu now opens real dialogs. "How to use" explains how to
 style a font and download it, "Install your font" gives steps for the `.otf` on Windows
 and macOS, and the Keyboard shortcuts and About dialogs moved into a new
@@ -221,7 +264,9 @@ action hint says.
 (TypeScript strict flagged it); removing it fixed the build. The full `npm test`
 was not run, per the rule; it runs in task 14.
 **What is next.** Task 13 (publishing: itch zip, Pages workflow, README links), then the full suite in task 14.
+
 ## Day 4 (2026-11-24): Studio UI task 11, title bar buttons and app icon
+
 **What was done.** The title bar now has our own app icon (a purple tile with an "A",
 drawn as SVG) and three buttons that replace the old Windows ones: Music, Fullscreen
 and Quit. Music plays a 16-bar loop (square plus triangle waves, 110 bpm, volume 0.15)
@@ -247,6 +292,7 @@ not run, per the rule; it runs in task 14.
 **What is next.** Task 12, then the full suite in task 14.
 
 ## Day 4 (2026-11-24): Studio UI task 10, sticker styles and the WordArt Gallery
+
 **What was done.** File → New now opens the WordArt Gallery: a Blank tile plus 12
 presets (the 4 golden examples and Ramsi's 8), each drawn live by the engine and the
 sticker renderer. Behind it is a new sticker style (13 shapes, solid or gradient
@@ -279,7 +325,9 @@ that for now.
 **Checks.** `npx tsc --noEmit` clean, `npx vitest run src/ui src/engine/style/golden.test.ts`
 22 files, 317 tests passed (golden unchanged), `npm run build` passed.
 **Next.** Ramsi approves or changes the sticker look of each preset in task 14.
+
 ## Day 4 (2026-11-24): Studio UI task 9, the Colour palette and Fill tool
+
 **What was done.** The Paint-style palette is real: 28 classic colours in a
 14 x 2 grid (`src/ui/panels/Palette.tsx`) with the primary/secondary swatch
 pair. Left click sets the primary colour, right click the secondary, each as one
@@ -296,6 +344,7 @@ hole inside an O counts as background. Checks: `npx tsc --noEmit` clean,
 (golden unchanged), `npm run build` passed. Full suite not run, as the tech rules
 say for UI tasks 9-13.
 **Choices where the spec was silent** (also in `design.md`):
+
 - `background` is `null` until something is poured. It looks white, and the sticker
   stays transparent while it is `null` (R8.4). Pouring white still makes it opaque.
 - The default primary stays the mockup purple `#7a1fa2`, so the first pour gives
@@ -307,23 +356,23 @@ say for UI tasks 9-13.
 - The paint-can cursor is an inline SVG with a crosshair fallback.
 - The Help → How to use sentence (R8.5) is left for the Help dialogs task, which is
   still a placeholder.
-**Kiro features used.**
-- *Spec (studio-ui).* Task 9 in `tasks.md` was rewritten before coding to say
+  **Kiro features used.**
+- _Spec (studio-ui)._ Task 9 in `tasks.md` was rewritten before coding to say
   "clicking a colour switches to the Fill tool", and task 10 was widened to cover
   sticker styles. The coder worked from those lines and the requirements R8, so
   the agreed Fill behaviour was in the spec, not in anyone's memory. The coder also
   updated four existing tests because requirements changed (R5.1, R6.5, R7.1, R8.4),
   and said so in its notes instead of loosening them quietly.
-- *Reviewer agent.* Verdict APPROVED with no findings on the first pass.
-- *Workflow steps.* Implement, review, finalize ran as separate steps, each with a
+- _Reviewer agent._ Verdict APPROVED with no findings on the first pass.
+- _Workflow steps._ Implement, review, finalize ran as separate steps, each with a
   written hand-off in `.agents/`, which is why this entry can list exact test counts.
-**What failed or surprised us.** The session-start hook warned that 24 of 32 Git
-Bash shells were leaked by finished agent sessions. The earlier Day 3 commit had to
-be done by hand after the guard blocked the shell and the IDE crashed, so this time
-the finalize step kept shell calls few. The hook did its job: Kiro saw the warning
-before it got to 32 and did not need a recovery.
-**Next.** Task 10: sticker styles, the WordArt Gallery with 12 presets, and the
-Download sticker button.
+  **What failed or surprised us.** The session-start hook warned that 24 of 32 Git
+  Bash shells were leaked by finished agent sessions. The earlier Day 3 commit had to
+  be done by hand after the guard blocked the shell and the IDE crashed, so this time
+  the finalize step kept shell calls few. The hook did its job: Kiro saw the warning
+  before it got to 32 and did not need a recovery.
+  **Next.** Task 10: sticker styles, the WordArt Gallery with 12 presets, and the
+  Download sticker button.
 
 ## Day 4 (2026-11-24): Studio UI task 7, the Toolbox
 
@@ -340,36 +389,38 @@ Download sticker button.
   the shell-leak guard (28 shells), and then the IDE crashed again. The work
   was safe in the working tree; Kiro committed it after the restart, using the
   approved review.
-**What was done.** The left-hand Toolbox is real. It is a two-column strip with
-Select, Text, Hand and Zoom, then Shapes, Holes and Surprise me. The four tools
-set `view.tool` and show pressed, and the Canvas from the earlier task already
-reacts to the tool, so nothing there had to change. Shapes and Holes each show a
-2 x 2 grid of small shapes and open a 3-column dropdown with every envelope or
-hole, drawn with the same pictures as the pop-out chips. Picking one sets
-`base.envelope` or `base.hole` as one undo step, keeps the rest of the style and
-closes the dropdown. Surprise me runs the same `effects.surprise` action as the
-Effects toolbar button. Tests: 7 new ones in `Toolbox.test.tsx`. Final checks:
-`npx vitest run src/ui` 254/254, `npm run build` passed, `timeout 3000 npm test`
-46 files, 705 tests passed (golden test unchanged).
-**Kiro features used.**
-- *Spec (studio-ui).* The task 7 line ("Select, Text, Hand, Zoom, Shapes and
+  **What was done.** The left-hand Toolbox is real. It is a two-column strip with
+  Select, Text, Hand and Zoom, then Shapes, Holes and Surprise me. The four tools
+  set `view.tool` and show pressed, and the Canvas from the earlier task already
+  reacts to the tool, so nothing there had to change. Shapes and Holes each show a
+  2 x 2 grid of small shapes and open a 3-column dropdown with every envelope or
+  hole, drawn with the same pictures as the pop-out chips. Picking one sets
+  `base.envelope` or `base.hole` as one undo step, keeps the rest of the style and
+  closes the dropdown. Surprise me runs the same `effects.surprise` action as the
+  Effects toolbar button. Tests: 7 new ones in `Toolbox.test.tsx`. Final checks:
+  `npx vitest run src/ui` 254/254, `npm run build` passed, `timeout 3000 npm test`
+  46 files, 705 tests passed (golden test unchanged).
+  **Kiro features used.**
+- _Spec (studio-ui)._ The task 7 line ("Select, Text, Hand, Zoom, Shapes and
   Holes dropdowns, Surprise me") and its test line ("Surprise uses
   `surprise(seed)`") turned straight into the 7 tests. Ramsi's old-Paint idea of
   one icon with several shapes and a dropdown is now a button with a 2 x 2 grid.
-- *Workflow steps with an independent review.* The reviewer returned APPROVED
+- _Workflow steps with an independent review._ The reviewer returned APPROVED
   with no findings on the first round.
-- *Steering (testing.md).* The Surprise test mocks only `Date.now` and compares
+- _Steering (testing.md)._ The Surprise test mocks only `Date.now` and compares
   the result with `surprise(seed)` for 200 seeds. The engine is not mocked, so
   the test cannot pass by agreeing with a fake.
-**Spec ambiguity choices.** Recorded in design.md. The toolbox column grew from
-56 to 64 px. The dropdown opens to the right of its button. Shapes and Holes
-show pressed only while their dropdown is open, and the current choice is
-pressed inside it. Choosing a shape does not change the active tool. Escape or
-a click outside closes the dropdown.
-**What did not work.** Nothing failed in this round. Nothing was checked in a
-real browser yet (task 14).
-**Next.** Task 8, the Alphabet window.
+  **Spec ambiguity choices.** Recorded in design.md. The toolbox column grew from
+  56 to 64 px. The dropdown opens to the right of its button. Shapes and Holes
+  show pressed only while their dropdown is open, and the current choice is
+  pressed inside it. Choosing a shape does not change the active tool. Escape or
+  a click outside closes the dropdown.
+  **What did not work.** Nothing failed in this round. Nothing was checked in a
+  real browser yet (task 14).
+  **Next.** Task 8, the Alphabet window.
+
 ## Day 4 (2026-11-24): Studio UI task 6, effects toolbar, live icons and pop-outs
+
 **What was done.** The Effects toolbar is real. Seventeen effect groups sit in
 one table (`controls/effectGroups.ts`), and the toolbar icons, the Effects menu
 and the actions all read it. Each icon is a live picture: it draws the "A" of
@@ -388,34 +439,37 @@ property test that Reset leaves other groups alone. Final checks: `timeout 3000
 npm test` 45 files, 698 tests passed (golden test unchanged), `npm run build`
 passed.
 **Kiro features used.**
-- *Spec (studio-ui).* R2.6, R3 and R4 gave the group order, the icon behaviour
+
+- _Spec (studio-ui)._ R2.6, R3 and R4 gave the group order, the icon behaviour
   and the pop-out rules, so the tests came straight from the requirements.
-- *Steering (testing.md and font-engine.md).* The "icons draw the real glyph"
+- _Steering (testing.md and font-engine.md)._ The "icons draw the real glyph"
   approach reuses `applyStyle`, so an icon can never disagree with the exported
   font.
-- *Workflow steps with an independent review.* The reviewer checked R2.6 to R4.5
+- _Workflow steps with an independent review._ The reviewer checked R2.6 to R4.5
   line by line against the code and returned APPROVED on the first round with
   no findings. It also confirmed that the only existing test touched was
   `MenuBar.test.tsx`, where the "greyed until task 6" cases became "enabled and
   opens", and nothing was weakened. Last round's review had found 17 dead menu
   items. This task is where those items were made real, and the "every item does
   something" test now covers them with no filter.
-**Spec ambiguity choices.** Recorded in design.md. Pixel values below 10 become
-0, as `readStyle` does. Quiet fields (seeds, wave length, melt width, outline
-wall, inline width and inset, thinnest allowed) do not light the "in use" dot,
-but Reset still resets them. Turning Outline on turns Inline off and the other
-way round. Thinning limit is the last slider of the Thickness groups, and the
-two seeds are the Reroll buttons of Melt and Rough. A pinned group has no
-pop-out, its icon shows pressed, and clicking it or choosing it in the menu
-closes its window. A click in the menu bar does not close a pop-out, so Reset
-selected effect can act on it. The pop-out slides left if it would leave the
-window. Hovering a thickness group to highlight edges waits for the Alphabet
-window in task 8.
-**What did not work.** Three test-side mistakes showed up in the first run of
-the new tests and were fixed in one pass. Nothing was checked in a real browser
-yet (task 14).
-**Next.** Task 7.
+  **Spec ambiguity choices.** Recorded in design.md. Pixel values below 10 become
+  0, as `readStyle` does. Quiet fields (seeds, wave length, melt width, outline
+  wall, inline width and inset, thinnest allowed) do not light the "in use" dot,
+  but Reset still resets them. Turning Outline on turns Inline off and the other
+  way round. Thinning limit is the last slider of the Thickness groups, and the
+  two seeds are the Reroll buttons of Melt and Rough. A pinned group has no
+  pop-out, its icon shows pressed, and clicking it or choosing it in the menu
+  closes its window. A click in the menu bar does not close a pop-out, so Reset
+  selected effect can act on it. The pop-out slides left if it would leave the
+  window. Hovering a thickness group to highlight edges waits for the Alphabet
+  window in task 8.
+  **What did not work.** Three test-side mistakes showed up in the first run of
+  the new tests and were fixed in one pass. Nothing was checked in a real browser
+  yet (task 14).
+  **Next.** Task 7.
+
 ## Day 4 (2026-11-24): Studio UI task 5, file actions and downloads
+
 **What was done.** Every File item is real now. A File toolbar row (New, Open,
 Save, Undo, Redo, Download font) shares the action table with the menus and
 shortcuts. Save style downloads a `.json`; Save style as… asks for a name
@@ -432,24 +486,27 @@ primary and border pixels), plus a fast-check property that the sticker text
 always fits its box. Final checks: `npm test` 43 files, 652 tests passed
 (golden test unchanged), `npm run build` passed.
 **Kiro features used.**
-- *Spec (studio-ui).* The task line named the three tests, and R12.2 pinned
+
+- _Spec (studio-ui)._ The task line named the three tests, and R12.2 pinned
   the sticker look (primary letters, secondary border, transparent, 2×).
-- *Steering (testing.md).* "Test exports by parsing the output again" pushed
+- _Steering (testing.md)._ "Test exports by parsing the output again" pushed
   the download test to parse the `.otf` instead of checking that a blob exists.
   The same rule shaped the sticker: jsdom has no `<canvas>`, so Kiro drew the
   sticker from the glyph outlines in plain TypeScript and the test reads the
   PNG back. A canvas version could only have been tested with a fake.
-**Spec ambiguity choices.** The sticker is the box at 2× in canvas units (not
-the current zoom) and grows to fit letters that stick out; characters the font
-lacks are left out of the sticker; style files are named `wordart-style.json`
-until Save as or Open gives a name; the status bar shows "Saved…" or
-"Downloaded…" when nothing is hovered. Recorded in design.md.
-**What did not work.** The first sticker run failed in jsdom because its
-`Blob` has no `stream()`; `new Response(bytes).body` works in both. One
-shell command accidentally started an interactive Python, which hung until its
-30 s timeout. Nothing was checked in a real browser yet (task 14).
-**Next.** Task 6: effects toolbar, live icons and pop-outs.
+  **Spec ambiguity choices.** The sticker is the box at 2× in canvas units (not
+  the current zoom) and grows to fit letters that stick out; characters the font
+  lacks are left out of the sticker; style files are named `wordart-style.json`
+  until Save as or Open gives a name; the status bar shows "Saved…" or
+  "Downloaded…" when nothing is hovered. Recorded in design.md.
+  **What did not work.** The first sticker run failed in jsdom because its
+  `Blob` has no `stream()`; `new Response(bytes).body` works in both. One
+  shell command accidentally started an interactive Python, which hung until its
+  30 s timeout. Nothing was checked in a real browser yet (task 14).
+  **Next.** Task 6: effects toolbar, live icons and pop-outs.
+
 ## Day 4 (2026-11-24): Studio UI task 4, menus, dialogs, status bar and shortcuts
+
 **What was done.** The Studio has a real menu bar. Six menus are built from one
 action table (`src/ui/chrome/actions.ts`), so a menu item, its shortcut, its
 greyed state and its status-bar hint all come from the same row. Keyboard works
@@ -465,32 +522,34 @@ navigation, a table-driven "every item does something" test (through
 golden test passed (8 files, 184 tests, golden unchanged) and `npm run build`
 passed.
 **Kiro features used.**
-- *Spec (studio-ui).* R2, R13.1 and R14 listed the menu and keyboard behaviour,
+
+- _Spec (studio-ui)._ R2, R13.1 and R14 listed the menu and keyboard behaviour,
   and the task's "every item does something" test came straight from the spec.
-- *Workflow steps with an independent review.* The first review round found
+- _Workflow steps with an independent review._ The first review round found
   that all 17 Effects menu items only set `view.openPopout`, which nothing
   renders until task 6. They looked clickable and did nothing, which breaks
   R2.8. A dead-looking menu would have shipped without that catch. The fix
   greys the 17 items, and the test now fails if any other item is dead. Round 2
   returned APPROVED with no findings. This is exactly what the separate review
   step is for.
-- *Property tests (fast-check)* hammer the shortcut matcher with random keys.
-**Spec ambiguity choices.** The requirements did not say these, so we chose:
-the Font menu lists the starter fonts with a check mark instead of a sub-menu;
-features owned by later tasks (Open, Save, Save as, Share, Download, Sticker,
-Name your font, Reset selected effect, How to use, Install) open a "not
-available in this build yet" box; the 17 Effects items are greyed until task 6;
-New loads the plain starter; shortcuts are ignored while typing or while a
-dialog is open, except Escape. Ramsi can overrule any of these.
-**What did not work.** The full `npm test` run in round 2 hit its 1500 s timeout
-and killed the worker on `pipeline.props.abrilfatface.test.ts` (exit 143), so
-it was not a test failure. That file alone passed 3/3 in 145 s. We did not
-re-run the whole suite on the final commit. Nothing was checked in a browser, so
-menu look and focus rings are unchecked visually.
-**Next.** Task 5: file actions and downloads, which also turns on the disabled
-"Download font" button. Browser checks in task 14.
+- _Property tests (fast-check)_ hammer the shortcut matcher with random keys.
+  **Spec ambiguity choices.** The requirements did not say these, so we chose:
+  the Font menu lists the starter fonts with a check mark instead of a sub-menu;
+  features owned by later tasks (Open, Save, Save as, Share, Download, Sticker,
+  Name your font, Reset selected effect, How to use, Install) open a "not
+  available in this build yet" box; the 17 Effects items are greyed until task 6;
+  New loads the plain starter; shortcuts are ignored while typing or while a
+  dialog is open, except Escape. Ramsi can overrule any of these.
+  **What did not work.** The full `npm test` run in round 2 hit its 1500 s timeout
+  and killed the worker on `pipeline.props.abrilfatface.test.ts` (exit 143), so
+  it was not a test failure. That file alone passed 3/3 in 145 s. We did not
+  re-run the whole suite on the final commit. Nothing was checked in a browser, so
+  menu look and focus rings are unchecked visually.
+  **Next.** Task 5: file actions and downloads, which also turns on the disabled
+  "Download font" button. Browser checks in task 14.
 
 ## Day 4 (2026-11-24): Studio UI task 3, live font and canvas
+
 **What was done.** The canvas now shows the real font. `useStarter` loads and
 caches the starter, `useEditedFont` applies the style, exports with the engine
 and loads the result as a `FontFace` after an 80 ms debounce. The text box can
@@ -514,19 +573,21 @@ far inside the 100 ms and 250 ms budgets.
 the 80 ms debounce, over the 100 ms budget. Real browser timings are deferred
 to task 14.
 **Kiro features used.**
-- *Spec (studio-ui).* R6 and R15.1 gave exact behaviour and budgets, so the
+
+- _Spec (studio-ui)._ R6 and R15.1 gave exact behaviour and budgets, so the
   timing test had numbers to aim at from the start.
-- *Workflow steps with an independent review.* The review step checked R6.1 to
+- _Workflow steps with an independent review._ The review step checked R6.1 to
   R6.7 against the code and caught that this DevLog entry was missing. That
   catch kept the timing record where the task required it.
-- *Property tests (fast-check)* cover move, resize, fit and zoom.
-**Spec ambiguity choices.** The requirements did not say these, so we chose: minimum box 40 units; caption 8 units under the box, grey, held in the canvas; the Text tool stores uppercase; a temporary view bar (zoom -/+, Fit canvas, Show original outline) until menus and toolbox land; no tool switcher until task 7, so tools are tested through state. Ramsi can overrule any of these.
-**What did not work.** The jsdom tests have no layout and no `FontFace`, so fit
-and font loading were not exercised in a browser.
-**Also surprised us.** The perf test could not print timings because the Vitest reporter hides console output, so it appends them to a scratch file instead. Ramsi, the heavy-style number on Poppins is the one to check on your laptop.
-**Next.** Task 4 onwards: menus and toolbox. Browser timings in task 14.
+- _Property tests (fast-check)_ cover move, resize, fit and zoom.
+  **Spec ambiguity choices.** The requirements did not say these, so we chose: minimum box 40 units; caption 8 units under the box, grey, held in the canvas; the Text tool stores uppercase; a temporary view bar (zoom -/+, Fit canvas, Show original outline) until menus and toolbox land; no tool switcher until task 7, so tools are tested through state. Ramsi can overrule any of these.
+  **What did not work.** The jsdom tests have no layout and no `FontFace`, so fit
+  and font loading were not exercised in a browser.
+  **Also surprised us.** The perf test could not print timings because the Vitest reporter hides console output, so it appends them to a scratch file instead. Ramsi, the heavy-style number on Poppins is the one to check on your laptop.
+  **Next.** Task 4 onwards: menus and toolbox. Browser timings in task 14.
 
 ## Day 4 (2026-11-24): Studio UI task 2, state, undo/redo and persistence
+
 **What was done.** The Studio now has a real document model. `src/ui/state/`
 holds a history (undo/redo, capped at 100 steps), a reducer for the document
 (starter font, style, text, colours, box) and persistence. A slider drag is one
@@ -537,29 +598,30 @@ the autosave and shows its message in the status bar. Tests: 33 in `src/ui` and
 `App.test.tsx`, and the full `npm test` passed with 29 files and 482 tests. The
 golden test was untouched. `npm run build` passed.
 **Kiro features used.**
-- *Spec (studio-ui).* Requirements R10.1, R10.2, R11.3 and R11.4 named the
+
+- _Spec (studio-ui)._ Requirements R10.1, R10.2, R11.3 and R11.4 named the
   exact behaviours (100-step cap, one step per drag, link beats autosave, 500 ms
   debounce). The coder step had a checklist to build and test against, so there
   were no design debates.
-- *Workflow steps with an independent review.* A separate Kiro review step
+- _Workflow steps with an independent review._ A separate Kiro review step
   checked each requirement against the code and returned APPROVED with no
   blockers. It also spotted a real edge case: if a commit happens while a drag
   is open, `end` pushes the start state twice and creates a duplicate undo
   entry. No caller does that today, so it is parked for task 6, when sliders get
   wired in. Finding a latent bug before any UI could trigger it was a great catch.
-- *Property tests (fast-check).* Two properties carry the task: `past.length`
+- _Property tests (fast-check)._ Two properties carry the task: `past.length`
   never exceeds 100 over random action sequences of up to 400 actions, and a
   document survives share-link and file round trips (200 runs). A named
   counterexample test sits next to them.
-- *Steering.* The engine and golden directory stayed untouched, and the review
+- _Steering._ The engine and golden directory stayed untouched, and the review
   confirmed it from `git status` without being asked.
-**Spec ambiguity choices.**
+  **Spec ambiguity choices.**
 - `History` got a `tx` field to hold the open drag transaction.
 - `box` is also saved in files and share links, not only in the autosave, so
   the round trip is exact. This is documented in design.md.
 - Outline and Inline are never both on in generated styles. `readStyle` turns
   Inline off.
-**What failed or surprised us.**
+  **What failed or surprised us.**
 - The full test run took about 22 minutes because the engine tests are slow. An
   earlier run with a 600 s timeout was cut off inside `pipeline.test.ts`. That was
   the timeout, not a failing test.
@@ -568,8 +630,8 @@ golden test was untouched. `npm run build` passed.
   steps.
 - Prettier reformatted `design.md` (a table and spacing) beyond the Task 2 note.
   It adds diff noise and no content change.
-**What is next.** Task 3. Watch the duplicate-undo case when sliders arrive in
-task 6.
+  **What is next.** Task 3. Watch the duplicate-undo case when sliders arrive in
+  task 6.
 
 ## Day 3: The test suite gets 3.5 times faster, and a coverage gap closes
 
@@ -599,6 +661,7 @@ property-based testing (the gap was in a generator, exactly the kind of thing
 that makes a property quietly weaker than its name).
 
 ## Day 4 (2026-11-24): Studio UI task 1, the Windows 98 window
+
 **What was done.** The app at `/` is now the Studio: one 98.css program window
 titled "WordArt Revival — Font Playground", with an empty menu bar, two toolbar
 rows, a toolbox, a cream canvas, the palette row, a Download font button and a
@@ -607,11 +670,12 @@ status bar. The old playground moved to `?playground`. The build uses
 folder (itch.io, GitHub Pages). New dependencies: 98.css 0.1.21, plus jsdom and
 Testing Library for UI tests. All MIT, credited in the README.
 **Kiro features used.**
-- *Spec (studio-ui).* design.md already named the file layout
+
+- _Spec (studio-ui)._ design.md already named the file layout
   (`src/ui/StudioApp.tsx`, `styles.css`) and the BASE_URL rule, and tasks.md
   listed the exact tests, so the skeleton went in with no design debate. The
   spec saved a round of "where does this go?" questions.
-- *Workflow steps with an independent review.* One Kiro step wrote the code and
+- _Workflow steps with an independent review._ One Kiro step wrote the code and
   a separate review step checked it against R1.1, R1.2, R1.5 and R16.1. The
   reviewer confirmed that nothing under `src/engine/`, `src/fonts/catalog.ts` or
   the golden directory changed and that no test was weakened (the Vitest include
@@ -619,10 +683,10 @@ Testing Library for UI tests. All MIT, credited in the README.
   note: `styles.css` is global, so 98.css element styles also reach the dev-only
   playground. It still works. It is great that the reviewer checks the guard rails
   (golden files, engine untouched) every time without being asked.
-- *Steering.* The structure and tech rules kept the UI in `src/ui/` and the
+- _Steering._ The structure and tech rules kept the UI in `src/ui/` and the
   engine free of React. Kiro also checked each new dependency's license with
   `npm view <pkg> license` before installing.
-**Spec ambiguity choices.**
+  **Spec ambiguity choices.**
 - The Download button is rendered but disabled. Task 1 lists it as skeleton, and
   R2.8 ("every button does something") is enforced in tasks 4 and 5. A disabled
   button is honest; a clickable dead one is not.
@@ -632,7 +696,7 @@ Testing Library for UI tests. All MIT, credited in the README.
   asserts the config base, relative URLs, and scans every source file for an
   absolute `/fonts/` path. The built `dist/` was also inspected by hand
   (`./assets/...`, CSS fonts `url(./ms_sans_serif-*.woff)`, six starter fonts copied).
-**What failed or surprised us.**
+  **What failed or surprised us.**
 - The first build failed. 98.css 0.1.21 contains `@media (not(hover))`, which
   Vite 8's lightningcss minifier rejects. We set `build.cssMinify: false`
   (27.9 kB CSS, 4.8 kB gzipped) rather than patch or copy 98.css. The reason is
@@ -642,12 +706,13 @@ Testing Library for UI tests. All MIT, credited in the README.
   or deselect any test to get green.
 - The reviewer did not re-run the suites; it relied on the coder's recorded
   results. That is fine here, but it is a limit of the review.
-**Timings and results.** New tests: 5 passed in 2.6 s (`src/App.test.tsx`,
-`src/fonts/url.test.ts`). `npm test`: 27 files, 451 of 451 passed in 465 s;
-`golden.test.ts` passed unchanged. `npm run build` passed (only the existing
->500 kB chunk warning). `npm run test:perf` was not run; this task does not
-affect it.
-**Next.** Task 2: studio state, undo/redo and persistence.
+  **Timings and results.** New tests: 5 passed in 2.6 s (`src/App.test.tsx`,
+  `src/fonts/url.test.ts`). `npm test`: 27 files, 451 of 451 passed in 465 s;
+  `golden.test.ts` passed unchanged. `npm run build` passed (only the existing
+  > 500 kB chunk warning). `npm run test:perf` was not run; this task does not
+  > affect it.
+  > **Next.** Task 2: studio state, undo/redo and persistence.
+
 ## Day 3: Melt gets juicier (Ramsi: "make melt JUICIERR")
 
 Rendering the gallery preset candidates through the real exporter showed
@@ -729,13 +794,16 @@ without waking Ramsi.
 four golden examples unchanged throughout.
 
 **Still open in task 11:** Ramsi makes new favourites with the effects.
+
 ## Day 3: Surprise me, a random font and look in one click (spec 4 task 10)
+
 **What was done.** `surprise.ts` turns a seed into a starter font plus a style: 2 to 4 families from eleven (Envelope, Holes, Thickness, Warp, Melt, Twist, Rough, Pixel, Flip, Outline or Inline, Corners), each inside the sub-range table from the design. Pixel never meets Rough, Melt, Outline or Inline. Flip is drawn at weight 0.3. The playground has a **Surprise me** button that shows the seed it used, plus a seed input and a "Use seed" button so Ramsi can bring back a look she liked. With this, the playground has controls for all eight effects, Reroll buttons for Melt and Rough, and Surprise me.
 **Kiro features used.** The spec made this task mostly a transcription. The design held the sub-range table, the conflict rules and even the definition of "near-identical" (symmetric Hausdorff under 0.03 in a unit box), so the readability test was written straight from it. That test ran 200 seeds through the whole pipeline, export and re-parse, and found a real problem on its own: seed 601845 (Heart envelope at strength 76 plus Square holes on Zilla Slab) made O and Q near-identical at 0.0294. The design says to tighten the sub-range and not the check, so envelope strength went from 30..80 to 30..70 and all 200 seeds pass. A named example test now runs that exact look at 76 and asserts it fails, so the check is shown to bite. Kiro's reviewer agent approved the task. It also noted that the 200-seed test takes about 85 s and lengthens every `npm test`, and that the playground's random seeds are not covered by the 200 fixed ones. Both are accepted and written down. The reviewer also confirmed that no existing test was weakened and the golden directory is unchanged. In a second round the reviewer's findings led to three more assertions: no clipping inside the ascender and descender, agreement with the edited font (glyph count plus `.notdef`, metrics, advance widths), and the seed entry box.
 **What failed or surprised us.** My first readability test took 1380 s because it tested every pixel against every segment of rough, melted outlines. Scanning one row at a time and stopping at the first point that is far from the other letter brought it to about 130 s. A `-0` from `Math.round` on a small negative slant failed the readStyle round trip until it was turned into 0. A mistyped command started a bare interactive Python that hung the shell for 26 minutes. It is gone and no repo files were affected. The shell-leak-guard hook reported 28 of 32 Git Bash shells open, so `npm run reap-shells` is due.
 **Spec question and choice.** Tighten the range or loosen the check for seed 601845? We tightened the range, as the design says, and recorded it in design.md.
 **Result.** `npm test`: 26 files, 446 of 446 tests passed, golden test unchanged. `npm run build` passed.
 **Next.** Task 11: FontForge validation of one export per effect, and Ramsi tries every effect and saves new golden favourites. Also open: a smaller default seed count for the slow test.
+
 ## Day 3: Inline, the circus-poster line inside every stroke (spec 4 task 9)
 
 **What was done.** `inline.ts` reuses Outline's `offsetGlyph`: two inner shapes, one at the inset and one at inset plus line width, the first reversed. The nonzero fill leaves only the band between them empty. The playground has an Inline toggle (exclusive with Outline) and width and inset sliders. 441 tests pass and the golden test is untouched.

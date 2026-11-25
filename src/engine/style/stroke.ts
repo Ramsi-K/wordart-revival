@@ -2,6 +2,7 @@
 // Ported from the playground prototype (thicken.ts); behavior unchanged.
 // Moves every point of an outline by its own amount (thin-to-thick), so a
 // group can fade in and out along a stroke instead of jumping at an edge.
+import { CAPITALS } from '../charset';
 import { flatten, signedArea } from '../geometry';
 import type { Contour, FontModel, GlyphModel, Point } from '../types';
 import type { StageContext } from './context';
@@ -165,8 +166,61 @@ function glyphThickness(contours: Contour[]): number[][] {
   return t;
 }
 
+/**
+ * Caps each point's thickness at the diameter of the largest circle that
+ * touches the outline there and fits in the ink (a "shrinking ball"); the two
+ * edges that meet at the point are skipped. The three rays of
+ * `glyphThickness` can miss the near side of a slanted teardrop counter
+ * (Creepster b, between its counters: rays read 146 units, the stroke is 76)
+ * and let thinning take too much (spec 6 task 6, P4).
+ */
+function ballThickness(contours: Contour[], t: number[][]): number[][] {
+  const outlines = contours.map(outlineOf);
+  return contours.map((c, ci) => {
+    const edges = toEdges(c);
+    const n = edges.length;
+    return edges.map((e, k) => {
+      const u = inwardAt(edges, k);
+      if (len(u) === 0) return t[ci][k];
+      let ball = t[ci][k];
+      outlines.forEach(({ pts, edgeOf }, cj) =>
+        pts.forEach((q, i) => {
+          if (cj === ci) {
+            const ed = edgeOf[i] % n;
+            const before = edgeOf[(i - 1 + pts.length) % pts.length] % n;
+            if (ed === k || ed === (k - 1 + n) % n || before === (k - 1 + n) % n) return;
+          }
+          const w = sub(q, e.p0);
+          const h = dot(w, u);
+          if (h > 1e-6) ball = Math.min(ball, dot(w, w) / h);
+        }),
+      );
+      return ball;
+    });
+  });
+}
+
 // Thickness depends only on the input outline, so cache it per contour object.
 const thicknessCache = new WeakMap<Contour, number[]>();
+const thinCache = new WeakMap<Contour, number[]>();
+
+/**
+ * Thickness for the thinning limit. Lowercase, digits and symbols also get the
+ * shrinking-ball cap (`ballThickness`). Capitals keep the three-ray measure:
+ * the ball would change A-Z slightly in most styles, and that would alter the
+ * golden references, which needs Ramsi's approval (spec 6 design section 8).
+ */
+function thinThicknessOf(g: GlyphModel, ci: number): number[] {
+  if (CAPITALS.includes(g.char)) return thicknessOf(g, ci);
+  const c = g.contours[ci];
+  let t = thinCache.get(c);
+  if (!t) {
+    const all = ballThickness(g.contours, g.contours.map((_, i) => thicknessOf(g, i)));
+    g.contours.forEach((cc, i) => thinCache.set(cc, all[i]));
+    t = all[ci];
+  }
+  return t;
+}
 
 function thicknessOf(g: GlyphModel, ci: number): number[] {
   const c = g.contours[ci];
@@ -324,7 +378,7 @@ export function applyStroke(model: FontModel, style: Pick<Style, 'thickness' | '
     if (g.contours.length === 0) return g;
     return {
       ...g,
-      contours: g.contours.map((c, ci) => applyContour(c, v, bodyTop(g.char, ctx.zones), ctx.scale, thinShare, () => thicknessOf(g, ci))),
+      contours: g.contours.map((c, ci) => applyContour(c, v, bodyTop(g.char, ctx.zones), ctx.scale, thinShare, () => thinThicknessOf(g, ci))),
     };
   });
   return { ...model, glyphs };
