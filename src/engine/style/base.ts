@@ -1,6 +1,7 @@
 // Base stage (spec 3, R2): hole shapes, then envelope. Ported from the playground
 // prototype with one fix (R2.6): a new hole is also checked against holes of the
 // same letter that were already replaced, so new holes never overlap each other.
+import { CAPITALS, DIGITS, groupOf } from '../charset';
 import { flatten, pointInPolygon, reverseContour, signedArea } from '../geometry';
 import type { Contour, FontModel, GlyphModel, Point, Segment } from '../types';
 import { subdivide, warpContour } from './contour-ops';
@@ -31,6 +32,11 @@ export const PROFILES: Record<Exclude<EnvelopeId, 'none'>, Profile> = {
 
 const clamp = (x: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, x));
 
+/** Marks shorter than this share of the cap height get one width instead of a height profile (spec 6, design 3). */
+const FLAT_MARK = 0.25;
+/** Narrowest width a symbol may be squeezed to. Diamond at full strength pinched the two dots of a colon to 23% of their ink. */
+const SYMBOL_MIN_WIDTH = 0.3;
+
 function envelopeGlyph(g: GlyphModel, p: Profile, strength: number, cap: number): GlyphModel {
   const pts = g.contours.flatMap((c) => flatten(c, 8));
   if (pts.length === 0) return g;
@@ -39,13 +45,26 @@ function envelopeGlyph(g: GlyphModel, p: Profile, strength: number, cap: number)
   const cx = (xmin + xmax) / 2;
   const half = Math.max(1, (xmax - xmin) / 2);
   const s = strength / 100;
+  // Height span the profile runs over: capitals and digits use [0, cap] as before; lowercase
+  // and symbols use their own ink extent (option C); flat marks use one width (v = 0.5).
+  let lo = 0;
+  let span = cap;
+  let flatV: number | null = null;
+  let minW = 0.06;
+  if (!CAPITALS.includes(g.char) && !DIGITS.includes(g.char)) {
+    lo = Math.min(...pts.map((q) => q.y));
+    const hi = Math.max(...pts.map((q) => q.y));
+    span = Math.max(1, hi - lo);
+    if (groupOf(g.char) === 'symbols') minW = SYMBOL_MIN_WIDTH;
+    if (hi - lo < FLAT_MARK * cap) flatV = 0.5;
+  }
   const warp = (q: Point): Point => {
-    const v = clamp(q.y / cap, 0, 1);
+    const v = flatV ?? clamp((q.y - lo) / span, 0, 1);
     const u = clamp((q.x - cx) / half, -1, 1);
-    const w = Math.max(0.06, 1 - s * (1 - p.width(v)));
+    const w = Math.max(minW, 1 - s * (1 - p.width(v)));
     const t = 1 - s * (1 - p.top(u));
-    // The baseline stays put; the top profile acts more the higher the point.
-    return { x: cx + (q.x - cx) * w, y: q.y * (1 + (t - 1) * v) };
+    // The bottom of the span stays put; the top profile acts more the higher the point.
+    return { x: cx + (q.x - cx) * w, y: lo + (q.y - lo) * (1 + (t - 1) * v) };
   };
   return { ...g, contours: g.contours.map((c) => warpContour(subdivide(c, cap / 16), warp)) };
 }

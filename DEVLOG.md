@@ -1,5 +1,18 @@
 # DevLog
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 5 (2026-11-25): Spec 6 task 4, shapes option C
+**What was done.**
+- `envelopeGlyph` in `base.ts` now picks the height span per character. Capitals and digits keep `[0, cap]`, so their arithmetic is the same as before. Lowercase and symbols use their own ink extent, so descenders no longer collapse to hairlines under Arch and Heart.
+- Flat marks (shorter than 0.25 of the cap height, such as `-` and `.`) get one width.
+- New property test P9: every character keeps at least 25% of its ink across 6 fonts, 8 envelopes and strengths 0 to 100 in steps of 10.
+**Kiro features used.**
+- **Property tests from the spec.** P9 was written from the design before the code was finished, and its first run found a real failure: under Diamond at 100%, the colon kept only 22.7% of its ink in Poppins and 24.8% in Zilla Slab. The pilot never tested Diamond, so the design's claim missed it. The coder added a 0.3 width floor for symbols and the test passed.
+- **Reviewer agent.** Approved. It confirmed capitals take the same arithmetic as before, and it flagged that the symbol floor is not yet in design section 3. It also pointed at possible baseline drift between lowercase letters with different overshoot, to check on the mixed-case sheets.
+- **Golden references.** The golden test passed untouched.
+**What surprised us.**
+- The design's "at least 34%" claim was wrong for Diamond on the colon. Only running every envelope on every character showed it.
+- Checks: `npx vitest run src/engine/style/base.test.ts src/engine/style/golden.test.ts` (30 passed), `npm run build` clean, and the full suite passed once (58 files, 833 tests, 626 s).
+**What is next.** Add the symbol width floor to design section 3, and look at `:` under Diamond and at lowercase under Arch and Heart. Then task 5.
 ## Day 5 (2026-11-25): Spec 6 task 3, font zones and Top/Bottom rule B
 **What was done.**
 - `metrics.ts` has `measureZones` (cap from H, x-height from x, ascender from b d h k l, descender from g j p q y) and `bodyTop`, which gives x-height for a-z and cap height for everything else.

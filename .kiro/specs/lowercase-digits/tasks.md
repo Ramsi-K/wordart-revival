@@ -39,7 +39,7 @@ Tasks 5 and 11 stop for Ramsi's choices.
     golden test unchanged.
   - _Requirements: R3_
 
-- [ ] 4. Shapes option C
+- [x] 4. Shapes option C
   - `envelopeGlyph` takes a per-character span: capitals and digits `[0, cap]`, lowercase and
     symbols their own ink extent, flat marks one width (design §3).
   - Tests: P9 (≥ 25% ink kept, every envelope, every strength, every character, all 6 fonts);

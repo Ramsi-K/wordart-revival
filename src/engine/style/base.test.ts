@@ -9,7 +9,7 @@ import type { FontModel, GlyphModel, Point } from '../types';
 import { applyBase } from './base';
 import type { StageContext } from './context';
 import { measureZones } from './metrics';
-import { DEFAULT_STYLE, HOLE_IDS, type HoleId, type Style } from './style';
+import { DEFAULT_STYLE, ENVELOPE_IDS, HOLE_IDS, type EnvelopeId, type HoleId, type Style } from './style';
 import { tagModel } from './tags';
 
 const models = new Map<string, FontModel>();
@@ -111,5 +111,29 @@ describe('B hole overlap regressions (R2.6)', () => {
     const b = out.glyphs.find((g) => g.char === 'B') as GlyphModel;
     expect(b.contours.filter((c) => signedArea(flatten(c, 16)) > 0)).toHaveLength(2);
     expect(holeProblems(b)).toEqual([]);
+  });
+});
+/** Ink area of a glyph: the net signed area (outer contours clockwise, holes counter-clockwise). */
+const inkArea = (g: GlyphModel): number => -g.contours.reduce((a, c) => a + signedArea(flatten(c, 16)), 0);
+describe('P9: shapes keep ink (option C)', () => {
+  const ENVELOPES = ENVELOPE_IDS.filter((e): e is Exclude<EnvelopeId, 'none'> => e !== 'none');
+  const STRENGTHS = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100];
+  it.each(STARTER_FONTS.map((f) => f.id))('%s: every envelope, strength and character keeps at least 25% of its ink', (id) => {
+    const m = models.get(id) as FontModel;
+    const ctx = ctxOf(m);
+    const tagged = tagModel(m);
+    const bad: string[] = [];
+    for (const envelope of ENVELOPES) {
+      for (const strength of STRENGTHS) {
+        const out = applyBase(tagged, base({ envelope, strength }), ctx);
+        out.glyphs.forEach((g, i) => {
+          const before = inkArea(tagged.glyphs[i]);
+          if (before <= 0) return;
+          const kept = inkArea(g) / before;
+          if (!(kept >= 0.25)) bad.push(`${envelope} ${strength}% ${g.char}: ${(kept * 100).toFixed(1)}%`);
+        });
+      }
+    }
+    expect(bad).toEqual([]);
   });
 });
