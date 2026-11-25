@@ -37,3 +37,9 @@ Thumbs.db
 
 # Workflow scratch. The final notes and reviews are copied to docs/kiro-workflows/.
 /.agents/
+
+# Local only: devlog drafts (Ramsi edits and publishes them on itch), test downloads, unused banner.
+/docs/itch/devlogs/
+/docs/itch/*.otf
+/docs/itch/wordart-style-sticker.png
+/docs/itch/banner-A-wide-1400x400.png

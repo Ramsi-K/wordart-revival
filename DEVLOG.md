@@ -1,6 +1,34 @@
 # DevLog
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 5 (2026-11-25, evening): Ramsi's name in the app, the itch.io page and a last pass
+**What was done.**
+- **Credit:** the title bar reads "WordArt Revival — Font Playground · made by Ramsi K", About
+  opens with "Made by Ramsi K · ramsi-k.itch.io", and Help has "Visit Ramsi's itch.io page".
+  Exported fonts keep only the starter font's credit, as the licence requires.
+- **Glyph names:** digits and symbols were exported with names like `(` and `#`, which are
+  PostScript delimiters. They now use the standard names (`parenleft`, `numbersign`).
+- **itch.io page kit** in `docs/itch/`: banner, three covers in a Windows 98 window, five
+  captioned screenshots, four GIFs and the description. Every title and toolbar icon in them was
+  typed into WordArt Revival and exported as a sticker, so the page art is made with the tool. The
+  newest GIF presses Surprise font and Surprise WordArt for each frame and picks a complementary
+  background that contrasts with every colour in the letters.
+- **README** now describes both halves (stickers and fonts) and how Kiro built the project.
+
+**Kiro features used.** Playwright MCP recorded every screenshot and GIF frame from the real
+app. The Canva power was installed and its skills read; Ramsi chose a screenshot-based cover
+instead, so it was not used for the final art.
+
+**What failed or surprised us.** Ramsi rejected the first page art: flat teal, small text, dull
+colours, a cover that said nothing at thumbnail size. The covers that worked put the app's own
+lettering big inside a Windows 98 window, with a yellow tag that says what the tool is. The first
+Surprise GIF chose its background from one gradient colour, so a gradient that ran into the same
+hue vanished; the background now has to contrast with every colour in the letters. Kiro also
+committed Ramsi's own cover drafts by accident with `git add -A`; they were removed.
+
+**What is next.** Submission day: make the repo public, deploy GitHub Pages, publish the itch
+page and devlogs, the demo video and the blog post.
+
 ## Day 5 (2026-11-25): Spec 6 task 12, final check
 **What was done.**
 - Full suite: 60 files, 875 tests passed in 496 s. `npm run test:perf`: 4 tests passed. The golden test passes on all 76 characters and no reference was touched.

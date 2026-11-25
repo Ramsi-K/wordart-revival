@@ -20,6 +20,8 @@ Do not add one.
    controls (below), live preview, font download as OpenType (`.otf`, CFF outlines), plus WOFF2 if feasible.
 2. Stretch, in order: WordArt-style effects, lowercase, digits.
 
+Status (Day 5): all done. The MVP, the effects pack (spec 4), the Studio with WordArt stickers (spec 5) and lowercase, digits and punctuation (spec 6) are built. The font holds 76 characters.
+
 ## Three kinds of controls
 
 Fonts differ by construction, not just stroke weight, so thickness alone is not enough.

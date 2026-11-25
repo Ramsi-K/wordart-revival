@@ -1,11 +1,13 @@
 # WordArt Revival
 
-A customizable typography playground. Pick a starter font, tweak a few controls,
-and download your own font. Inspired by Microsoft WordArt, built for the
-Kiroween 2026 hackathon (category: Resurrection) with Kiro.
+WordArt is back from the dead. WordArt Revival is a lettering playground dressed up as a
+Windows 98 paint program, and it makes two things: **WordArt stickers** (text bent into arches,
+circles and waves, with gradients, outlines, 3D depth and shadows) and **your own installable
+font**. Made by Ramsi K with Kiro for the Kiroween Hackathon 2026, category Resurrection.
 
-Play it: [itch.io page](https://ramsi-k.itch.io/wordart-revival) (placeholder until the page exists) or the
-[GitHub Pages build](https://ramsi-k.github.io/wordart-revival/) (backup link for judges).
+Play it in the browser: [itch.io](https://ramsi-k.itch.io/wordart-revival) or the
+[GitHub Pages build](https://ramsi-k.github.io/wordart-revival/) (backup link for judges). The app
+has no backend and no AI features; everything runs in your browser.
 
 See [DEVLOG.md](DEVLOG.md) for the development log, and [docs/kiro-workflows/](docs/kiro-workflows/)
 for the coder notes and reviews of every task Kiro built in a workflow.
@@ -18,6 +20,24 @@ for the coder notes and reviews of every task Kiro built in a workflow.
   3D depth and shadow.
 
 ![The WordArt Gallery: twelve presets, each a font style plus a WordArt look](docs/images/gallery.png)
+
+## How it was built with Kiro
+
+- **Specs:** five built features, each with requirements, design and tasks in
+  [`.kiro/specs/`](.kiro/specs/): the font engine (`glyph-model`), the style engine, the
+  effects pack, the Studio UI, and lowercase and digits.
+- **Workflows:** 48 tasks were built by a coder agent and checked by a separate reviewer agent
+  against the spec. Every coder note, review and verdict is in
+  [`docs/kiro-workflows/`](docs/kiro-workflows/).
+- **Steering and hooks:** [`.kiro/steering/`](.kiro/steering/) holds the project rules (font
+  engine invariants, test rules, UI design rules, DevLog rules), and [`.kiro/hooks/`](.kiro/hooks/)
+  holds the automation, including a guard that stops Windows running out of terminals.
+- **MCP:** FontForge MCP to open and validate real font files, Playwright MCP to drive and
+  screenshot the app.
+- **Tests:** over 870 Vitest tests, many of them fast-check property tests across all six
+  starter fonts, plus ten golden reference fonts approved by Ramsi.
+- **Story:** [DEVLOG.md](DEVLOG.md) records each day, and
+  [docs/caught-and-fixed.md](docs/caught-and-fixed.md) lists the problems Kiro caught.
 
 ## Run it
 
@@ -65,6 +85,9 @@ python tools/validate_font.py path/to/font.otf
 - `src/` app and font engine
 - `tools/` Python dev scripts
 - `.kiro/` steering docs, specs and hooks used to build this project
+- `docs/kiro-workflows/` coder notes and reviews for every workflow task
+- `docs/itch/` the itch.io page kit (cover, banner, screenshots, GIFs, description)
+- `docs/blog/` blog post drafts
 - `DEVLOG.md` running development log
 
 ## Starter fonts
@@ -85,6 +108,8 @@ Fonts you export are modified versions and get a new name. Reserved Font
 Names (Source, Abril, Abril Fatface, Creepster) are never used in exports.
 
 ## Credits
+
+Made by **Ramsi K** ([ramsi-k.itch.io](https://ramsi-k.itch.io/)), with Kiro.
 
 The Windows 98 look uses [98.css](https://github.com/jdan/98.css) by Jordan Scales (MIT).
 Dev and test tools: jsdom, Testing Library, fflate (zip for itch.io) (all MIT).
