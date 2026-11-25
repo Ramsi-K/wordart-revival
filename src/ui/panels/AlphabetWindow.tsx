@@ -4,10 +4,11 @@ import type { Zones } from '../../engine/style';
 import type { GroupId } from '../../engine/style';
 import type { GlyphModel, FontModel } from '../../engine/types';
 import { DockPanel } from '../chrome/DockPanel';
-import { ALPHABET_TAB_CHARS, appliedModel } from '../font/useEditedFont';
+import { ALPHABET_TABS, appliedModel } from '../font/useEditedFont';
 import { useStarter } from '../font/useStarter';
 import { useStudio } from '../state/StudioContext';
 import { DEFAULT_BACKGROUND } from '../state/studio';
+import type { AlphabetTab } from '../state/studio';
 export const EDGE_COLOUR = '#ff3030';
 export function glyphPath(g: GlyphModel): string {
   let d = '';
@@ -21,7 +22,11 @@ export function glyphPath(g: GlyphModel): string {
   return d;
 }
 const isGroup = (g: string | null): g is GroupId => g !== null && (GROUP_IDS as readonly string[]).includes(g);
-const LETTERS = Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i));
+const TAB_LABELS: { id: AlphabetTab; label: string }[] = [
+  { id: 'ABC', label: 'ABC' },
+  { id: 'abc', label: 'abc' },
+  { id: 'symbols', label: '123 & symbols' },
+];
 function Letter({ glyph, base, edges, model, fill, zones }: { glyph: GlyphModel; base: GlyphModel | undefined; edges: GroupId | null; model: FontModel; fill: string; zones: Zones | null }) {
   const { ascender, descender, unitsPerEm } = model.metrics;
   const pad = unitsPerEm * 0.1;
@@ -40,13 +45,13 @@ function Letter({ glyph, base, edges, model, fill, zones }: { glyph: GlyphModel;
     </svg>
   );
 }
-/** Docked panel with A to Z in the current style and text colour (R7), bottom of the side column. */
+/** Docked panel with three tabs (ABC, abc, 123 & symbols) in the current style and text colour (R7), bottom of the side column. */
 export function AlphabetWindow() {
   const { state, dispatch } = useStudio();
   const { alphabet, edgeGroup } = state.view;
   const { starter: starterId, style, colors } = state.history.present;
   const { starter } = useStarter(starterId);
-  const edited = useMemo(() => (starter ? appliedModel(starter.model, style, ALPHABET_TAB_CHARS) : null), [starter, style]);
+  const edited = useMemo(() => (starter ? appliedModel(starter.model, style, ALPHABET_TABS[alphabet.tab]) : null), [starter, style, alphabet.tab]);
   const group = isGroup(edgeGroup) ? edgeGroup : null;
   // Base stage output: the edges to highlight are those of the letter as the thickness stage sees it.
   const baseModel = useMemo(
@@ -59,9 +64,23 @@ export function AlphabetWindow() {
   const set = (change: Partial<typeof alphabet>) => dispatch({ type: 'view', change: { alphabet: { ...alphabet, ...change } } });
   return (
     <DockPanel title="Alphabet" className="alphabet-window" onClose={() => set({ open: false })}>
+      <menu role="tablist" className="alphabet-tabs" aria-label="Alphabet tabs">
+        {TAB_LABELS.map((t) => (
+          <li key={t.id} role="tab" aria-selected={alphabet.tab === t.id} tabIndex={0}
+            onClick={() => set({ tab: t.id })}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                set({ tab: t.id });
+              }
+            }}>
+            <a>{t.label}</a>
+          </li>
+        ))}
+      </menu>
       <div className="alphabet-grid" style={{ background: colors.background ?? DEFAULT_BACKGROUND }}>
         {edited &&
-          LETTERS.map((ch) => {
+          [...ALPHABET_TABS[alphabet.tab]].map((ch) => {
             const glyph = edited.glyphs.find((g) => g.char === ch);
             if (!glyph) return null;
             return (

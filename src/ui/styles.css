@@ -851,3 +851,14 @@ input[type='checkbox'] + label::before {
 .surprise-button span {
   font-size: 26px;
 }
+
+/* Alphabet tabs (spec 6 R7.2): 98.css tabs at the panel's compact 11px size. */
+.dock-panel.alphabet-window .alphabet-tabs {
+  margin: 4px 0 -2px;
+  padding: 0 0 0 2px;
+}
+.dock-panel.alphabet-window li[role='tab'],
+.dock-panel.alphabet-window li[role='tab'] a {
+  font-size: 11px;
+  cursor: default;
+}

@@ -113,4 +113,49 @@ describe('Alphabet window (R7)', () => {
     fireEvent.mouseLeave(screen.getByLabelText('Curves').closest('.field')!);
     expect(probe.current!.history).toBe(before);
   });
+
+  const shown = (win: HTMLElement) => Array.from(win.querySelectorAll('svg.alphabet-letter')).map((v) => v.getAttribute('data-char')).join('');
+  const SYMBOLS_TAB = '0123456789' + `.,;:!?'"-()&@#`;
+
+  it('has the tabs ABC, abc and 123 & symbols, ABC open first (R7.2)', async () => {
+    setup();
+    const win = screen.getByRole('region', { name: 'Alphabet' });
+    const tabs = within(win).getAllByRole('tab');
+    expect(tabs.map((t) => t.textContent)).toEqual(['ABC', 'abc', '123 & symbols']);
+    expect(tabs.map((t) => t.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false']);
+  });
+  it('each tab shows its characters in order in the same 7-column grid (R7.2)', async () => {
+    const probe = setup();
+    const win = screen.getByRole('region', { name: 'Alphabet' });
+    await waitFor(() => expect(shown(win)).toBe('ABCDEFGHIJKLMNOPQRSTUVWXYZ'));
+    fireEvent.click(within(win).getByRole('tab', { name: 'abc' }));
+    expect(probe.current!.view.alphabet.tab).toBe('abc');
+    await waitFor(() => expect(shown(win)).toBe('abcdefghijklmnopqrstuvwxyz'));
+    fireEvent.click(within(win).getByRole('tab', { name: '123 & symbols' }));
+    await waitFor(() => expect(shown(win)).toBe(SYMBOLS_TAB));
+    expect(within(win).getByRole('tab', { name: '123 & symbols' }).getAttribute('aria-selected')).toBe('true');
+    expect((win.querySelector('.alphabet-grid') as HTMLElement).className).toBe('alphabet-grid');
+  });
+  it('edge highlighting works on the lowercase tab (R7.2)', async () => {
+    setup();
+    const win = screen.getByRole('region', { name: 'Alphabet' });
+    fireEvent.click(within(win).getByRole('tab', { name: 'abc' }));
+    await waitFor(() => expect(win.querySelectorAll('svg.alphabet-letter').length).toBe(26));
+    fireEvent.mouseEnter(screen.getByLabelText('Vertical stems').closest('.field')!);
+    await waitFor(() => expect(win.querySelector('svg[data-char="h"] .alphabet-edge')).not.toBeNull());
+    fireEvent.mouseLeave(screen.getByLabelText('Vertical stems').closest('.field')!);
+    await waitFor(() => expect(win.querySelectorAll('.alphabet-edge').length).toBe(0));
+  });
+  it('remembers the open tab when the panel closes and reopens (R7.2)', async () => {
+    render(<StudioApp />);
+    let win = screen.getByRole('region', { name: 'Alphabet' });
+    fireEvent.click(within(win).getByRole('tab', { name: 'abc' }));
+    await waitFor(() => expect(shown(win)).toBe('abcdefghijklmnopqrstuvwxyz'));
+    fireEvent.click(within(win).getByRole('button', { name: 'Close' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'View' }));
+    fireEvent.click(screen.getByRole('menuitemcheckbox', { name: 'Show Alphabet window' }));
+    win = screen.getByRole('region', { name: 'Alphabet' });
+    expect(within(win).getByRole('tab', { name: 'abc' }).getAttribute('aria-selected')).toBe('true');
+    await waitFor(() => expect(shown(win)).toBe('abcdefghijklmnopqrstuvwxyz'));
+  });
 });

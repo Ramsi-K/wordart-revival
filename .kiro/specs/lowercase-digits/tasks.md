@@ -92,7 +92,7 @@ Tasks 5 and 11 stop for Ramsi's choices.
     notice appears once; old saved documents still open.
   - _Requirements: R7.1, R7.4_
 
-- [ ] 9. Alphabet panel tabs
+- [x] 9. Alphabet panel tabs
   - Tabs `ABC`, `abc` and `123 & symbols` (98.css tabs, 11px). `view.alphabet.tab`, default
     `ABC`. Same panel size, 7 columns.
   - Edge highlighting works on every tab. Only the open tab is built (task 7).

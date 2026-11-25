@@ -1,6 +1,18 @@
 # DevLog
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 5 (2026-11-25): Spec 6 task 9, Alphabet panel tabs
+**What was done.**
+- The Alphabet panel has three tabs: `ABC`, `abc` and `123 & symbols` (24 characters). The open tab is kept in `view.alphabet.tab`, default `ABC`, and survives closing and reopening the panel. The grid keeps 7 columns and 11px text. The panel grew about 10 px for the tab row.
+- Only the open tab is built, so switching tabs builds just the new tab's glyphs (task 7's subset build). Edge highlighting works on every tab.
+  **Kiro features used.**
+- **Reviewer agent.** Approved. It checked that `git status` showed no change under `src/engine` or the golden folder, and noted two small things: arrow keys do not move between tabs (Enter and Space work), and the `abc` screenshot shows nothing new.
+- **Playwright screenshots.** One per tab at 360x233, as the task asked.
+- **Tests.** Four new tests in `AlphabetWindow.test.tsx`: tab labels, each tab's characters in order, highlight on `abc`, tab kept after close and reopen.
+  **What surprised us.**
+- Bungee draws lowercase as capitals, so the `abc` screenshot looks the same as `ABC`. The tests cover the character order instead. A font with distinct lowercase is needed for a real look.
+- Checks: `npx vitest run src/ui src/engine/style/golden.test.ts` passed (25 files, 353 tests). After a small tab-markup tweak, only `AlphabetWindow.test.tsx` was rerun (10 passed). `npm run build` passed. The full suite was not run, as the UI cannot change the engine.
+  **What is next.** Arrow-key navigation between tabs (optional), then the remaining spec 6 tasks.
 ## Day 5 (2026-11-25): Spec 6 task 8, mixed-case typing
 **What was done.**
 - The text box and the sticker layout now keep the case you type. The forced capitals are gone from `TextBox.tsx` (both the `.toUpperCase()` and the CSS `uppercase`), `plainLayout.ts` and `canvasChars`. The default canvas text is unchanged, as Ramsi asked.

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CAPITALS } from '../../engine/charset';
+import { CAPITALS, DIGITS, LOWERCASE, SYMBOLS } from '../../engine/charset';
+import type { AlphabetTab } from '../state/studio';
 import { exportFont } from '../../engine/export';
 import type { FontModel, GlyphModel } from '../../engine/types';
 import { STARTER_FONTS } from '../../fonts/catalog';
@@ -27,11 +28,11 @@ export function appliedModel(model: FontModel, style: Style, chars: string): Fon
   const glyphs = model.glyphs.filter((g) => wanted.has(g.char)).map((g) => have.get(g.char) ?? g);
   return fitMetrics({ ...model, glyphs }, model.metrics);
 }
-/** The characters of the open Alphabet tab. Capitals until the tabs arrive. */
-export const ALPHABET_TAB_CHARS = CAPITALS;
+/** The characters of each Alphabet tab, in display order. */
+export const ALPHABET_TABS: Record<AlphabetTab, string> = { ABC: CAPITALS, abc: LOWERCASE, symbols: DIGITS + SYMBOLS };
 /** Characters the Studio needs: the canvas text plus the open Alphabet tab. */
-export function canvasChars(text: string, alphabetOpen: boolean): string {
-  return [...new Set(text + (alphabetOpen ? ALPHABET_TAB_CHARS : ''))].join('');
+export function canvasChars(text: string, alphabetOpen: boolean, tab: AlphabetTab = 'ABC'): string {
+  return [...new Set(text + (alphabetOpen ? ALPHABET_TABS[tab] : ''))].join('');
 }
 export type EditedFont = {
   /** The edited model (SVG paths for the Alphabet window), or null while the starter loads. */

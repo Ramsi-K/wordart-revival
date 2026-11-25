@@ -16,7 +16,7 @@ export function Canvas() {
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   useEffect(() => setSlot(document.getElementById('viewbar-slot')), []);
   // Only the characters on screen are built: the canvas text plus the open Alphabet tab (R6.2).
-  const chars = useMemo(() => canvasChars(text, state.view.alphabet.open), [text, state.view.alphabet.open]);
+  const chars = useMemo(() => canvasChars(text, state.view.alphabet.open, state.view.alphabet.tab), [text, state.view.alphabet.open, state.view.alphabet.tab]);
   const { model, family, originalFamily } = useEditedFont(starter, style, chars);
   const viewport = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);

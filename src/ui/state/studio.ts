@@ -23,13 +23,15 @@ export const DEFAULT_BACKGROUND = '#7a1fa2';
 export type Tool = 'select' | 'text' | 'hand' | 'zoom' | 'fill';
 export type DialogId = string;
 
+/** The tabs of the Alphabet panel (spec 6 R7.2). */
+export type AlphabetTab = 'ABC' | 'abc' | 'symbols';
 export type View = {
   tool: Tool;
   zoom: number;
   pan: { x: number; y: number };
   openPopout: string | null; // effect group id
   pinned: { id: string; x: number; y: number }[];
-  alphabet: { open: boolean; x: number; y: number };
+  alphabet: { open: boolean; x: number; y: number; tab: AlphabetTab };
   showOriginal: boolean;
   statusBar: boolean;
   hover: string | null;
@@ -64,7 +66,7 @@ export const DEFAULT_VIEW: View = {
   pan: { x: 0, y: 0 },
   openPopout: null,
   pinned: [],
-  alphabet: { open: true, x: 60, y: 140 },
+  alphabet: { open: true, x: 60, y: 140, tab: 'ABC' },
   showOriginal: false,
   statusBar: true,
   hover: null,
