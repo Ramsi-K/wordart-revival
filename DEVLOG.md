@@ -1,6 +1,18 @@
 # DevLog
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 5 (2026-11-25): Spec 6 task 8, mixed-case typing
+**What was done.**
+- The text box and the sticker layout now keep the case you type. The forced capitals are gone from `TextBox.tsx` (both the `.toUpperCase()` and the CSS `uppercase`), `plainLayout.ts` and `canvasChars`. The default canvas text is unchanged, as Ramsi asked.
+- `useStarter` loads the full 76-character set, so lowercase glyphs exist in the canvas model. The Sticker and Fill hit test share `layoutSticker`, so they cannot disagree on case.
+- The first character outside the set sets a status bar notice, once per text box.
+  **Kiro features used.**
+- **Reviewer agent.** Approved, and found three small things: the notice prints the whole character set as one unbroken 76-character string instead of the design's wording, a hover hint can hide the notice, and a test names its Poppins model `bungee`. All three are left for a follow-up.
+- **Tests as a check on my own assumptions.** My first ink test used Bungee and failed, because Bungee's lowercase letters are capital-shaped. Switching the test to Poppins fixed it. New tests: `mixedCase.test.ts` (layout, lowercase sticker ink, `canvasChars`) and three cases in `Canvas.test.tsx` (case kept, notice once, old saved document still opens).
+  **What surprised us.**
+- Bungee draws lowercase as capitals, so "lowercase has ink" is not a font-independent test.
+- Checks: `npx vitest run src/ui src/engine/style/golden.test.ts` passed. `npm run build` passed. The full suite was not run, as the UI cannot change the engine.
+  **What is next.** Fix the notice wording, then the remaining spec 6 tasks.
 ## Day 5 (2026-11-25): Spec 6 task 7, subset builds and chunked download
 **What was done.**
 - The live preview now builds only the characters on screen: the canvas text plus the open Alphabet tab. Changing the text builds only the new characters, from a per-character cache.

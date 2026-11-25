@@ -29,9 +29,9 @@ export function appliedModel(model: FontModel, style: Style, chars: string): Fon
 }
 /** The characters of the open Alphabet tab. Capitals until the tabs arrive. */
 export const ALPHABET_TAB_CHARS = CAPITALS;
-/** Characters the Studio needs: the canvas text plus the open Alphabet tab. Text is also built in capitals while the text box forces them. */
+/** Characters the Studio needs: the canvas text plus the open Alphabet tab. */
 export function canvasChars(text: string, alphabetOpen: boolean): string {
-  return [...new Set(text + text.toUpperCase() + (alphabetOpen ? ALPHABET_TAB_CHARS : ''))].join('');
+  return [...new Set(text + (alphabetOpen ? ALPHABET_TAB_CHARS : ''))].join('');
 }
 export type EditedFont = {
   /** The edited model (SVG paths for the Alphabet window), or null while the starter loads. */

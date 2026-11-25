@@ -83,7 +83,7 @@ Tasks 5 and 11 stop for Ramsi's choices.
     R15.1 budgets with "Make some Mischief, 2026!".
   - _Requirements: R6_
 
-- [ ] 8. Mixed-case typing
+- [x] 8. Mixed-case typing
   - Remove the forced capitals in `TextBox.tsx` and `plainLayout.ts`. The sticker and the Fill
     hit test use the same text.
   - Status bar notice the first time a character outside the set is typed. The default text stays

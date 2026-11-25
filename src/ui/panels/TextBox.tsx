@@ -3,6 +3,7 @@ import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react';
 import { StickerArt } from '../font/stickerSvg';
 import { isDefaultSticker } from '../font/stickerStyle';
 import type { FontModel } from '../../engine/types';
+import { CHARSET } from '../../engine/charset';
 import { useStudio } from '../state/StudioContext';
 import { HANDLES, fitFontSize, moveBox, resizeBox } from './boxes';
 import type { Box, Handle } from './boxes';
@@ -55,9 +56,17 @@ export function TextBox({ family, originalFamily, model }: Props) {
     drag.current = null;
     dispatch({ type: 'end' });
   };
+  // The first time a character outside the set is typed, the status bar says which ones fonts can contain (R7.4).
+  const warned = useRef(false);
+  const warnOutsideSet = (value: string) => {
+    if (warned.current || ![...value].some((ch) => ch !== ' ' && !CHARSET.includes(ch))) return;
+    warned.current = true;
+    dispatch({ type: 'view', change: { notice: `Characters: fonts can contain ${CHARSET.replace(/ /g, '')}.` } });
+  };
   const commitText = (el: HTMLElement) => {
     setEditing(false);
-    const next = (el.innerText ?? el.textContent ?? '').replace(/\s+/g, ' ').trim().toUpperCase();
+    const next = (el.innerText ?? el.textContent ?? '').replace(/\s+/g, ' ').trim();
+    warnOutsideSet(next);
     if (next !== text) dispatch({ type: 'doc', change: { text: next } });
   };
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -93,7 +102,6 @@ export function TextBox({ family, originalFamily, model }: Props) {
   const textStyle: CSSProperties = {
     fontSize: size,
     lineHeight: LINE_HEIGHT,
-    textTransform: 'uppercase',
   };
   return (
     <div
@@ -138,6 +146,7 @@ export function TextBox({ family, originalFamily, model }: Props) {
         tabIndex={canEdit ? 0 : -1}
         onFocus={() => canEdit && setEditing(true)}
         onBlur={(e) => isEditing && commitText(e.currentTarget)}
+        onInput={(e) => warnOutsideSet(e.currentTarget.textContent ?? '')}
         onKeyDown={onKeyDown}
         onPointerDown={(e) => canEdit && e.stopPropagation()}
       >

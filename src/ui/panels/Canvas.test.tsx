@@ -107,14 +107,35 @@ describe('Canvas and text box (R6)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Fit canvas' }));
     expect(latest.view.pan).toEqual({ x: 0, y: 0 });
   });
-  it('Text tool edit commits uppercase text as one undo step', () => {
+  it('Text tool edit keeps the case typed, as one undo step (R7.1)', () => {
     render(<Harness view={{ tool: 'text' }} />);
     const t = screen.getByRole('textbox', { name: 'Preview text' });
     fireEvent.focus(t);
-    t.textContent = 'trick or treat';
+    t.textContent = 'Trick or Treat 2026';
     fireEvent.keyDown(t, { key: 'Escape' });
-    expect(latest.history.present.text).toBe('TRICK OR TREAT');
+    expect(latest.history.present.text).toBe('Trick or Treat 2026');
     expect(latest.history.past.length).toBe(1);
+    expect(latest.view.notice).toBeNull();
+  });
+  it('a character outside the set stays out of the notice until typed, then the notice appears once (R7.4)', () => {
+    render(<Harness view={{ tool: 'text' }} />);
+    const t = screen.getByRole('textbox', { name: 'Preview text' });
+    fireEvent.focus(t);
+    t.textContent = '100%';
+    fireEvent.input(t);
+    const first = latest.view.notice;
+    expect(first).toContain('Characters:');
+    expect(first).toContain('abcdefghijklmnopqrstuvwxyz');
+    latestDispatch({ type: 'view', change: { notice: null } });
+    t.textContent = '50% off';
+    fireEvent.input(t);
+    fireEvent.keyDown(t, { key: 'Escape' });
+    expect(latest.view.notice).toBeNull();
+    expect(latest.history.present.text).toBe('50% off');
+  });
+  it('a document saved with capitals still opens with its text unchanged', () => {
+    render(<Harness doc={{ ...DEFAULT_DOC, text: 'OLD SAVED TEXT' }} />);
+    expect(screen.getByRole('textbox', { name: 'Preview text' }).textContent).toBe('OLD SAVED TEXT');
   });
   it('double-clicking the text with the Select tool switches to Text, focuses it and selects all of it (Ramsi, Day 4)', () => {
     render(<Harness />);

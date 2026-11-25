@@ -13,9 +13,8 @@ export function layoutSticker(model: FontModel, text: string, w: number, h: numb
   const upm = model.metrics.unitsPerEm;
   const byChar = new Map(model.glyphs.map((g) => [g.char, g]));
   const space = byChar.get(' ')?.advanceWidth ?? upm / 4;
-  // Characters the font does not have (digits, punctuation) are left out of the sticker.
+  // Characters outside the character set (for example %) are left out of the sticker.
   const words = text
-    .toUpperCase()
     .split(/\s+/)
     .filter(Boolean)
     .map((word) => [...word].map((ch) => byChar.get(ch)).filter((g): g is GlyphModel => !!g && g.char !== ' '));
