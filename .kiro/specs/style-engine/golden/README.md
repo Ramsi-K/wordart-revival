@@ -32,3 +32,9 @@ Rules:
   To rebuild only some folders: `GOLDEN_ONLY=name1,name2 npm run golden`.
 
 - 2026-11-23, task 9: Cosmic Candy reference.otf regenerated with the new engine. Outlines are identical (golden test passes, rendered image byte-identical), but the old prototype file had a Windows ascent (usWinAscent) of 699 under ink reaching 944, which could clip in Windows apps. The new file has 944. Covered by Ramsi's approval of the new engine's output for all fonts.
+- **Day 5, approved by Ramsi (spec 6 task 11, R8.2):** all 10 references rebuilt with the full
+  76-character set (A–Z, a–z, 0–9, symbols) after she approved the sheets in
+  `.kiro/specs/lowercase-digits/golden-sheets/`, and for MARSH MELT the lowercase Melt foot fix
+  (`marsh-melt-m-fix.png`, bottom block). A–Z outlines and advance widths are byte-identical to the
+  previous references; only ascent/descent grew to contain the new ink. `reference.png` now shows
+  all 76 characters, and the golden test compares all 76.

@@ -1,6 +1,21 @@
 # DevLog
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 5 (2026-11-25): Spec 6 task 11, golden references for the new characters
+
+**What was done.**
+- `npm run golden-sheets` builds each of the 10 golden examples on the full 76-character set into `scratch/`, never over a reference, and renders a sheet per example: a-z, digits, symbols and two mixed-case lines. Ramsi approved all 10, including Future Racer Arcade as it is.
+- Her review of the sheets found a bug: MARSH MELT's lowercase `m` was pulled down as one block. Melt's foot detection merged low points closer than 56 units, and Abril Fatface's lowercase serifs are closer than that, so `m` became one foot 873 units wide. Melt now gives lowercase letters one foot per continuous low run, so `m` gets 3 feet. Capitals, digits and symbols are unchanged.
+- All 10 `reference.otf` and `reference.png` files are rebuilt with all 76 characters, and `golden.test.ts` compares all 76.
+
+**Kiro features used.**
+- **Spec task with a stop.** Task 11 was written to stop for Ramsi's approval. Sheets first, rebuild second, so nothing she had not seen went into a reference.
+- **Reviewer agent.** Approved. It checked that the approval order matched the steering and that the Melt change cannot reach A-Z, and it flagged a stale section in the design document.
+- **Tests.** A new melt test pins the `m` case. `melt.test.ts` and `zones.test.ts` passed (52 tests), `golden.test.ts` passed (11 tests) and `npm run build` passed. A fontTools check showed A-Z and space identical to the old references in all 10 fonts.
+
+**What surprised us.** The default 5 s test timeout failed once the build had 76 characters, so the golden build now has a 300 s timeout. The sheets caught the `m` bug before any reference was written.
+
+**What is next.** The final check for spec 6. The full suite has not run for this task.
 ## Day 5 (2026-11-25): Spec 6 task 10, Help, README and DevLog
 
 **What was done.**

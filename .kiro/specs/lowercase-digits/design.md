@@ -41,9 +41,14 @@ export function groupOf(ch: string): CharGroup;
 `metrics.ts` gains:
 
 ```ts
-export type Zones = { cap: number; xHeight: number; ascender: number; descender: number };
-export function measureZones(model: FontModel): Zones;       // tops of H, x; max top of bdhkl; min bottom of gjpqy
-export function bodyTop(ch: string, z: Zones): number;       // xHeight for lowercase, cap for the rest
+export type Zones = {
+  cap: number;
+  xHeight: number;
+  ascender: number;
+  descender: number;
+};
+export function measureZones(model: FontModel): Zones; // tops of H, x; max top of bdhkl; min bottom of gjpqy
+export function bodyTop(ch: string, z: Zones): number; // xHeight for lowercase, cap for the rest
 ```
 
 `StageContext` gains `zones: Zones`. `cap` stays, equal to `zones.cap`, so the other stages are
@@ -55,10 +60,10 @@ makes H taller, and golden Cathedral depends on that). The pipeline already call
 
 **Stroke (rule B):** `groupWeight` gets the body top of the glyph being stroked instead of `cap`:
 
-| Group | Today | Spec 6 |
-|---|---|---|
+| Group  | Today                               | Spec 6                                |
+| ------ | ----------------------------------- | ------------------------------------- |
 | Bottom | `smooth((0.6·cap − y) / (0.6·cap))` | `smooth((0.6·body − y) / (0.6·body))` |
-| Top | `smooth((y − 0.4·cap) / (0.6·cap))` | `smooth((y − 0.4·body) / (0.6·body))` |
+| Top    | `smooth((y − 0.4·cap) / (0.6·cap))` | `smooth((y − 0.4·body) / (0.6·body))` |
 
 `smooth` already clamps to 0..1, so ascenders get the full Top and descenders the full Bottom
 (R3.3) with no extra code. For capitals `body = cap`, so the formula is the same as today (R3.4).
@@ -69,12 +74,12 @@ makes H taller, and golden Cathedral depends on that). The pipeline already call
 
 The pilot compared four ways to measure height for the envelope (`pilot/shapes-*.png`):
 
-| Option | Result |
-|---|---|
-| A. Cap height for everything (today) | descenders become hairlines; `' "` keep 7–11% of their ink under Triangle, and `,` 8% under Funnel |
-| B. Body only | descenders are still squeezed, which is worse for j and f |
+| Option                                                      | Result                                                                                                                         |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| A. Cap height for everything (today)                        | descenders become hairlines; `' "` keep 7–11% of their ink under Triangle, and `,` 8% under Funnel                             |
+| B. Body only                                                | descenders are still squeezed, which is worse for j and f                                                                      |
 | **C. Each lowercase letter and symbol uses its own height** | descenders and marks stay readable; every character keeps at least 34% of its ink; the lowercase still clearly takes the shape |
-| D. Lowercase uses the whole line | the lowercase barely bends, and symbols are still squeezed |
+| D. Lowercase uses the whole line                            | the lowercase barely bends, and symbols are still squeezed                                                                     |
 
 **Option C (Ramsi's choice, Day 5).** In `envelopeGlyph`, the height `v` runs over a span chosen per character:
 
@@ -176,15 +181,21 @@ Existing properties extended to the full set, for all six fonts:
   the three-ray measure:** the circle would change A–Z slightly in 147 of 215 checked styles,
   which would alter the golden references, and that needs Ramsi's approval. Outline and Inline
   keep the three-ray measure for every character.
+- **Melt feet on lowercase** (task 11, approved by Ramsi on Day 5): Melt grouped a letter's low
+  points into feet when they were less than 0.08 cap apart. Abril Fatface's lowercase serifs sit
+  closer, so all of MARSH MELT's `m` became one foot 873 units wide and its middle stem slid
+  down as a block. For lowercase a foot is now one continuous low run of the outline, so feet
+  never merge across a counter (`findFeet` in `melt.ts`; `m` gets 3 feet). Capitals, digits and
+  symbols keep the clustering and stay byte-identical (golden test, P8).
 
 New properties:
 
-| Name | Property | Generator |
-|---|---|---|
-| **P8 Capitals unchanged** | For any style, the capitals of `applyStyle(full)` equal `applyStyle(capitals only, zones of full)` and match today's A–Z results | `arbStyle` × starter |
-| **P9 Shapes keep ink** | For every envelope at any strength, every character keeps ≥ 25% of its ink (nonzero area) | envelope id × strength 0–100 × starter × character |
-| **P10 Holes stay inside** | For every hole shape and size, every new hole of every character lies inside its outer contour | hole id × size 30–150 × starter |
-| **P11 Subset equals full** | For any style and any character subset, the subset glyphs equal the same glyphs from a full build, and a chunked build equals one full build | `arbStyle` × subset of `CHARSET` |
+| Name                       | Property                                                                                                                                     | Generator                                          |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| **P8 Capitals unchanged**  | For any style, the capitals of `applyStyle(full)` equal `applyStyle(capitals only, zones of full)` and match today's A–Z results             | `arbStyle` × starter                               |
+| **P9 Shapes keep ink**     | For every envelope at any strength, every character keeps ≥ 25% of its ink (nonzero area)                                                    | envelope id × strength 0–100 × starter × character |
+| **P10 Holes stay inside**  | For every hole shape and size, every new hole of every character lies inside its outer contour                                               | hole id × size 30–150 × starter                    |
+| **P11 Subset equals full** | For any style and any character subset, the subset glyphs equal the same glyphs from a full build, and a chunked build equals one full build | `arbStyle` × subset of `CHARSET`                   |
 
 `numRuns` stay as today. The pilot measured 2.5–2.9× more time per style, so the full suite
 should take about 6 minutes instead of 2.5, still within `maxWorkers: 6`. UI tasks keep the light

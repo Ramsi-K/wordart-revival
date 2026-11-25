@@ -11,8 +11,47 @@ import type { Effects } from './style';
 type Foot = { x: number; width: number };
 type Drip = { x0: number; w: number; length: number };
 
-/** Lowest parts of a letter: local minima of y near the bottom of its outer contours, clustered by x. */
+/**
+ * Lowercase feet (spec 6, Day 5, approved by Ramsi): one foot per continuous run
+ * of the outline below 0.15 cap, so feet never merge across a counter. Clustering
+ * by x merged Abril Fatface's close lowercase serifs, so all of m became one foot
+ * 873 units wide and its middle stem slid down as a block.
+ */
+function feetByRuns(g: GlyphModel, cap: number): Foot[] {
+  const feet: Foot[] = [];
+  for (const c of g.contours) {
+    const pts = flatten(c, 8);
+    if (pts.length < 3 || signedArea(pts) >= 0) continue; // outer contours run clockwise
+    const n = pts.length;
+    const start = pts.findIndex((p) => p.y >= 0.15 * cap);
+    if (start < 0) continue;
+    let run: Point[] = [];
+    for (let k = 1; k <= n; k++) {
+      const i = (start + k) % n;
+      if (pts[i].y < 0.15 * cap) {
+        const a = pts[(i + n - 1) % n];
+        const b = pts[(i + 1) % n];
+        if (pts[i].y <= a.y && pts[i].y <= b.y) run.push(pts[i]);
+      } else if (run.length > 0) {
+        const x1 = Math.min(...run.map((p) => p.x));
+        const x2 = Math.max(...run.map((p) => p.x));
+        feet.push({ x: (x1 + x2) / 2, width: Math.max(x2 - x1, 0.06 * cap) });
+        run = [];
+      }
+    }
+  }
+  return feet.sort((p, q) => p.x - q.x);
+}
+/**
+ * Lowest parts of a letter: local minima of y near the bottom of its outer contours,
+ * clustered by x. Lowercase uses one foot per low run instead (feetByRuns); capitals,
+ * digits and symbols keep the clustering, so they are unchanged.
+ */
 export function findFeet(g: GlyphModel, cap: number): Foot[] {
+  if (g.char >= 'a' && g.char <= 'z') {
+    const runs = feetByRuns(g, cap);
+    if (runs.length > 0) return runs;
+  }
   const minima: Point[] = [];
   for (const c of g.contours) {
     const pts = flatten(c, 8);

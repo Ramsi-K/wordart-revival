@@ -17,7 +17,7 @@ for name in sorted(os.listdir(root)):
         continue
     title = json.load(open(os.path.join(folder, "style.json"), encoding="utf-8"))["name"]
     font = ImageFont.truetype(otf, 110)
-    lines = ["ABCDEFGHIJKLM", "NOPQRSTUVWXYZ", title.upper()]
+    lines = ["ABCDEFGHIJKLM", "NOPQRSTUVWXYZ", "abcdefghijklm", "nopqrstuvwxyz", "0123456789", ".,;:!?'\"-()&@#", title.upper()]
     widths = [font.getbbox(t)[2] for t in lines]
     img = Image.new("RGB", (max(widths) + 80, 60 + 170 * len(lines)), "white")
     d = ImageDraw.Draw(img)

@@ -8,7 +8,7 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { STARTER_FONTS } from '../../fonts/catalog';
-import { CAPITALS } from '../charset';
+import { CHARSET } from '../charset';
 import { exportFont } from '../export';
 import { flatten } from '../geometry';
 import { loadFont } from '../load';
@@ -127,11 +127,11 @@ describe('golden examples (R9.3)', () => {
     if (!starter) throw new Error(`${name}: unknown starter "${raw.style.starter}"`);
 
     const starterBytes = readFileSync(join(process.cwd(), 'public', 'fonts', starter.id, starter.file));
-    const base = loadFont(toBuffer(starterBytes), starter.id, CAPITALS);
+    const base = loadFont(toBuffer(starterBytes), starter.id, CHARSET);
     const styled = applyStyle(base, parsed.style);
     const otf = exportFont(styled, { familyName: 'Golden Test', postScriptName: makePostScriptName('Golden Test') }, starter);
-    const actual = loadFont(otf, starter.id, CAPITALS);
-    const reference = loadFont(toBuffer(readFileSync(join(dir, 'reference.otf'))), starter.id, CAPITALS);
+    const actual = loadFont(otf, starter.id, CHARSET);
+    const reference = loadFont(toBuffer(readFileSync(join(dir, 'reference.otf'))), starter.id, CHARSET);
 
     const problems = compare(actual, reference);
     if (problems.length === 0) return;

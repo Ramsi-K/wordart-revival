@@ -108,7 +108,7 @@ Tasks 5 and 11 stop for Ramsi's choices.
   - Tests: Help dialog text test updated.
   - _Requirements: R7.3_
 
-- [ ] 11. Golden references for the new characters (stops for Ramsi)
+- [x] 11. Golden references for the new characters (stops for Ramsi)
   - `npm run golden-sheets`: for each of the 10 golden examples, a sheet of its new characters
     and a mixed-case line.
   - **Stop:** Ramsi approves the sheets, or asks for changes.

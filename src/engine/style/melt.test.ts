@@ -7,7 +7,7 @@ import { loadFont } from '../load';
 import type { FontModel } from '../types';
 import { subdivide } from './contour-ops';
 import { capHeight, measureZones } from './metrics';
-import { BULGE, applyMelt, pickDrips } from './melt';
+import { BULGE, applyMelt, findFeet, pickDrips } from './melt';
 import { STYLE_RANGES } from './style';
 
 const models = new Map<string, FontModel>();
@@ -23,6 +23,17 @@ const seedArb = fc.integer({ min: 0, max: STYLE_RANGES.effects.melt.seed.max });
 const amountArb = fc.double({ min: 1, max: 300, noNaN: true }).map((n) => n + 0);
 const widthArb = fc.integer({ min: STYLE_RANGES.effects.melt.width.min, max: STYLE_RANGES.effects.melt.width.max });
 
+describe('findFeet', () => {
+  it("gives MARSH MELT's lowercase m (Abril Fatface) 3 separate feet, one per stem", () => {
+    const m = models.get('abrilfatface') as FontModel;
+    const ctx = ctxOf(m);
+    const g = m.glyphs.find((x) => x.char === 'm') as FontModel['glyphs'][number];
+    const cut = { ...g, contours: g.contours.map((c) => subdivide(c, ctx.cap / 24)) };
+    const feet = findFeet(cut, ctx.cap);
+    expect(feet).toHaveLength(3);
+    for (const f of feet) expect(f.width).toBeLessThan(0.5 * g.advanceWidth);
+  });
+});
 describe('applyMelt', () => {
   it.each(ids)('P1: amount 0 returns its input object (%s)', (id) => {
     const m = models.get(id) as FontModel;
