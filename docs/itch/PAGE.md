@@ -7,7 +7,7 @@ the app.
 ## Settings (Edit game)
 
 - **Title:** WordArt Revival
-- **Short description / tagline:** Style an alphabet in a Windows 98 paint program, then download a real font.
+- **Short description / tagline:** Make retro WordArt stickers and your own installable fonts, in a Windows 98 paint program.
 - **Classification:** Tools
 - **Kind of project:** HTML. Upload `wordart-revival-itch.zip` and tick **"This file will be played in the browser"**.
 - **Embed options:**
@@ -35,6 +35,8 @@ the app.
 - **Font:** Verdana or Tahoma for the body text, which is the closest itch has to the Windows 98 look
 
 ## Details (description)
+
+Use `description.html` (open it in a browser and copy the formatted text). The draft below is older.
 
 Paste into the Details field. Insert `gif-melt.gif` where it says [GIF].
 
