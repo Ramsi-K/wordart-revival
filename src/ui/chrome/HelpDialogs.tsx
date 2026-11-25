@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { AUTHOR_URL } from './actions';
 import { CAPITALS, DIGITS, LOWERCASE, SYMBOLS } from '../../engine/charset';
 import { STARTER_FONTS } from '../../fonts/catalog';
 import { useStudio } from '../state/StudioContext';
@@ -95,6 +96,10 @@ function Shortcuts() {
 function About() {
   return (
     <HelpWindow title="About WordArt Revival" width={500}>
+      <p className="about-author">
+        <strong>Made by Ramsi K</strong> ·{' '}
+        <a href={AUTHOR_URL} target="_blank" rel="noreferrer">ramsi-k.itch.io</a>
+      </p>
       <p>Made with Kiro for Kiroween 2026.</p>
       <p>
         The Windows 98 look uses <a href="https://github.com/jdan/98.css" target="_blank" rel="noreferrer">98.css</a> by Jordan Scales (MIT license).

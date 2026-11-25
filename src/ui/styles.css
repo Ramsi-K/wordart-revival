@@ -862,3 +862,6 @@ input[type='checkbox'] + label::before {
   font-size: 11px;
   cursor: default;
 }
+
+/* Menu items stay on one line (the Help menu grew a longer item). */
+.menu-item { white-space: nowrap; }

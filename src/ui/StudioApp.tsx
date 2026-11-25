@@ -22,7 +22,7 @@ import { chooseStartDoc, saveAutosave, sharePayload } from './state/persist';
 import type { StartDoc } from './state/persist';
 import { initialState, reducer } from './state/studio';
 
-export const APP_TITLE = 'WordArt Revival — Font Playground';
+export const APP_TITLE = 'WordArt Revival — Font Playground · made by Ramsi K';
 export const AUTOSAVE_DELAY_MS = 500;
 
 function readStart(): StartDoc {

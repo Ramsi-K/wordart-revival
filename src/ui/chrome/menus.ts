@@ -34,6 +34,6 @@ export const MENUS: readonly Menu[] = [
   },
   {
     id: 'help', label: 'Help',
-    items: [a('help.how'), a('help.install'), a('help.shortcuts'), a('help.about')],
+    items: [a('help.how'), a('help.install'), a('help.shortcuts'), 'separator', a('help.itch'), a('help.about')],
   },
 ];

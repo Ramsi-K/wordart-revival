@@ -1,5 +1,7 @@
 // The action table: menus, shortcuts (and later toolbar buttons) all call these (design: Menus and dialogs).
 import type { Dispatch } from 'react';
+/** Ramsi's itch.io profile (Help menu and About). */
+export const AUTHOR_URL = 'https://ramsi-k.itch.io/';
 import { canRedo, canUndo } from '../state/history';
 import type { Action, StudioState } from '../state/studio';
 import { DEFAULT_STYLE } from '../../engine/style/style';
@@ -185,6 +187,13 @@ const ACTION_LIST: ActionDef[] = [
   {
     id: 'help.shortcuts', label: 'Keyboard shortcuts', hint: 'List the keyboard shortcuts.',
     run: (c) => view(c, { dialog: 'shortcuts' }),
+  },
+  {
+    id: 'help.itch', label: "Visit Ramsi's itch.io page", hint: 'Open ramsi-k.itch.io in a new tab.',
+    run: (c) => {
+      window.open(AUTHOR_URL, '_blank', 'noopener');
+      view(c, { notice: "Opened Ramsi's itch.io page in a new tab." });
+    },
   },
   {
     id: 'help.about', label: 'About and credits', hint: 'About WordArt Revival and its credits.',

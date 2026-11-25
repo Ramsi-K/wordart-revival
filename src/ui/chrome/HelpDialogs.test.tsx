@@ -56,6 +56,13 @@ describe('Help dialogs (R13.2)', () => {
     for (const s of SHORTCUTS) expect(within(d).getAllByText(s.keys).length).toBeGreaterThan(0);
   });
 
+  it('About names Ramsi K and links her itch.io page, apart from the font credits', async () => {
+    await openHelp(/^About and credits/);
+    const d = screen.getByRole('dialog', { name: 'About WordArt Revival' });
+    expect(d.querySelector('.about-author')?.textContent).toContain('Made by Ramsi K');
+    expect(within(d).getByRole('link', { name: 'ramsi-k.itch.io' }).getAttribute('href')).toBe('https://ramsi-k.itch.io/');
+    expect([...d.querySelectorAll('.credits-list li')].some((li) => li.textContent?.includes('Ramsi'))).toBe(false);
+  });
   it('About lists 98.css, Kiroween and every starter font credit with its license', async () => {
     await openHelp(/^About and credits/);
     const d = screen.getByRole('dialog', { name: 'About WordArt Revival' });

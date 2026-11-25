@@ -77,7 +77,7 @@ describe('menu table (R2)', () => {
     expect(labels('font')).toEqual([...STARTER_FONTS.map((f) => f.displayName), 'Name your font…', 'Font information and credits']);
     expect(labels('effects')).toHaveLength(20);
     expect(labels('effects').slice(17)).toEqual(['Surprise font', 'Surprise WordArt', 'Reset WordArt']);
-    expect(labels('help')).toEqual(['How to use', 'Install your font', 'Keyboard shortcuts', 'About and credits']);
+    expect(labels('help')).toEqual(['How to use', 'Install your font', 'Keyboard shortcuts', "Visit Ramsi's itch.io page", 'About and credits']);
   });
   it('every menu item names an action that exists, with a hint', () => {
     for (const m of MENUS) {

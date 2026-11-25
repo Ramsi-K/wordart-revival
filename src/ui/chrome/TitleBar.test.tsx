@@ -21,7 +21,7 @@ function Screen() {
     <QuitScreen />
   ) : (
     <>
-      <TitleBar title="WordArt Revival — Font Playground" />
+      <TitleBar title="WordArt Revival — Font Playground · made by Ramsi K" />
       <DialogHost />
     </>
   );

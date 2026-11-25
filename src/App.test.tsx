@@ -10,7 +10,7 @@ afterEach(cleanup);
 describe('App', () => {
   it('renders the studio window with its title and all regions at /', () => {
     render(<App search="" />);
-    expect(screen.getByText('WordArt Revival — Font Playground')).toBeTruthy();
+    expect(screen.getByText('WordArt Revival — Font Playground · made by Ramsi K')).toBeTruthy();
     for (const name of ['Menu bar', 'File toolbar', 'Font toolbar', 'Toolbox', 'Canvas', 'Colour palette']) {
       expect(screen.getByLabelText(name)).toBeTruthy();
     }
@@ -22,6 +22,6 @@ describe('App', () => {
   it('keeps the playground reachable at ?playground', () => {
     render(<App search="?playground" />);
     expect(screen.getByText('playground stub')).toBeTruthy();
-    expect(screen.queryByText('WordArt Revival — Font Playground')).toBeNull();
+    expect(screen.queryByText('WordArt Revival — Font Playground · made by Ramsi K')).toBeNull();
   });
 });
