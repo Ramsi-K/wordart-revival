@@ -7,7 +7,7 @@ import { CAPITALS } from '../charset';
 import { flatten, signedArea } from '../geometry';
 import { loadFont } from '../load';
 import type { FontModel } from '../types';
-import { capHeight } from './metrics';
+import { capHeight, measureZones } from './metrics';
 import { PIXEL_MAX_BY_STARTER, applyPixel, pixelMaxFor } from './pixel';
 import { STYLE_RANGES } from './style';
 
@@ -19,7 +19,7 @@ beforeAll(() => {
   }
 });
 const ids = STARTER_FONTS.map((f) => f.id);
-const ctxOf = (m: FontModel) => ({ cap: capHeight(m), scale: m.metrics.unitsPerEm / 1000 });
+const ctxOf = (m: FontModel) => ({ cap: capHeight(m), zones: measureZones(m), scale: m.metrics.unitsPerEm / 1000 });
 const gridArb = fc.integer({ min: STYLE_RANGES.effects.pixel.grid.min, max: STYLE_RANGES.effects.pixel.grid.max });
 
 describe('applyPixel', () => {
@@ -106,7 +106,7 @@ describe('applyPixel', () => {
 
   it('drops a contour that snapping would turn inside out, and one that collapses to nothing', () => {
     const m = models.get(ids[0]) as FontModel;
-    const ctx = { cap: 700, scale: 1 };
+    const ctx = { cap: 700, zones: { cap: 700, xHeight: 700, ascender: 700, descender: 0 }, scale: 1 };
     const sliver = { start: { x: 1, y: 1 }, segments: [{ kind: 'line' as const, to: { x: 1, y: 3 } }, { kind: 'line' as const, to: { x: 2, y: 3 } }] };
     const square = { start: { x: 0, y: 0 }, segments: [{ kind: 'line' as const, to: { x: 0, y: 100 } }, { kind: 'line' as const, to: { x: 100, y: 100 } }, { kind: 'line' as const, to: { x: 100, y: 0 } }] };
     const glyph = { ...m.glyphs[0], contours: [square, sliver] };
@@ -116,7 +116,7 @@ describe('applyPixel', () => {
   });
   it('drops a contour whose snapped version has the opposite winding (not merely zero area)', () => {
     const m = models.get(ids[0]) as FontModel;
-    const ctx = { cap: 700, scale: 1 };
+    const ctx = { cap: 700, zones: { cap: 700, xHeight: 700, ascender: 700, descender: 0 }, scale: 1 };
     const line = (x: number, y: number) => ({ kind: 'line' as const, to: { x, y } });
     const square = { start: { x: 0, y: 0 }, segments: [line(0, 100), line(100, 100), line(100, 0)] };
     // Clockwise (area -400) as drawn; at grid 50 it becomes (0,0),(50,0),(100,50): counter-clockwise, area 2500.

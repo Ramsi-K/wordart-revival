@@ -11,6 +11,7 @@ import {
 } from './contour-ops';
 import { applyCorners } from './corners';
 import { applyInline } from './inline';
+import { bodyTop, type Zones } from './metrics';
 import { applyOutline } from './outline';
 import { smoothstep } from './effects-util';
 import { GROUP_IDS, STYLE_RANGES, type Effects, type GroupId, type Style } from './style';
@@ -36,8 +37,12 @@ function intersect(p: Point, d: Point, q: Point, e: Point): Point | null {
 const smooth = smoothstep;
 const clampValue = (v: number): number => Math.max(MIN_VALUE, Math.min(MAX_VALUE, v));
 
-/** How strongly group `g` affects point `p` of an edge, from 0 to 1. */
-export function groupWeight(g: GroupId, p: Point, dir: Dir, counter: boolean, cap: number): number {
+/**
+ * How strongly group `g` affects point `p` of an edge, from 0 to 1. `body` is the body top of
+ * the glyph (bodyTop): x-height for lowercase, cap height for the rest. Ascenders and
+ * descenders land beyond the ramp, so they get the full Top or Bottom.
+ */
+export function groupWeight(g: GroupId, p: Point, dir: Dir, counter: boolean, body: number): number {
   switch (g) {
     case 'horizontal':
     case 'vertical':
@@ -46,16 +51,16 @@ export function groupWeight(g: GroupId, p: Point, dir: Dir, counter: boolean, ca
       return dir === g ? 1 : 0;
     case 'inner':
       return counter ? 1 : 0;
-    case 'bottom': // full at the baseline, fading to nothing at 60% of cap height
-      return smooth((cap * 0.6 - p.y) / (cap * 0.6));
-    case 'top': // full at cap height, fading to nothing at 40% of cap height
-      return smooth((p.y - cap * 0.4) / (cap * 0.6));
+    case 'bottom': // full at the baseline, fading to nothing at 60% of the body top (rule B)
+      return smooth((body * 0.6 - p.y) / (body * 0.6));
+    case 'top': // full at the body top, fading to nothing at 40% of it (rule B)
+      return smooth((p.y - body * 0.4) / (body * 0.6));
   }
 }
 
-function amountAt(p: Point, dir: Dir, counter: boolean, v: GroupValues, cap: number, scale: number): number {
+function amountAt(p: Point, dir: Dir, counter: boolean, v: GroupValues, body: number, scale: number): number {
   let sum = 0;
-  for (const id of GROUP_IDS) if (v[id] !== 0) sum += v[id] * groupWeight(id, p, dir, counter, cap);
+  for (const id of GROUP_IDS) if (v[id] !== 0) sum += v[id] * groupWeight(id, p, dir, counter, body);
   return clampValue(sum) * scale; // signed sum, clamped once
 }
 
@@ -175,15 +180,15 @@ function thicknessOf(g: GlyphModel, ci: number): number[] {
 }
 
 function applyContour(
-  c: Contour, v: GroupValues, cap: number, scale: number, thinShare: number, thickness: () => number[],
+  c: Contour, v: GroupValues, body: number, scale: number, thinShare: number, thickness: () => number[],
 ): Contour {
   const edges = toEdges(c);
   const n = edges.length;
   if (n === 0) return c;
   const counter = isCounter(c);
   const dirs = edges.map(dirOf);
-  const a0 = edges.map((e, i) => amountAt(e.p0, dirs[i], counter, v, cap, scale));
-  const a1 = edges.map((e, i) => amountAt(e.p3, dirs[i], counter, v, cap, scale));
+  const a0 = edges.map((e, i) => amountAt(e.p0, dirs[i], counter, v, body, scale));
+  const a1 = edges.map((e, i) => amountAt(e.p3, dirs[i], counter, v, body, scale));
   // Thinning limit: a point may move into the ink by at most `thinShare` of
   // the stroke thickness there, so thinned strokes never vanish.
   let t: number[] | undefined;
@@ -319,27 +324,28 @@ export function applyStroke(model: FontModel, style: Pick<Style, 'thickness' | '
     if (g.contours.length === 0) return g;
     return {
       ...g,
-      contours: g.contours.map((c, ci) => applyContour(c, v, ctx.cap, ctx.scale, thinShare, () => thicknessOf(g, ci))),
+      contours: g.contours.map((c, ci) => applyContour(c, v, bodyTop(g.char, ctx.zones), ctx.scale, thinShare, () => thicknessOf(g, ci))),
     };
   });
   return { ...model, glyphs };
 }
 
 /** Number of edges each group affects in a model, for marking near-empty groups (R3.11). */
-export function groupEdgeCounts(model: FontModel, cap: number): Record<GroupId, number> {
+export function groupEdgeCounts(model: FontModel, zones: Zones): Record<GroupId, number> {
   const counts = Object.fromEntries(GROUP_IDS.map((id) => [id, 0])) as Record<GroupId, number>;
-  for (const g of model.glyphs) for (const id of GROUP_IDS) counts[id] += highlightEdges(g, id, cap).length;
+  for (const g of model.glyphs) for (const id of GROUP_IDS) counts[id] += highlightEdges(g, id, zones).length;
   return counts;
 }
 
 /** Edge pieces of the original outline with the group's weight, for highlighting. */
-export function highlightEdges(g: GlyphModel, group: GroupId, cap: number): { d: string; w: number }[] {
+export function highlightEdges(g: GlyphModel, group: GroupId, zones: Zones): { d: string; w: number }[] {
+  const body = bodyTop(g.char, zones);
   const out: { d: string; w: number }[] = [];
   for (const c of g.contours) {
     const counter = isCounter(c);
     for (const e of toEdges(c)) {
       const dir = dirOf(e);
-      const w = Math.max(groupWeight(group, e.p0, dir, counter, cap), groupWeight(group, e.p3, dir, counter, cap));
+      const w = Math.max(groupWeight(group, e.p0, dir, counter, body), groupWeight(group, e.p3, dir, counter, body));
       if (w <= 0.02) continue;
       const d =
         e.kind === 'line'

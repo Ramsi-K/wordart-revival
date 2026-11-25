@@ -6,7 +6,7 @@ import { STARTER_FONTS } from '../../fonts/catalog';
 import { loadFont } from '../load';
 import type { FontModel } from '../types';
 import { subdivide } from './contour-ops';
-import { capHeight } from './metrics';
+import { capHeight, measureZones } from './metrics';
 import { BULGE, applyMelt, pickDrips } from './melt';
 import { STYLE_RANGES } from './style';
 
@@ -18,7 +18,7 @@ beforeAll(() => {
   }
 });
 const ids = STARTER_FONTS.map((f) => f.id);
-const ctxOf = (m: FontModel) => ({ cap: capHeight(m), scale: m.metrics.unitsPerEm / 1000 });
+const ctxOf = (m: FontModel) => ({ cap: capHeight(m), zones: measureZones(m), scale: m.metrics.unitsPerEm / 1000 });
 const seedArb = fc.integer({ min: 0, max: STYLE_RANGES.effects.melt.seed.max });
 const amountArb = fc.double({ min: 1, max: 300, noNaN: true }).map((n) => n + 0);
 const widthArb = fc.integer({ min: STYLE_RANGES.effects.melt.width.min, max: STYLE_RANGES.effects.melt.width.max });

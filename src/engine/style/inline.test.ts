@@ -7,7 +7,7 @@ import { flatten } from '../geometry';
 import { loadFont } from '../load';
 import type { Contour, FontModel, Point } from '../types';
 import { applyInline } from './inline';
-import { capHeight } from './metrics';
+import { capHeight, measureZones } from './metrics';
 import { applyStyle } from './pipeline';
 import { DEFAULT_STYLE, readStyle, STYLE_RANGES } from './style';
 
@@ -19,12 +19,12 @@ beforeAll(() => {
   }
 });
 const ids = STARTER_FONTS.map((f) => f.id);
-const ctxOf = (m: FontModel) => ({ cap: capHeight(m), scale: m.metrics.unitsPerEm / 1000 });
+const ctxOf = (m: FontModel) => ({ cap: capHeight(m), zones: measureZones(m), scale: m.metrics.unitsPerEm / 1000 });
 const line = (x: number, y: number) => ({ kind: 'line' as const, to: { x, y } });
 // Y up, clockwise.
 const bar = (w: number, h: number): Contour => ({ start: { x: 0, y: 0 }, segments: [line(0, h), line(w, h), line(w, 0)] });
 const withContours = (m: FontModel, contours: Contour[]): FontModel => ({ ...m, glyphs: [{ ...m.glyphs[0], contours }] });
-const unitCtx = { cap: 700, scale: 1 };
+const unitCtx = { cap: 700, zones: { cap: 700, xHeight: 700, ascender: 700, descender: 0 }, scale: 1 };
 
 /** Nonzero winding number of a point over several polygons. */
 function winding(p: Point, polys: Point[][]): number {

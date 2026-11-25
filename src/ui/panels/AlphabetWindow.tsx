@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import { GROUP_IDS, applyBase, capHeight, highlightEdges, tagModel } from '../../engine/style';
+import { GROUP_IDS, applyBase, capHeight, highlightEdges, measureZones, tagModel } from '../../engine/style';
+import type { Zones } from '../../engine/style';
 import type { GroupId } from '../../engine/style';
 import type { GlyphModel, FontModel } from '../../engine/types';
 import { DockPanel } from '../chrome/DockPanel';
@@ -21,18 +22,17 @@ export function glyphPath(g: GlyphModel): string {
 }
 const isGroup = (g: string | null): g is GroupId => g !== null && (GROUP_IDS as readonly string[]).includes(g);
 const LETTERS = Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i));
-function Letter({ glyph, base, edges, model, fill }: { glyph: GlyphModel; base: GlyphModel | undefined; edges: GroupId | null; model: FontModel; fill: string }) {
+function Letter({ glyph, base, edges, model, fill, zones }: { glyph: GlyphModel; base: GlyphModel | undefined; edges: GroupId | null; model: FontModel; fill: string; zones: Zones | null }) {
   const { ascender, descender, unitsPerEm } = model.metrics;
   const pad = unitsPerEm * 0.1;
   const w = glyph.advanceWidth;
   const viewBox = `${-pad} ${-(ascender + pad)} ${w + 2 * pad} ${ascender - descender + 2 * pad}`;
-  const cap = capHeight(model);
   return (
     <svg className="alphabet-letter" viewBox={viewBox} role="img" aria-label={glyph.char} data-char={glyph.char}>
       <g transform="scale(1 -1)">
         <path d={glyphPath(glyph)} fill={fill} fillRule="nonzero" />
-        {edges && base &&
-          highlightEdges(base, edges, cap).map((e, i) => (
+        {edges && base && zones &&
+          highlightEdges(base, edges, zones).map((e, i) => (
             <path key={i} className="alphabet-edge" d={e.d} fill="none" stroke={EDGE_COLOUR} strokeOpacity={e.w}
               strokeWidth={unitsPerEm / 60} strokeLinecap="round" />
           ))}
@@ -50,9 +50,11 @@ export function AlphabetWindow() {
   const group = isGroup(edgeGroup) ? edgeGroup : null;
   // Base stage output: the edges to highlight are those of the letter as the thickness stage sees it.
   const baseModel = useMemo(
-    () => (starter && group ? applyBase(tagModel(starter.model), style.base, { cap: capHeight(starter.model), scale: starter.model.metrics.unitsPerEm / 1000 }) : null),
+    () => (starter && group ? applyBase(tagModel(starter.model), style.base, { cap: capHeight(starter.model), zones: measureZones(starter.model), scale: starter.model.metrics.unitsPerEm / 1000 }) : null),
     [starter, group, style.base],
   );
+  // Zones of the Base output, as the thickness stage measures them.
+  const baseZones = useMemo(() => (baseModel ? measureZones(baseModel) : null), [baseModel]);
   if (!alphabet.open) return null;
   const set = (change: Partial<typeof alphabet>) => dispatch({ type: 'view', change: { alphabet: { ...alphabet, ...change } } });
   return (
@@ -64,7 +66,7 @@ export function AlphabetWindow() {
             if (!glyph) return null;
             return (
               <Letter key={ch} glyph={glyph} model={edited} fill={colors.text}
-                base={baseModel?.glyphs.find((g) => g.char === ch)} edges={group} />
+                base={baseModel?.glyphs.find((g) => g.char === ch)} edges={group} zones={baseZones} />
             );
           })}
       </div>

@@ -9,7 +9,7 @@ import { flatten, signedArea } from '../geometry';
 import { loadFont } from '../load';
 import { makePostScriptName } from '../naming';
 import type { Contour, FontModel, Point } from '../types';
-import { capHeight } from './metrics';
+import { capHeight, measureZones } from './metrics';
 import { applyOutline } from './outline';
 import { applyStyle } from './pipeline';
 import { DEFAULT_STYLE, STYLE_RANGES } from './style';
@@ -21,7 +21,7 @@ beforeAll(() => {
   }
 });
 const ids = STARTER_FONTS.map((f) => f.id);
-const ctxOf = (m: FontModel) => ({ cap: capHeight(m), scale: m.metrics.unitsPerEm / 1000 });
+const ctxOf = (m: FontModel) => ({ cap: capHeight(m), zones: measureZones(m), scale: m.metrics.unitsPerEm / 1000 });
 const W = STYLE_RANGES.effects.outline.wall;
 const line = (x: number, y: number) => ({ kind: 'line' as const, to: { x, y } });
 // Y up. Clockwise outer rectangle, counter-clockwise hole.
@@ -30,7 +30,7 @@ const holeRect = (x0: number, y0: number, x1: number, y1: number): Contour => ({
   start: { x: x0, y: y0 }, segments: [line(x1, y0), line(x1, y1), line(x0, y1)],
 });
 const withContours = (m: FontModel, contours: Contour[]): FontModel => ({ ...m, glyphs: [{ ...m.glyphs[0], contours }] });
-const unitCtx = { cap: 700, scale: 1 };
+const unitCtx = { cap: 700, zones: { cap: 700, xHeight: 700, ascender: 700, descender: 0 }, scale: 1 };
 
 function distToPolyline(p: Point, pts: Point[]): number {
   let best = Infinity;

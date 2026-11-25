@@ -9,6 +9,7 @@ import { loadFont } from '../load';
 import type { Contour, FontModel, GlyphModel, Point } from '../types';
 import { add, cross, len, norm, sub, tangentEnd, tangentStart, toEdges } from './contour-ops';
 import type { StageContext } from './context';
+import { measureZones } from './metrics';
 import { GROUP_IDS, DEFAULT_STYLE, STYLE_RANGES, type GroupId, type Style } from './style';
 import { applyStroke, groupEdgeCounts, highlightEdges } from './stroke';
 import { tagModel } from './tags';
@@ -17,7 +18,7 @@ const models = new Map<string, FontModel>();
 const ctxOf = (m: FontModel): StageContext => {
   const h = m.glyphs.find((g) => g.char === 'H') as GlyphModel;
   const ys = h.contours.flatMap((c) => flatten(c, 16).map((p) => p.y));
-  return { cap: Math.max(...ys), scale: m.metrics.unitsPerEm / 1000 };
+  return { cap: Math.max(...ys), zones: measureZones(m), scale: m.metrics.unitsPerEm / 1000 };
 };
 beforeAll(() => {
   for (const f of STARTER_FONTS) {
@@ -40,15 +41,15 @@ describe('stroke stage', () => {
 
   it('reports 2 horizontal edges for Creepster (R3.11)', () => {
     const m = models.get('creepster') as FontModel;
-    expect(groupEdgeCounts(m, ctxOf(m).cap).horizontal).toBe(2);
-    expect(groupEdgeCounts(m, ctxOf(m).cap).vertical).toBeGreaterThan(2);
+    expect(groupEdgeCounts(m, measureZones(m)).horizontal).toBe(2);
+    expect(groupEdgeCounts(m, measureZones(m)).vertical).toBeGreaterThan(2);
   });
 
   it('highlights only edges the group covers', () => {
     const m = models.get('poppins') as FontModel;
     const e = m.glyphs.find((g) => g.char === 'E') as GlyphModel;
-    expect(highlightEdges(e, 'horizontal', ctxOf(m).cap).length).toBeGreaterThan(0);
-    expect(highlightEdges(e, 'diagonal', ctxOf(m).cap).length).toBe(0);
+    expect(highlightEdges(e, 'horizontal', measureZones(m)).length).toBeGreaterThan(0);
+    expect(highlightEdges(e, 'diagonal', measureZones(m)).length).toBe(0);
   });
 
   it('turns no contour inside out at -150 on every group with the default limit, in all six fonts', () => {

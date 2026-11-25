@@ -1,5 +1,20 @@
 # DevLog
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 5 (2026-11-25): Spec 6 task 3, font zones and Top/Bottom rule B
+**What was done.**
+- `metrics.ts` has `measureZones` (cap from H, x-height from x, ascender from b d h k l, descender from g j p q y) and `bodyTop`, which gives x-height for a-z and cap height for everything else.
+- `StageContext` carries `zones`. The Stroke stage measures them on the Base output, as it already did for cap height, so Arch and Cathedral keep working.
+- Top and Bottom thickness now follow each glyph's own body. Ascenders and descenders get the full Top and Bottom effect through the existing clamp, with no extra code. `highlightEdges` and the Alphabet panel take the zones too.
+- For capitals the body equals the cap height, so their results are unchanged.
+**Kiro features used.**
+- **Specs.** Design section 2 spelled out the zone rule, so the coder and the reviewer worked from the same definition and the diff matched it closely.
+- **Reviewer agent.** Approved, and flagged three small gaps: the dev Playground highlights with starter zones, no test strokes a real lowercase glyph end to end, and most starters are only checked by x-height share.
+- **Golden references.** The golden test passed untouched, and `git status` showed no change in the golden folders.
+**What surprised us.**
+- My first test assumed Bungee has no descender. It has -90, so the test now checks only that its x-height equals its cap height.
+- The pilot table only holds x-height shares, so ascender and descender values are checked exactly only for Creepster (750, 763, -66).
+- Checks: `npx tsc --noEmit` clean, 28 affected files pass, and the full suite passed once (58 files, 827 tests, 397 s).
+**What is next.** Task 4. The end-to-end lowercase stroke test is planned for task 6.
 ## Day 5 (2026-11-25): Spec 6 task 2, the character set in the engine and the export
 **What was done.**
 - New `src/engine/charset.ts` defines capitals, lowercase, digits and symbols once. `CHARSET` has

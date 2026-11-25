@@ -7,7 +7,7 @@ import { flatten, signedArea } from '../geometry';
 import { loadFont } from '../load';
 import type { Contour, FontModel, Point } from '../types';
 import { applyFlip } from './flip';
-import { capHeight } from './metrics';
+import { capHeight, measureZones } from './metrics';
 import { toEdges } from './contour-ops';
 import { tagModel } from './tags';
 
@@ -19,7 +19,7 @@ beforeAll(() => {
   }
 });
 const ids = STARTER_FONTS.map((f) => f.id);
-const ctxOf = (m: FontModel) => ({ cap: capHeight(m), scale: m.metrics.unitsPerEm / 1000 });
+const ctxOf = (m: FontModel) => ({ cap: capHeight(m), zones: measureZones(m), scale: m.metrics.unitsPerEm / 1000 });
 const area = (c: Contour): number => signedArea(flatten(c, 8));
 const sorted = (v: number[]) => [...v].sort((a, b) => a - b);
 

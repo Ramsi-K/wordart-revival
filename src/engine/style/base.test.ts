@@ -8,6 +8,7 @@ import { loadFont } from '../load';
 import type { FontModel, GlyphModel, Point } from '../types';
 import { applyBase } from './base';
 import type { StageContext } from './context';
+import { measureZones } from './metrics';
 import { DEFAULT_STYLE, HOLE_IDS, type HoleId, type Style } from './style';
 import { tagModel } from './tags';
 
@@ -15,7 +16,7 @@ const models = new Map<string, FontModel>();
 const ctxOf = (m: FontModel): StageContext => {
   const h = m.glyphs.find((g) => g.char === 'H') as GlyphModel;
   const ys = h.contours.flatMap((c) => flatten(c, 16).map((p) => p.y));
-  return { cap: Math.max(...ys), scale: m.metrics.unitsPerEm / 1000 };
+  return { cap: Math.max(...ys), zones: measureZones(m), scale: m.metrics.unitsPerEm / 1000 };
 };
 beforeAll(() => {
   for (const f of STARTER_FONTS) {

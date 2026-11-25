@@ -6,7 +6,7 @@ import { STARTER_FONTS } from '../../fonts/catalog';
 import { loadFont } from '../load';
 import type { Contour, FontModel, Point } from '../types';
 import { subdivide } from './contour-ops';
-import { capHeight } from './metrics';
+import { capHeight, measureZones } from './metrics';
 import { STYLE_RANGES } from './style';
 import { applyTwist } from './twist';
 
@@ -18,7 +18,7 @@ beforeAll(() => {
   }
 });
 const ids = STARTER_FONTS.map((f) => f.id);
-const ctxOf = (m: FontModel) => ({ cap: capHeight(m), scale: m.metrics.unitsPerEm / 1000 });
+const ctxOf = (m: FontModel) => ({ cap: capHeight(m), zones: measureZones(m), scale: m.metrics.unitsPerEm / 1000 });
 const R = STYLE_RANGES.effects.twist.angle;
 const angleArb = fc.double({ min: R.min, max: R.max, noNaN: true }).map((n) => n + 0);
 

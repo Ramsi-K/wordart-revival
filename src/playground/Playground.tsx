@@ -8,8 +8,8 @@ import type { FontModel, GlyphModel } from '../engine/types';
 import { STARTER_FONTS } from '../fonts/catalog';
 import { starterFontUrl } from '../fonts/url';
 import {
-  DEFAULT_STYLE, GROUP_IDS, STYLE_RANGES, applyBase, applyStyle, capHeight, highlightEdges, pixelMaxFor, readStyle, surprise, tagModel,
-  type GroupId, type Style,
+  DEFAULT_STYLE, GROUP_IDS, STYLE_RANGES, applyBase, applyStyle, highlightEdges, measureZones, pixelMaxFor, readStyle, surprise, tagModel,
+  type GroupId, type Style, type Zones,
 } from '../engine/style';
 
 const GROUP_LABELS: Record<GroupId, string> = {
@@ -120,9 +120,9 @@ function Slider({
 }
 
 function Glyph({
-  g, original, base, model, highlight, cap, showOriginal,
+  g, original, base, model, highlight, zones, showOriginal,
 }: {
-  g: GlyphModel; original: GlyphModel; base: GlyphModel; model: FontModel; highlight: GroupId | 'none'; cap: number; showOriginal: boolean;
+  g: GlyphModel; original: GlyphModel; base: GlyphModel; model: FontModel; highlight: GroupId | 'none'; zones: Zones; showOriginal: boolean;
 }) {
   const { ascender, descender, unitsPerEm } = model.metrics;
   const pad = unitsPerEm * 0.12;
@@ -138,7 +138,7 @@ function Glyph({
             <path d={glyphPath(original)} fill="none" stroke={C.ghost} strokeWidth={unitsPerEm / 200} />
           )}
           {highlight !== 'none' &&
-            highlightEdges(base, highlight, cap).map((e, i) => (
+            highlightEdges(base, highlight, zones).map((e, i) => (
               <path key={i} d={e.d} fill="none" stroke={C.accent} strokeOpacity={e.w}
                 strokeWidth={unitsPerEm / 70} strokeLinecap="round" />
             ))}
@@ -231,13 +231,13 @@ export function Playground() {
       .catch((err: unknown) => setMessage(`Could not load ${starter.displayName}: ${String(err)}`));
   }, [starter]);
 
-  const cap = useMemo(() => (model ? capHeight(model) : 0), [model]);
+  const zones = useMemo(() => (model ? measureZones(model) : null), [model]);
   // Pipeline (engine): starter font -> base shape -> thickness by group -> warp -> placement.
   const edited = useMemo(() => (model ? applyStyle(model, style) : null), [model, style]);
   // The Base stage output, used to draw the highlighted edges of a group.
   const baseModel = useMemo(
-    () => (model ? applyBase(tagModel(model), style.base, { cap, scale: model.metrics.unitsPerEm / 1000 }) : null),
-    [model, style.base, cap],
+    () => (model ? applyBase(tagModel(model), style.base, { cap: zones?.cap ?? 0, zones: zones as Zones, scale: model.metrics.unitsPerEm / 1000 }) : null),
+    [model, style.base, zones],
   );
   // Turn the edited model into a real .otf and use it for the typing test.
   useEffect(() => {
@@ -445,7 +445,7 @@ export function Playground() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))', gap: 10, marginTop: 16 }}>
             {edited.glyphs.filter((g) => g.char !== ' ').map((g, i) => (
               <Glyph key={g.char} g={g} original={model.glyphs[i]} base={baseModel!.glyphs[i]} model={model}
-                highlight={highlight} cap={cap} showOriginal={showOriginal} />
+                highlight={highlight} zones={zones as Zones} showOriginal={showOriginal} />
             ))}
           </div>
         )}

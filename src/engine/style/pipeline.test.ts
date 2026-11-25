@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { STARTER_FONTS } from '../../fonts/catalog';
 import { loadFont } from '../load';
 import type { FontModel } from '../types';
-import { capHeight, fitMetrics } from './metrics';
+import { capHeight, fitMetrics, measureZones } from './metrics';
 import { applyStyle } from './pipeline';
 import { groupEdgeCounts } from './stroke';
 import { DEFAULT_STYLE, ENVELOPE_IDS, type Style } from './style';
@@ -58,7 +58,7 @@ describe('applyStyle', () => {
       const bentStyle: Style = { ...DEFAULT_STYLE, base: { ...DEFAULT_STYLE.base, envelope, strength: 60 } };
       const bent = applyStyle(m, bentStyle);
       for (const g of ['horizontal', 'vertical'] as const) {
-        if (groupEdgeCounts(m, capHeight(m))[g] === 0) continue; // the font has no such edges
+        if (groupEdgeCounts(m, measureZones(m))[g] === 0) continue; // the font has no such edges
         const moved = applyStyle(m, { ...bentStyle, thickness: { ...DEFAULT_STYLE.thickness, [g]: 120 } });
         expect(moved, `${id} ${envelope} ${g}`).not.toEqual(bent);
       }

@@ -7,7 +7,7 @@ import { flatten } from '../geometry';
 import { loadFont } from '../load';
 import type { Contour, FontModel, Point } from '../types';
 import { applyCorners } from './corners';
-import { capHeight } from './metrics';
+import { capHeight, measureZones } from './metrics';
 import { STYLE_RANGES } from './style';
 import type { TaggedSegment } from './tags';
 
@@ -19,7 +19,7 @@ beforeAll(() => {
   }
 });
 const ids = STARTER_FONTS.map((f) => f.id);
-const ctxOf = (m: FontModel) => ({ cap: capHeight(m), scale: m.metrics.unitsPerEm / 1000 });
+const ctxOf = (m: FontModel) => ({ cap: capHeight(m), zones: measureZones(m), scale: m.metrics.unitsPerEm / 1000 });
 const line = (x: number, y: number) => ({ kind: 'line' as const, to: { x, y } });
 const rectangle = (w: number, h: number): Contour => ({ start: { x: 0, y: 0 }, segments: [line(0, h), line(w, h), line(w, 0)] });
 const withContours = (m: FontModel, contours: Contour[]): FontModel => ({ ...m, glyphs: [{ ...m.glyphs[0], contours }] });
@@ -83,7 +83,7 @@ describe('applyCorners', () => {
         cubic({ x: k, y: -100 }, { x: 100, y: -k }, { x: 100, y: 0 }),
       ],
     };
-    const out = applyCorners(withContours(m, [circle]), { radius: 100 }, { cap: 700, scale: 1 });
+    const out = applyCorners(withContours(m, [circle]), { radius: 100 }, { cap: 700, zones: { cap: 700, xHeight: 700, ascender: 700, descender: 0 }, scale: 1 });
     expect(out.glyphs[0].contours[0]).toBe(circle);
   });
 
@@ -92,7 +92,7 @@ describe('applyCorners', () => {
     const bend = Math.tan((20 * Math.PI) / 180) * 200;
     // (0,0) up to (0,200), a 20 degree bend to (-bend,400), then a right angle to the right and back down.
     const shape: Contour = { start: { x: 0, y: 0 }, segments: [line(0, 200), line(-bend, 400), line(300, 400), line(300, 0)] };
-    const out = applyCorners(withContours(m, [shape]), { radius: 20 }, { cap: 700, scale: 1 }).glyphs[0].contours[0];
+    const out = applyCorners(withContours(m, [shape]), { radius: 20 }, { cap: 700, zones: { cap: 700, xHeight: 700, ascender: 700, descender: 0 }, scale: 1 }).glyphs[0].contours[0];
     const pts = [out.start, ...out.segments.map((s) => s.to)];
     expect(pts.some((p) => p.x === 0 && p.y === 200)).toBe(true); // the 20 degree vertex is still there
     expect(pts.some((p) => p.x === -bend && p.y === 400)).toBe(false); // the 90 degree corner is gone
@@ -101,7 +101,7 @@ describe('applyCorners', () => {
 
   it('a right angle with room becomes a quarter circle of the wanted radius', () => {
     const m = models.get(ids[0]) as FontModel;
-    const out = applyCorners(withContours(m, [rectangle(500, 500)]), { radius: 50 }, { cap: 700, scale: 1 }).glyphs[0].contours[0];
+    const out = applyCorners(withContours(m, [rectangle(500, 500)]), { radius: 50 }, { cap: 700, zones: { cap: 700, xHeight: 700, ascender: 700, descender: 0 }, scale: 1 }).glyphs[0].contours[0];
     const pts = flatten(out, 64);
     // The corner (0,500) is replaced by an arc around (50,450): every arc point is 50 away from it.
     const arc = pts.filter((p) => p.x < 50 - 1e-6 && p.y > 450 + 1e-6);
@@ -113,7 +113,7 @@ describe('applyCorners', () => {
   it('arcs respect the 45% limit: the cut never goes past 45% of the shorter edge', () => {
     const m = models.get(ids[0]) as FontModel;
     // 20 wide: the wanted trim of 100 is limited to 9 on the short edges.
-    const out = applyCorners(withContours(m, [rectangle(20, 400)]), { radius: 100 }, { cap: 700, scale: 1 }).glyphs[0].contours[0];
+    const out = applyCorners(withContours(m, [rectangle(20, 400)]), { radius: 100 }, { cap: 700, zones: { cap: 700, xHeight: 700, ascender: 700, descender: 0 }, scale: 1 }).glyphs[0].contours[0];
     const pts = [out.start, ...out.segments.map((s) => s.to)];
     const corner = { x: 0, y: 400 };
     const near = pts.filter((p) => Math.hypot(p.x - corner.x, p.y - corner.y) < 30);
@@ -139,7 +139,7 @@ describe('applyCorners', () => {
         { kind: 'line', to: { x: 100, y: 0 }, tag: 'horizontal' },
       ] as TaggedSegment[],
     };
-    const out = applyCorners(withContours(m, [tagged]), { radius: 10 }, { cap: 700, scale: 1 }).glyphs[0].contours[0];
+    const out = applyCorners(withContours(m, [tagged]), { radius: 10 }, { cap: 700, zones: { cap: 700, xHeight: 700, ascender: 700, descender: 0 }, scale: 1 }).glyphs[0].contours[0];
     const tags = out.segments.map((s) => (s as { tag?: string }).tag);
     expect(tags).toContain('curves');
     expect(tags).toContain('diagonal');

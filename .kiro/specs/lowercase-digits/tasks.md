@@ -29,7 +29,7 @@ Tasks 5 and 11 stop for Ramsi's choices.
     for 77 glyphs in order, with round-trip widths; golden test passes unchanged.
   - _Requirements: R1, R8.1_
 
-- [ ] 3. Font zones and Top/Bottom rule B
+- [x] 3. Font zones and Top/Bottom rule B
   - `measureZones` and `bodyTop` in `metrics.ts`. `StageContext.zones`, measured on the Base
     output (design §2).
   - `groupWeight` uses the body of the glyph being stroked. `highlightEdges` takes the zones, and

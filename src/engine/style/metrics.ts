@@ -1,6 +1,6 @@
 // Vertical metrics (spec 3, R5): cap height and metrics that contain all ink.
 import { flatten } from '../geometry';
-import type { Contour, FontMetrics, FontModel } from '../types';
+import type { Contour, FontMetrics, FontModel, GlyphModel } from '../types';
 
 /** Top of the capital H in the starter font (from the prototype's thicken.ts). */
 export function capHeight(model: FontModel): number {
@@ -9,6 +9,34 @@ export function capHeight(model: FontModel): number {
   return Math.max(...h.contours.flatMap((c) => flatten(c).map((p) => p.y)));
 }
 
+/** Vertical zones of a font (spec 6, design 2). */
+export type Zones = { cap: number; xHeight: number; ascender: number; descender: number };
+const topOf = (g: GlyphModel): number => Math.max(...g.contours.flatMap((c) => flatten(c).map((p) => p.y)));
+const bottomOf = (g: GlyphModel): number => Math.min(...g.contours.flatMap((c) => flatten(c).map((p) => p.y)));
+/**
+ * Cap height (top of H), x-height (top of x), ascender (highest top of b d h k l)
+ * and descender (lowest bottom of g j p q y). A missing letter falls back to cap
+ * height, or to 0 for the descender, so a capitals-only model still gets a body.
+ */
+export function measureZones(model: FontModel): Zones {
+  const cap = capHeight(model);
+  const find = (ch: string) => model.glyphs.find((g) => g.char === ch && g.contours.length > 0);
+  const tops = (chars: string): number[] => [...chars].flatMap((ch) => { const g = find(ch); return g ? [topOf(g)] : []; });
+  const bottoms = (chars: string): number[] => [...chars].flatMap((ch) => { const g = find(ch); return g ? [bottomOf(g)] : []; });
+  const x = find('x');
+  const asc = tops('bdhkl');
+  const desc = bottoms('gjpqy');
+  return {
+    cap,
+    xHeight: x ? topOf(x) : cap,
+    ascender: asc.length > 0 ? Math.max(...asc) : cap,
+    descender: desc.length > 0 ? Math.min(...desc) : 0,
+  };
+}
+/** Top of the body that Top and Bottom measure against: x-height for lowercase, cap height for the rest. */
+export function bodyTop(ch: string, z: Zones): number {
+  return ch >= 'a' && ch <= 'z' ? z.xHeight : z.cap;
+}
 /** Values of t in (0, 1) where the cubic's y has a turning point. */
 function cubicYExtrema(y0: number, y1: number, y2: number, y3: number): number[] {
   // Derivative / 3: a t^2 + b t + c.
