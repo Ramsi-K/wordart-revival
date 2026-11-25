@@ -4,7 +4,7 @@ import type { Zones } from '../../engine/style';
 import type { GroupId } from '../../engine/style';
 import type { GlyphModel, FontModel } from '../../engine/types';
 import { DockPanel } from '../chrome/DockPanel';
-import { appliedModel } from '../font/useEditedFont';
+import { ALPHABET_TAB_CHARS, appliedModel } from '../font/useEditedFont';
 import { useStarter } from '../font/useStarter';
 import { useStudio } from '../state/StudioContext';
 import { DEFAULT_BACKGROUND } from '../state/studio';
@@ -46,7 +46,7 @@ export function AlphabetWindow() {
   const { alphabet, edgeGroup } = state.view;
   const { starter: starterId, style, colors } = state.history.present;
   const { starter } = useStarter(starterId);
-  const edited = useMemo(() => (starter ? appliedModel(starter.model, style) : null), [starter, style]);
+  const edited = useMemo(() => (starter ? appliedModel(starter.model, style, ALPHABET_TAB_CHARS) : null), [starter, style]);
   const group = isGroup(edgeGroup) ? edgeGroup : null;
   // Base stage output: the edges to highlight are those of the letter as the thickness stage sees it.
   const baseModel = useMemo(

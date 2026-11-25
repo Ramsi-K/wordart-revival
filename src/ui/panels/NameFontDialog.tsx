@@ -6,6 +6,7 @@ import { downloadBlob } from '../chrome/download';
 import { buildFontFile, starterInfo } from '../font/build';
 import { useStudio } from '../state/StudioContext';
 
+const SLOW_BUILD_MS = 1000;
 /**
  * Asks for the font name (R12.1), checking it with `resolveFamilyName` as the user types (spec 1
  * R3.3, R3.4 messages). With `download` it builds and downloads `<PostScript name>.otf`;
@@ -38,13 +39,19 @@ export function NameFontDialog({ download }: { download: boolean }) {
     setBusy(true);
     setFailure(null);
     const file = names.postScriptName + '.otf';
-    buildFontFile(doc, names).then(
+    // Past one second the status bar says how far the build is (spec 6 R6.3).
+    const started = performance.now();
+    const onProgress = (done: number, total: number) => {
+      if (performance.now() - started > SLOW_BUILD_MS) dispatch({ type: 'view', change: { notice: `Building your font… ${done} of ${total}` } });
+    };
+    buildFontFile(doc, names, onProgress).then(
       (blob) => {
         downloadBlob(blob, file);
         dispatch({ type: 'view', change: { dialog: null, fontName: name, notice: `Downloaded ${file}` } });
       },
       (err: unknown) => {
         setBusy(false);
+        dispatch({ type: 'view', change: { notice: null } });
         setFailure(`The font could not be built: ${err instanceof Error ? err.message : String(err)}`);
       },
     );

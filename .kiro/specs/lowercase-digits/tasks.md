@@ -72,7 +72,7 @@ Tasks 5 and 11 stop for Ramsi's choices.
   - Tests: P10, P4 for all 6 fonts; P2, P3 and P7 still pass.
   - _Requirements: R2.3, R2.4_
 
-- [ ] 7. Subset builds and chunked download
+- [x] 7. Subset builds and chunked download
   - `applyStyle(starter, style, { chars, zones })` and a cached `zonesFor(starter, base)` (design
     §5).
   - `useEditedFont` builds the canvas text plus the open Alphabet tab, with a per-character

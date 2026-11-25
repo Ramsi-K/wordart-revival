@@ -1,5 +1,6 @@
 // Public API of the style engine (spec 3).
-export { applyStyle } from './pipeline';
+export { applyStyle, applyStyleChunked, zonesFor } from './pipeline';
+export type { ApplyOptions, ChunkOptions } from './pipeline';
 export { bodyTop, capHeight, fitMetrics, measureZones } from './metrics';
 export type { Zones } from './metrics';
 export { applyBase } from './base';

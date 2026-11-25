@@ -1,6 +1,20 @@
 # DevLog
 
 Newest entry first. Written by Kiro with Ramsi, for the Kiroween 2026 hackathon.
+## Day 5 (2026-11-25): Spec 6 task 7, subset builds and chunked download
+**What was done.**
+- The live preview now builds only the characters on screen: the canvas text plus the open Alphabet tab. Changing the text builds only the new characters, from a per-character cache.
+- Download font builds all 76 characters in chunks of 10 and yields between chunks. After 1 s the status bar shows "Building your font... n of 76".
+- Subset and chunked builds take their Stroke zones from a cached `zonesFor`, which runs the Base stage on 12 measuring glyphs (`H x b d h k l g j p q y`). The full-font path is unchanged, so capitals and the golden references come out as before.
+  **Kiro features used.**
+- **Property tests from the spec.** P11 (subset equals full build, chunked equals one build) runs on all six fonts with random chunk sizes from 1 to 40. Its first version compared exported bytes and failed, because every export writes the current time into `head`. It now compares re-parsed glyph names, widths and paths.
+- **Reviewer agent.** Approved, and listed what is still open: the UI parts (cache reuse, the progress notice) have no test, and the build waits on `requestAnimationFrame`, which a background tab pauses.
+- **Golden references.** The golden test passed untouched.
+  **What surprised us.**
+- The heavy style costs more now. About 42 characters instead of 26 took Poppins from 155 ms to 245 ms and Creepster to 242 ms. The perf test only bounds 500 ms, so it passes, but Poppins is over the 100 ms target (an open point since Day 3).
+- The design says "byte-identical". In practice the export is identical except for the timestamp.
+- Checks: `npx tsc --noEmit` clean. `npm run test:perf` passed (4 tests). `npm run build` passed. `timeout 3000 npm test` passed (59 files, 862 tests, 587 s).
+  **What is next.** Task 8, the text box (it still forces capitals). Ramsi should check the heavy-style speed on her laptop.
 
 ## Day 5 (2026-11-25): Spec 6 task 6, holes and thinning on the new characters
 

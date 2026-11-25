@@ -1,19 +1,37 @@
 import { useEffect, useMemo, useState } from 'react';
+import { CAPITALS } from '../../engine/charset';
 import { exportFont } from '../../engine/export';
-import type { FontModel } from '../../engine/types';
+import type { FontModel, GlyphModel } from '../../engine/types';
 import { STARTER_FONTS } from '../../fonts/catalog';
-import { applyStyle } from '../../engine/style';
+import { applyStyle, fitMetrics, isDefaultStyle, zonesFor } from '../../engine/style';
 import type { Style } from '../../engine/style';
 import { useStarter } from './useStarter';
 export const EXPORT_DEBOUNCE_MS = 80;
 let counter = 0;
-let lastApplied: { model: FontModel; style: Style; result: FontModel } | null = null;
-/** applyStyle with a one-entry cache, so the canvas and the Alphabet window share one run per change. */
-export function appliedModel(model: FontModel, style: Style): FontModel {
-  if (lastApplied && lastApplied.model === model && lastApplied.style === style) return lastApplied.result;
-  const result = applyStyle(model, style);
-  lastApplied = { model, style, result };
-  return result;
+let cache: { model: FontModel; style: Style; glyphs: Map<string, GlyphModel> } | null = null;
+/**
+ * The edited model for just `chars` (plus space). One glyph per character is kept for the current
+ * starter and style, so the canvas and the Alphabet window share the work and switching tabs only
+ * builds the characters not seen yet (spec 6 R6.2). Glyphs equal those of a full applyStyle.
+ */
+export function appliedModel(model: FontModel, style: Style, chars: string): FontModel {
+  if (isDefaultStyle(style)) return model;
+  if (!cache || cache.model !== model || cache.style !== style) cache = { model, style, glyphs: new Map() };
+  const have = cache.glyphs;
+  const missing = [...new Set(chars)].filter((ch) => !have.has(ch) && model.glyphs.some((g) => g.char === ch)).join('');
+  if (missing !== '' || !have.has(' ')) {
+    const part = applyStyle(model, style, { chars: missing, zones: zonesFor(model, style.base) });
+    for (const g of part.glyphs) have.set(g.char, g);
+  }
+  const wanted = new Set(chars + ' ');
+  const glyphs = model.glyphs.filter((g) => wanted.has(g.char)).map((g) => have.get(g.char) ?? g);
+  return fitMetrics({ ...model, glyphs }, model.metrics);
+}
+/** The characters of the open Alphabet tab. Capitals until the tabs arrive. */
+export const ALPHABET_TAB_CHARS = CAPITALS;
+/** Characters the Studio needs: the canvas text plus the open Alphabet tab. Text is also built in capitals while the text box forces them. */
+export function canvasChars(text: string, alphabetOpen: boolean): string {
+  return [...new Set(text + text.toUpperCase() + (alphabetOpen ? ALPHABET_TAB_CHARS : ''))].join('');
 }
 export type EditedFont = {
   /** The edited model (SVG paths for the Alphabet window), or null while the starter loads. */
@@ -33,12 +51,12 @@ async function addFace(family: string, bytes: ArrayBuffer): Promise<FontFace | n
   return face;
 }
 /**
- * The edited font for the current style (design: Live font). `applyStyle` runs on every style
- * change; the `.otf` export and FontFace load are debounced (animation frame plus 80 ms).
+ * The edited font for the current style (design: Live font), built for `chars` only. The glyphs are
+ * rebuilt on every style change; the `.otf` export and FontFace load are debounced (animation frame plus 80 ms).
  */
-export function useEditedFont(starterId: string, style: Style): EditedFont {
+export function useEditedFont(starterId: string, style: Style, chars: string): EditedFont {
   const { starter, error } = useStarter(starterId);
-  const model = useMemo(() => (starter ? applyStyle(starter.model, style) : null), [starter, style]);
+  const model = useMemo(() => (starter ? appliedModel(starter.model, style, chars) : null), [starter, style, chars]);
   const [live, setLive] = useState<{ family: string | null; face: FontFace | null }>({ family: null, face: null });
   const [original, setOriginal] = useState<string | null>(null);
   useEffect(() => {

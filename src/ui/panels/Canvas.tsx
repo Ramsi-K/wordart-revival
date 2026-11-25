@@ -1,8 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { PointerEvent } from 'react';
 import { letterAt } from '../font/sticker';
-import { useEditedFont } from '../font/useEditedFont';
+import { canvasChars, useEditedFont } from '../font/useEditedFont';
 import { useStudio } from '../state/StudioContext';
 import { CANVAS_SIZE, DEFAULT_BACKGROUND } from '../state/studio';
 import { clampZoom, fitZoom, stepZoom, zoomPan } from './boxes';
@@ -15,7 +15,9 @@ export function Canvas() {
   // The zoom controls render in the File toolbar row when it is on screen, else above the canvas.
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   useEffect(() => setSlot(document.getElementById('viewbar-slot')), []);
-  const { model, family, originalFamily } = useEditedFont(starter, style);
+  // Only the characters on screen are built: the canvas text plus the open Alphabet tab (R6.2).
+  const chars = useMemo(() => canvasChars(text, state.view.alphabet.open), [text, state.view.alphabet.open]);
+  const { model, family, originalFamily } = useEditedFont(starter, style, chars);
   const viewport = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const handDrag = useRef<{ x: number; y: number; pan: { x: number; y: number } } | null>(null);
