@@ -1,52 +1,17 @@
 # WordArt Revival
 
-> ## 📌 Ramsi's to-do list (delete this box before the repo goes public)
->
-> **Deadline: Thu Dec 4, 2:00 PM PT (Fri Dec 5, 3:30 AM IST).** Feature freeze: Nov 28.
->
-> **Writing (Kiro drafted, you edit)**
-> - [ ] Edit the 7 itch devlogs in `docs/itch/devlogs/` (not in git, on your laptop only), then
->       publish them on itch: Edit game → Devlog → New post. Order and thumbnails are in its README.
-> - [ ] Edit the blog drafts in `docs/blog/`. **#01** is the Bonus Blog Prize entry; suggested
->       order if time is short: 01, 05, shell-leak, 03. Publish where the hackathon rules ask, then
->       commit your edits.
-> - [ ] Fill in the `[link to …]` placeholders in devlogs 4 and 7 once the blog posts are live.
-> - [ ] Ask Kiro for the **Kiro usage write-up** for the Devpost form (from `DEVLOG.md` and
->       `docs/kiro-workflows/`), then edit it.
->
-> **Yours only (don't let Kiro write these)**
-> - [ ] **Demo video, under 3 minutes.** Show both halves: a WordArt sticker download and a font
->       download installed and typed in Word. Upload to YouTube and keep the link.
-> - [ ] **Social Blitz post on X**, starting with `#KiroweenHackathon26`, in your own words. Ideas
->       are in `docs/blog/README.md`.
->
-> **Submission day**
-> - [ ] Ask Kiro to scan the whole git history for other AI tool names, local paths and secrets.
-> - [ ] Delete this to-do box from the README.
-> - [ ] Make the repo public: Settings → General → Change visibility.
-> - [ ] Turn on GitHub Pages: Settings → Pages → Source: GitHub Actions, then Actions → Deploy to
->       GitHub Pages → Run workflow. Check that https://ramsi-k.github.io/wordart-revival/ loads.
-> - [ ] itch: upload the latest `wordart-revival-itch.zip` (`npm run zip:itch`), make the page
->       public, and test it once there: title-bar buttons, fullscreen, both downloads, the gallery,
->       a share link.
-> - [ ] Optional: ask Kiro to point the Share link at the GitHub Pages copy, so shared styles open
->       the full app.
-> - [ ] Devpost form: category **Resurrection**, the public repo URL (with `.kiro/`), the itch URL
->       https://ramsi-k.itch.io/wordart-font-generator, the video link, the Kiro usage write-up and
->       the blog link. Check the form for anything else it asks.
-> - [ ] Publish the devlogs and the X post.
->
-> **After judging:** make the repo private again if you want.
-
+**[▶ Play it on itch.io](https://ramsi-k.itch.io/wordart-font-generator)** ·
+**[Demo video](https://youtu.be/lM5kuHhkaWU)** ·
+[How I built it with Kiro (devlog)](https://ramsi-k.itch.io/wordart-font-generator/devlog/1831652/wordart-revival-what-it-is-why-i-made-it-and-how-i-built-it-with-kiro) ·
+[Post on X](https://x.com/ramsi_k_/status/2128908350423445670)
 
 WordArt is back from the dead. WordArt Revival is a lettering playground dressed up as a
 Windows 98 paint program, and it makes two things: **WordArt stickers** (text bent into arches,
 circles and waves, with gradients, outlines, 3D depth and shadows) and **your own installable
 font**. Made by Ramsi K with Kiro for the Kiroween Hackathon 2026, category Resurrection.
 
-Play it in the browser: [itch.io](https://ramsi-k.itch.io/wordart-font-generator) or the
-[GitHub Pages build](https://ramsi-k.github.io/wordart-revival/) (backup link for judges). The app
-has no backend and no AI features; everything runs in your browser.
+It runs in the browser on itch.io. The app has no backend and no AI features; everything runs
+locally in your browser.
 
 See [DEVLOG.md](DEVLOG.md) for the development log, and [docs/kiro-workflows/](docs/kiro-workflows/)
 for the coder notes and reviews of every task Kiro built in a workflow.

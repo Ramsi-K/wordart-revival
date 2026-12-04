@@ -12,7 +12,8 @@ import { loadFont } from '../src/engine/load';
 import { resolveFamilyName } from '../src/engine/naming';
 import { STARTER_FONTS } from '../src/fonts/catalog';
 import { applyStyle, readStyle } from '../src/engine/style';
-const PYTHON = 'C:/Users/ramsi/Tools/fontforge-mcp/.venv/Scripts/python.exe';
+// A Python with Pillow. Set PYTHON to its full path (bare `python` can open a REPL on Windows).
+const PYTHON = process.env.PYTHON ?? 'python';
 const goldenDir = join(__dirname, '../.kiro/specs/style-engine/golden');
 const out = join(__dirname, '../scratch/golden-sheets');
 it('renders the golden sheets for the new characters', () => {
@@ -32,6 +33,6 @@ it('renders the golden sheets for the new characters', () => {
     writeFileSync(join(out, `${name}.otf`), Buffer.from(exportFont(applyStyle(model, style.style), names.names, starter)));
     writeFileSync(join(out, `${name}.json`), JSON.stringify({ id: name, name: golden.name }));
   }
-  if (!existsSync(PYTHON)) throw new Error(`Python not found at ${PYTHON}`);
+  if (process.env.PYTHON && !existsSync(PYTHON)) throw new Error(`Python not found at ${PYTHON}`);
   execFileSync(PYTHON, [join(__dirname, 'render-golden-sheets.py'), out], { stdio: 'inherit', timeout: 120000 });
 }, 300_000);

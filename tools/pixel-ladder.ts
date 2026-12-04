@@ -12,7 +12,8 @@ import { resolveFamilyName } from '../src/engine/naming';
 import { STARTER_FONTS } from '../src/fonts/catalog';
 import { capHeight, measureZones } from '../src/engine/style/metrics';
 import { applyPixel } from '../src/engine/style/pixel';
-const PYTHON = 'C:/Users/ramsi/Tools/fontforge-mcp/.venv/Scripts/python.exe';
+// A Python with Pillow. Set PYTHON to its full path (bare `python` can open a REPL on Windows).
+const PYTHON = process.env.PYTHON ?? 'python';
 /** Top of the ladder: each font's maximum before spec 6 (kept here so the sheets stay the same after the maximums change). */
 const LADDER_TOP: Record<string, number> = { sourcesans3: 80, poppins: 110 };
 const LADDER_TOP_DEFAULT = 120;
@@ -34,6 +35,6 @@ it('renders the pixel ladder sheets', () => {
     }
     writeFileSync(join(out, `${starter.id}.json`), JSON.stringify({ id: starter.id, name: starter.displayName, top }));
   }
-  if (!existsSync(PYTHON)) throw new Error(`Python not found at ${PYTHON}`);
+  if (process.env.PYTHON && !existsSync(PYTHON)) throw new Error(`Python not found at ${PYTHON}`);
   execFileSync(PYTHON, [join(__dirname, 'render-pixel-ladder.py'), out], { stdio: 'inherit', timeout: 120000 });
 });
