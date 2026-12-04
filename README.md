@@ -59,9 +59,8 @@ npm run zip:itch   # build, then zip dist/ into wordart-revival-itch.zip
 
 - **itch.io:** run `npm run zip:itch` and upload `wordart-revival-itch.zip` as an HTML5 project
   ("This file will be played in the browser"). The zip is not committed.
-- **GitHub Pages:** `.github/workflows/pages.yml` builds and deploys when started by hand
-  (Actions > Deploy to GitHub Pages > Run workflow). Enable it once under Settings > Pages >
-  Source: GitHub Actions.
+- **GitHub Pages:** `.github/workflows/pages.yml` builds and deploys on every push to `main`
+  (Settings > Pages > Source: GitHub Actions).
 
 ## Optional dev tooling
 
